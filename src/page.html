@@ -1,0 +1,663 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>공방주 키라의 라이프 · 생활 필드 R12</title>
+<style>
+/* R12 — all interface artwork is code. No raster UI frames or icons. */
+:root{color-scheme:dark;--ink:#f6f0df;--muted:#b7c4b8;--panel:#172c2beF;--line:#9eb9a448;--gold:#edcf91;--green:#9cceb2;--danger:#df9a87;font-family:"Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}html,body,#world{margin:0;width:100%;height:100%;overflow:hidden}body{background:#193631;color:var(--ink);font-family:"Malgun Gothic",system-ui,sans-serif}canvas{display:block;touch-action:none}#world>canvas{width:100%;height:100%}[hidden]{display:none!important}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button{color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-height:48px;background:linear-gradient(145deg,#39584d,#243d37);box-shadow:0 3px 9px #07181338;transition:background .15s,transform .15s}button:hover:not(:disabled){background:#456957;border-color:#c1d3b0}button:active:not(:disabled){transform:translateY(1px)}button.selected,button[aria-selected=true]{background:#685b3d;border-color:var(--gold)}input,select{color:var(--ink);background:#102823;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:8px 12px}
+#district{position:fixed;left:50%;top:20px;transform:translateX(-50%);margin:0;padding:10px 24px;border-radius:30px;border:1px solid var(--line);background:#172c2bd9;font-size:18px;letter-spacing:.12em;font-weight:600;pointer-events:none;box-shadow:0 6px 20px #071a2330}
+#kira-hud{position:fixed;left:20px;top:20px;width:280px;padding:18px 20px;background:linear-gradient(145deg,#143331f0,#19322bd9);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px #061f2233;pointer-events:none;backdrop-filter:blur(16px)}.kira-name{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;font:600 26px Georgia,serif;letter-spacing:.04em;color:#f2deae}.kira-name b{font:600 14px system-ui;color:var(--muted)}.kira-bar{position:relative;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:9px;font-size:11px;font-weight:700;letter-spacing:.05em;margin:8px 0}.kira-bar progress{width:100%;height:9px;border:0;border-radius:8px;overflow:hidden;appearance:none}.kira-bar progress::-webkit-progress-bar{background:#071e1ddd}.kira-bar progress::-webkit-progress-value{background:linear-gradient(90deg,#ba786e,#f0b7a0);border-radius:8px}#kira-mp::-webkit-progress-value{background:linear-gradient(90deg,#6c99b2,#aed8dd)}#kira-st::-webkit-progress-value{background:linear-gradient(90deg,#76aa86,#d0dea1)}.kira-bar output{position:absolute;right:0;top:-1px;font-size:10px;color:#f6f1e8;transform:translateY(-90%);opacity:0;transition:opacity .2s}#kira-hud:hover output{opacity:1}.kira-xp-line{appearance:none;width:100%;height:3px;margin:8px 0 6px;border:0;border-radius:8px;overflow:hidden}.kira-xp-line::-webkit-progress-bar{background:#0c221f}.kira-xp-line::-webkit-progress-value{background:var(--gold)}#kira-fatigue{font-size:13px;color:#b9ccbc}#health{display:none}
+#kira-clock{position:fixed;right:20px;top:20px;min-width:230px;padding:17px 18px;border:1px solid var(--line);border-radius:20px;background:#17302bed;box-shadow:0 12px 40px #061f2233;backdrop-filter:blur(16px);text-align:right;font-variant-numeric:tabular-nums}#kira-date{font-size:13px;letter-spacing:.03em;color:var(--muted)}#kira-time{font:500 34px Georgia,serif;letter-spacing:.08em;margin:5px 0;color:var(--ink)}#kira-gold{color:var(--gold);font-size:15px;margin-bottom:12px}#kira-clock button{min-height:42px;padding:8px 13px;font-size:14px}#kira-menu{width:100%;margin-top:8px;background:#203d35}#kira-clock button::before{display:none}
+#nav-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#nav-map{width:100%;height:auto;border-radius:12px;background:#1d3b31}#nav-label{display:block;text-align:center;font-size:13px;padding:8px 0;color:var(--muted)}#nav-box button{width:100%;font-size:14px;padding:8px;min-height:42px}#nav-marker{position:fixed;pointer-events:none;z-index:6;background:#edce90;color:#20372c;width:28px;height:28px;display:grid;place-items:center;border:2px solid #fff3c8;border-radius:50%;font-weight:800;box-shadow:0 3px 14px #071a2260}#nav-marker:empty{display:none}
+#stick{position:fixed;left:28px;bottom:28px;width:112px;height:112px;border:1px solid #d1dfbd66;border-radius:50%;background:radial-gradient(circle,#8eb79d18 35%,#12302966 37%,#a2c9ad22 68%,#12302966 70%);display:grid;place-items:center;touch-action:none;backdrop-filter:blur(6px)}#knob{width:44px;height:44px;background:linear-gradient(150deg,#d7e3b8ad,#85b99c99);border:1px solid #e2e7caaa;border-radius:50%;pointer-events:none;box-shadow:0 2px 12px #071c2b55}#full{position:fixed;right:20px;bottom:20px;width:48px;height:48px;padding:0;background:#17302be6;font-size:22px}#room-action,#life-action{position:fixed;right:28px;bottom:96px;z-index:7;max-width:310px;min-height:58px;padding:15px 23px;border:1px solid #e6d1a57a;background:linear-gradient(135deg,#536347,#304c3a);font-size:17px;border-radius:17px;box-shadow:0 8px 28px #081d2444}#room-action{bottom:96px}#life-action{bottom:166px}#kira-actions{position:fixed;right:28px;bottom:245px;display:grid;gap:8px}#combat-ui,#battle-actions{position:fixed;right:28px;bottom:96px;display:flex;gap:10px;align-items:end}#combat-ui button,#battle-actions button{min-width:64px;min-height:62px;padding:10px;font-size:16px}#strike{width:78px;height:78px;border-radius:50%;background:linear-gradient(140deg,#7a8054,#3d6049)}#guard.active{background:#8c764b}#shortway{position:fixed;right:28px;bottom:250px}
+#life-task{position:fixed;left:50%;top:78px;transform:translateX(-50%);max-width:38vw;padding:9px 18px;background:#19352bce;border:1px solid #c3d4b529;border-radius:24px;color:#d8dec7;font-size:14px;pointer-events:none}#room-state{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:#16312be8;font-size:15px;pointer-events:none}#room-state:empty,#status:empty,#kira-toast:empty{display:none}#status{position:fixed;inset:45% auto auto 50%;transform:translate(-50%,-50%);padding:20px 32px;border-radius:18px;background:#16332cee;border:1px solid var(--line);font-size:18px}#passage{position:fixed;inset:0;pointer-events:none;background:#132b24;opacity:0;transition:opacity .16s;z-index:15}#passage[data-active=yes]{opacity:1}#kira-toast{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);z-index:50;padding:14px 22px;background:#153329f2;border:1px solid #d5d5ab77;border-radius:16px;box-shadow:0 8px 28px #061c2b44;font-size:16px;color:#eae7c8;max-width:80vw;pointer-events:none}
+#life-window,#kira-panel{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:3vh 3vw;background:#071f2188;backdrop-filter:blur(10px);color:var(--ink)}.life-shell,.kira-window{width:min(1220px,94vw);height:min(86vh,860px);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(140deg,#244139fa,#142e28fa);border:1px solid #b6c3a977;border-radius:24px;box-shadow:0 28px 100px #03191f80}.kira-window{height:auto;max-height:90vh;padding:0 28px 28px;overflow:auto}#life-window header,#kira-panel header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line);color:#e9d7aa;font-size:24px;background:#112b2455}#kira-panel header{margin:0 -28px 20px}#life-close,#kira-close{border:0;background:#44635077;font-size:22px;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%}#life-content{flex:1;min-height:0;overflow:auto;padding:24px 28px;overscroll-behavior:contain;scrollbar-color:#78957c #17352b}#life-content h2{font-size:26px;font-weight:600;color:#eddbaf;margin:0 0 18px}#life-content h3,#kira-panel h2{font-size:16px;color:#c1d1ad;margin:20px 0 12px;letter-spacing:.02em}#life-content p{font-size:18px;line-height:1.75;white-space:pre-wrap}#life-content small{font-size:13px;color:var(--muted)}.life-tabs{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--line)}.life-split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:24px;min-height:0}.life-split>div,.life-split>section,.life-split>aside{min-width:0}.life-split aside,.ws-preview{padding:22px;background:#0e29258c;border:1px solid #b7c5a32b;border-radius:18px}.life-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.life-item{position:relative;min-height:116px;display:flex;flex-direction:column;align-items:start;justify-content:center;text-align:left;gap:7px;padding:15px;background:#2a473a;border-radius:14px}.life-item b{font-size:15px;line-height:1.4}.life-item strong{position:absolute;right:12px;bottom:12px;color:var(--gold);font-size:14px}.life-tier{font-size:11px;color:#d4d2ad;border:1px solid #b7c2a24a;border-radius:5px;padding:2px 5px}.t2{color:#a0d0ad}.t3{color:#99c7dd}.t4{color:#ccb6df}.t5{color:#efd48b}.life-list{display:flex;flex-direction:column;gap:9px}.life-list>button{display:flex;align-items:center;gap:12px;text-align:left}.life-list>button small{margin-left:auto}.life-row,.life-equip{display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 0;border-bottom:1px solid #c1c8a525}.life-row>span,.life-equip>span{flex:1;min-width:0}.life-row b,.life-equip b{color:#dfd6b2}.life-row small{display:block;margin-top:4px}.life-row button,.life-equip button{font-size:14px;padding:8px 12px;min-height:44px}.life-empty{color:var(--muted)}.life-warn{color:#e6ac91}.life-dialog-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.life-dialog-footer button{min-width:130px}.life-fishing{max-width:640px;margin:20px auto;text-align:center}.life-fishing progress{display:block;width:100%;height:8px;margin:24px 0}.life-tension{height:28px;background:#542e2b;position:relative;border-radius:10px;margin:28px 0}.life-tension>div{position:absolute;left:35%;right:25%;inset-block:0;background:#78aa7d}.life-tension i{position:absolute;width:4px;height:38px;top:-5px;background:#fff0ba}.life-fishing button{min-width:160px}
+.ws-grid{display:grid;grid-template-columns:230px minmax(260px,1fr) 280px;gap:22px;align-items:start}.ws-recipes{min-width:0;max-height:65vh;overflow:auto}.ws-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.ws-controls input{min-width:0;width:100%}.ws-controls select{max-width:100%}.ws-product{padding:0 0 14px;border-bottom:1px solid var(--line)}.ws-product p{color:var(--muted);font-size:15px!important}.ws-result{display:flex;flex-direction:column;gap:10px;margin:20px 0}.ws-result strong{font:400 38px Georgia,serif;color:#ecdaa4}.ws-quantity{display:flex;justify-content:space-between;align-items:center;gap:10px}.ws-quantity b{font-size:24px}.ws-preview>button{width:100%;margin-top:12px}.ws-trade{max-width:1050px;margin:auto}.ws-recipes button{font-size:14px;padding:12px}.ws-recipes button .life-tier{display:none}.ws-recipes button small{font-size:11px}.world-hex{cursor:pointer}.world-wrap{max-width:900px;margin:auto}.world-svg{width:100%;height:auto;max-height:58vh}.world-info{padding:16px;background:#17342b;border:1px solid var(--line);border-radius:14px}#kira-stat-grid,#kira-skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}#kira-stat-grid>div,#kira-skill-grid>div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px;border-bottom:1px solid var(--line)}#kira-skill-grid progress{grid-column:1/-1;width:100%;height:5px;accent-color:#c6d5a2}#kira-slot-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kira-slot{padding:16px;border:1px solid var(--line);border-radius:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kira-slot>div{flex:1}.kira-slot small{display:block;color:var(--muted);margin-top:6px}.kira-backup{display:flex;gap:10px;margin-top:20px}
+.ui-item-icon{display:none!important}.r12-icon{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;color:#d7d7a8}.r12-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.r12-gather-target{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-115%);padding:8px 13px;border:1px solid #d8d5a187;border-radius:12px;background:#19352bdd;color:#f2e7c5;font-size:14px;box-shadow:0 4px 16px #06212b33}.r12-gather-target small{color:#b7cbb1;margin-left:8px}.r12-flyup{position:fixed;z-index:10;pointer-events:none;color:#fff1bc;font-size:17px;text-shadow:0 2px 4px #10231a;animation:r12-rise 1.7s ease-out forwards}.r12-node-ring{pointer-events:none}#r12-cargo{position:fixed;left:20px;top:198px;color:#e7e0bf;font-size:13px;background:#1c352bdc;border:1px solid #a6c3a43a;border-radius:22px;padding:8px 14px;pointer-events:none}.r12-uses{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.r12-uses button{font-size:14px;padding:9px 12px}.r12-recycle{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.r12-recycle>article{padding:22px;border:1px solid var(--line);border-radius:18px;background:#1d3a2d}.r12-recycle button{width:100%;margin-top:16px}.r12-recycle p{font-size:15px!important}.r12-resource-note{font-size:14px!important;color:var(--muted)}
+/* Original portraits retain their complete composition and background. */
+#life-window:has(.cg-with-face){background:#10261fb0}.life-shell:has(.cg-with-face){width:min(1450px,96vw);height:92vh;background:#17332bdb;box-shadow:0 20px 100px #051c2a88}#life-content:has(.cg-with-face){display:flex;flex-direction:column;padding:0 24px 20px}.cg-with-face{display:flex;flex-direction:column;flex:1;min-height:0;margin:0}.cg-stage{display:flex;justify-content:space-between;align-items:end;gap:6%;height:calc(100% - 145px);min-height:0;flex:1;overflow:hidden;padding:12px 7% 0}.cg-face{height:100%;max-width:43%;margin:0;display:flex;align-items:end;justify-content:center;transition:filter .2s;overflow:hidden;border-radius:10px 10px 0 0}.cg-face img{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}.cg-listening{filter:brightness(.76)}.cg-speech{padding:20px 26px;background:#112c26f5;border:1px solid #ced2a455;border-radius:16px;min-height:130px;box-shadow:0 -4px 24px #08212b44}.cg-speech strong{color:#eed39b;font-size:19px}.cg-speech p{font-size:20px!important;line-height:1.7!important;margin:10px 0 0}.life-shell:has(.cg-with-face) .life-dialog-footer{margin-top:12px}.life-shell:has(.cg-with-face) header{padding:10px 24px;font-size:18px}
+@keyframes r12-rise{0%{opacity:0;transform:translate(-50%,0)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-75px)}}
+#r12-alternate{position:fixed;right:28px;bottom:235px;z-index:7;background:#2c493bea;border-color:#a8c7a67a;min-height:48px}
+@media(min-width:1800px){#kira-hud{width:310px}#kira-clock,#nav-panel{width:250px}#nav-panel{top:266px}#life-content{font-size:18px}.life-shell{height:86vh}.ws-grid{grid-template-columns:260px 1fr 310px}.life-item{min-height:132px}.life-item b{font-size:17px}}
+@media(max-width:1050px){#kira-hud{left:12px;top:12px;width:210px;padding:14px}#kira-clock{right:12px;top:12px;min-width:180px;width:180px;padding:12px}#kira-time{font-size:28px}#nav-panel{right:12px;top:234px;width:180px}#district{font-size:15px;top:14px;max-width:35vw}#life-task{top:65px;font-size:12px}#r12-cargo{left:12px;top:178px}.ws-grid{grid-template-columns:180px 1fr}.ws-preview{grid-column:1/-1}.life-split{grid-template-columns:1fr 1fr}.life-shell{width:96vw;height:92vh}#life-content{padding:18px}.cg-stage{padding:8px 2% 0;gap:4%}.cg-face{max-width:46%}.cg-speech p{font-size:18px!important}}
+@media(max-height:650px){#nav-panel{width:154px;top:218px;padding:8px}#nav-map{max-height:120px}#kira-hud{padding:12px 16px;width:220px}.kira-name{font-size:22px;margin-bottom:8px}#kira-clock{padding:10px 14px;min-width:180px}#kira-clock button{min-height:36px;font-size:12px;padding:6px 10px}#r12-cargo{top:171px;font-size:12px}#life-window header{padding:8px 18px}#life-content{padding:16px}.cg-speech{min-height:100px;padding:12px 20px}.cg-speech p{font-size:17px!important}.life-dialog-footer{margin-top:10px}}
+
+
+/* ==== R13 UI: 모서리 HUD · 둥근 미니맵 · 시계/메뉴를 가장자리로 ==== */
+#kira-hud{left:12px!important;top:12px!important;width:190px!important;padding:9px 12px!important;border-radius:14px!important;background:#12302ccc!important;backdrop-filter:none!important}
+#kira-hud .kira-name{font-size:17px!important;margin:0 0 5px!important}
+#kira-hud .kira-bar{margin:2px 0!important}
+#kira-fatigue{font-size:11px!important}
+#r12-cargo{left:12px!important;top:124px!important;font-size:11px!important;padding:4px 10px!important}
+#kira-clock{position:static!important;display:contents!important}
+#nav-box{position:fixed;right:12px;top:12px;width:136px;height:136px;border-radius:50%;overflow:hidden;border:2px solid #d8d5a1aa;background:#1d3b31;box-shadow:0 6px 20px #061f2266;z-index:4}
+#nav-map{width:100%!important;height:100%!important;max-height:none!important;border-radius:50%!important}
+#nav-label{position:absolute;left:0;right:0;bottom:8px;font-size:10px!important;padding:0!important;text-shadow:0 1px 2px #000;color:#f2e7c5!important}
+#nav-box #world-map-button{position:fixed;right:12px;top:152px;width:136px;min-height:34px!important;font-size:12px!important;padding:4px!important;z-index:4}
+#kira-date,#kira-time,#kira-gold{position:fixed;right:158px;text-align:right;text-shadow:0 1px 3px #000;pointer-events:none;margin:0!important;z-index:4}
+#kira-time{top:10px;font-size:22px!important;letter-spacing:.06em}
+#kira-date{top:38px;font-size:11px!important}
+#kira-gold{top:54px;font-size:12px!important}
+#life-bag,#life-journal,#kira-menu{position:fixed;top:78px;min-height:44px!important;min-width:56px;font-size:13px!important;padding:6px 10px!important;z-index:4;width:auto!important}
+#life-bag{right:158px}#life-journal{right:224px}#kira-menu{right:290px}
+#r13-sprint,#r13-cam{position:fixed;z-index:6;border-radius:50%;border:1px solid #d1dfbd88;background:#12302ccc;color:#eae7c8;font-size:13px;touch-action:manipulation}
+#r13-sprint{left:156px;bottom:36px;width:64px;height:64px}
+#r13-sprint[data-on=yes]{background:#8c764b}
+#r13-cam{right:12px;top:196px;width:44px;height:44px;font-size:20px}
+
+/* ==== R14 UI: 아이콘 기반 인터페이스 (코드로 그린 임시 틀 — 이후 그림으로 교체) ==== */
+:root{--kg:#e9c46a;--kl:#d7c9a066;--kb:#101c1bb8;--ki-ink:#f3ead0}
+[hidden]{display:none!important}
+.ki{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.ki-none{background:#ffffff18;border-radius:8px}
+button:disabled{opacity:.42;filter:grayscale(1)}
+
+/* --- 필드 위 글자 제거 --- */
+.r12-gather-target,.r12-flyup,#r12-cargo,#life-task,#nav-label,.ui-item-icon{display:none!important}
+
+/* --- 상단 왼쪽: 초상 + 막대 --- */
+#kira-menu{position:fixed!important;left:12px!important;top:12px!important;right:auto!important;width:60px!important;height:60px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;background:var(--ki-status) center/118% no-repeat,#0b1514!important;border:2px solid var(--kg)!important;z-index:5;pointer-events:auto!important}
+#kira-hud{left:80px!important;top:12px!important;width:172px!important;padding:6px 9px 7px!important;border-radius:12px!important;background:var(--kb)!important;border:1px solid var(--kl)!important;box-shadow:none!important;backdrop-filter:none!important;display:grid;gap:3px}
+#kira-hud .kira-name{font-size:0!important;margin:0!important;height:13px}
+#kira-hud .kira-name b{display:block;font-size:11px;line-height:13px;color:var(--kg)}
+#kira-hud .kira-bar{display:grid!important;grid-template-columns:16px 1fr!important;gap:6px!important;margin:0!important;align-items:center;font-size:0!important}
+#kira-hud .kira-bar span{width:16px;height:16px;font-size:0;background:center/contain no-repeat}
+#kira-hud .kira-bar:has(#kira-hp) span{background-image:var(--ki-hp)}
+#kira-hud .kira-bar:has(#kira-mp) span{background-image:var(--ki-mp)}
+#kira-hud .kira-bar:has(#kira-st) span{background-image:var(--ki-fatigue)}
+#kira-hud .kira-bar progress{height:9px!important}
+#kira-hud .kira-bar output{display:none}
+#kira-hp::-webkit-progress-value{background:linear-gradient(#ff8f80,#d34a4a)!important}
+#kira-mp::-webkit-progress-value{background:linear-gradient(#7fd0ff,#3f87d6)!important}
+#kira-st::-webkit-progress-value{background:linear-gradient(#b4e07a,#5fa43c)!important}
+#kira-hp::-moz-progress-bar{background:#d34a4a}#kira-mp::-moz-progress-bar{background:#3f87d6}#kira-st::-moz-progress-bar{background:#5fa43c}
+#kira-hud .kira-xp-line{width:100%;height:3px;border:0;border-radius:3px;appearance:none;overflow:hidden}
+#kira-hud .kira-xp-line::-webkit-progress-bar{background:#0007}
+#kira-hud .kira-xp-line::-webkit-progress-value{background:var(--kg)}
+#kira-fatigue{display:block;font-size:0;height:4px;border-radius:3px;background:linear-gradient(90deg,#c98b3a var(--p,0%),#0007 0)}
+
+/* --- 상단 가운데: 지역·날짜·시간·골드 --- */
+#district{top:10px!important;padding:3px 14px!important;font-size:13px!important;letter-spacing:.06em!important;background:var(--kb)!important;border:1px solid var(--kl)!important;box-shadow:none!important}
+#kira-clock{position:fixed!important;left:0!important;right:0!important;top:42px!important;width:auto!important;min-width:0!important;padding:0!important;display:flex!important;justify-content:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none}
+#kira-clock>button,#kira-clock #nav-box{pointer-events:auto}
+#kira-date,#kira-time,#kira-gold{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;width:auto!important;pointer-events:none;padding:2px 10px;border-radius:11px;background:var(--kb);border:1px solid var(--kl);font-size:12px;line-height:18px;color:var(--ki-ink);white-space:nowrap}
+#kira-gold::before{content:'';display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:5px;background:var(--ki-gold) center/contain no-repeat}
+
+/* --- 상단 오른쪽: 미니맵 + 가방/의뢰 + 카메라/전체화면 --- */
+#nav-box{right:12px!important;top:12px!important;margin:0!important;width:112px!important;height:112px!important}
+#life-bag,#life-journal{position:fixed!important;top:12px!important;width:52px!important;height:52px!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:0!important;border-radius:14px!important;background:var(--ki-bag) center/80% no-repeat,var(--kb)!important;border:1px solid var(--kl)!important;z-index:5;pointer-events:auto}
+#life-bag{right:132px!important}
+#life-journal{right:190px!important;background-image:var(--ki-quest)!important}
+#life-bag::after{content:attr(data-n);position:absolute;right:-3px;bottom:-6px;font-size:10px;line-height:14px;padding:0 5px;border-radius:8px;background:#000c;color:#fff}
+#life-bag.full::after{background:#b33}
+#r13-cam,#full{position:fixed!important;width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:0!important;border-radius:12px!important;background:var(--ki-cam) center/82% no-repeat,var(--kb)!important;border:1px solid var(--kl)!important;z-index:5}
+#r13-cam{right:12px!important;top:132px!important}
+#full{right:12px!important;top:180px!important;bottom:auto!important;background-image:var(--ki-full)!important}
+#r13-sprint{left:156px!important;bottom:30px!important;width:60px!important;height:60px!important;font-size:0!important;background:var(--ki-sprint) center/78% no-repeat,var(--kb)!important;border:1px solid var(--kl)!important}
+#r13-sprint[data-on=yes]{border-color:var(--kg)!important;box-shadow:0 0 0 2px var(--kg)}
+
+/* --- 오른쪽 아래: 상호작용 버튼 --- */
+#life-action,#room-action{right:26px!important;bottom:26px!important;width:auto!important;min-width:92px;max-width:150px;height:86px!important;min-height:0!important;padding:50px 8px 0!important;border-radius:18px!important;background:var(--ic,var(--ki-pickup)) center 7px/44px no-repeat,#1c2d2bf2!important;border:2px solid var(--kg)!important;font-size:12px!important;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-shadow:0 4px 14px #0008}
+#room-action{--ic:var(--ki-door)}
+#r12-alternate{right:140px!important;bottom:30px!important;min-height:0!important;height:40px;padding:0 12px!important;font-size:12px!important;border-radius:20px!important}
+#kira-actions{left:50%!important;right:auto!important;bottom:20px!important;transform:translateX(-50%);display:flex!important}
+#kira-actions button{min-height:36px!important;font-size:13px!important;padding:4px 14px!important}
+#room-state{font-size:13px!important;padding:6px 14px!important;bottom:20px!important}
+#kira-toast{font-size:14px!important;padding:9px 16px!important;bottom:26%!important}
+
+/* --- 전투 버튼: 엄지가 닿는 호 배치 --- */
+#combat-ui:not([hidden]){display:contents!important}
+#combat-ui>*{position:fixed!important}
+#combat-ui button,#battle-pickup,#battle-pet{position:fixed!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:0!important;border-radius:50%!important;border:2px solid var(--kg)!important;background:var(--ic) center/72% no-repeat,#101c1bde!important;z-index:8;box-shadow:0 3px 10px #0008}
+#combat-ui button:disabled,#battle-pet:disabled{filter:grayscale(1) brightness(.6)}
+#combat-ui #strike{--ic:var(--ki-attack);right:26px;bottom:26px;width:96px;height:96px;background-size:66%!important}
+#combat-ui #dodge{--ic:var(--ki-dodge);right:161px;bottom:47px;width:62px;height:62px}
+#combat-ui #guard{--ic:var(--ki-guard);right:47px;bottom:161px;width:62px;height:62px}
+#combat-ui #guard.active{box-shadow:0 0 0 3px var(--kg)}
+#combat-ui .k-potion{--ic:var(--ki-potion);right:131px;bottom:131px;width:52px;height:52px}
+#combat-ui .k-sp0{right:242px;bottom:88px;width:56px;height:56px}
+#combat-ui .k-sp1{right:219px;bottom:146px;width:56px;height:56px}
+#combat-ui .k-sp2{right:180px;bottom:195px;width:56px;height:56px}
+#combat-ui .k-swap{--ic:var(--ki-swap);right:127px;bottom:237px;width:44px;height:44px}
+#combat-ui #shortway{left:50%;bottom:26px;transform:translateX(-50%);--ic:var(--ki-door);width:60px;height:60px}
+#battle-pickup{--ic:var(--ki-pickup);right:236px;bottom:26px;width:52px;height:52px}
+#battle-pet{--ic:var(--ki-pet);left:228px;bottom:30px;width:52px;height:52px}
+.k-potion::after,#battle-pet::after{content:attr(data-n);position:absolute;right:-4px;bottom:-4px;font-size:11px;line-height:15px;padding:0 5px;border-radius:8px;background:#000c;color:#fff}
+
+/* --- 창(가방·제작·거래·의뢰) 공통 틀 --- */
+#life-window,#kira-panel{background:#05100f99!important;backdrop-filter:none!important;padding:0!important}
+.life-shell:has(.k-root),.kira-window{width:min(980px,97vw)!important;height:min(560px,94vh)!important;border-radius:16px!important;background:#16231ff7!important;border:1px solid var(--kl)!important;box-shadow:0 16px 60px #000a!important;display:flex;flex-direction:column;overflow:hidden}
+#life-window:has(.k-root) header,#kira-panel header{min-height:38px;padding:4px 14px!important;font-size:15px!important;border-bottom:1px solid var(--kl)!important;background:#0a1514!important}
+#life-window:has(.k-root) header button,#kira-panel header button{min-height:30px;padding:2px 12px;font-size:13px}
+#life-content:has(>.k-root){flex:1;min-height:0;overflow:hidden!important;padding:8px 12px!important}
+.k-root{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.k-root button{background:#2c4a40;border:1px solid #b9c79a55;color:var(--ki-ink);border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;min-height:34px}
+.k-root button.sel,.k-root button.selected{border-color:var(--kg);background:#e9c46a26}
+.k-root input,.k-root select{background:#0b1514;color:var(--ki-ink);border:1px solid #ffffff2e;border-radius:8px;padding:4px 8px;font:inherit;font-size:13px;min-height:32px}
+.k-root h2{margin:0;font-size:16px;color:#f4e3a8}
+.k-root h3{margin:0 0 4px;font-size:13px;color:#c9d6b0;display:flex;align-items:center;gap:6px}
+.k-root h3 .ki{width:20px;height:20px}
+.k-tabs{display:flex;gap:6px;align-items:center;flex:none}
+.k-tabs button{display:flex;align-items:center;gap:5px;padding:0 12px 0 5px!important;height:34px}
+.k-tabs button .ki{width:24px;height:24px}
+.k-cap{margin-left:auto;font-size:13px;color:#cfc6a8}
+.k-cap.full{color:#ff8a7a}
+.k-split{display:grid;grid-template-columns:1fr 250px;gap:10px;flex:1;min-height:0}
+.k-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;align-content:start;overflow:auto;padding:2px}
+.k-root .k-slot{position:relative;aspect-ratio:1;border-radius:10px;background:#0b1514;border:2px solid #ffffff22;padding:5px;min-width:0;min-height:0}
+.k-slot.t2{border-color:#5f9f5a}.k-slot.t3{border-color:#4f8fcf}.k-slot.t4{border-color:#a164d4}.k-slot.t5{border-color:#e0b84e}
+.k-root .k-slot.sel{box-shadow:0 0 0 2px var(--kg);background:#1c2c28}
+.k-slot em{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.k-slot u{position:absolute;left:4px;top:3px;width:8px;height:8px;border-radius:50%;background:var(--kg)}
+.k-slot.empty{border:2px dashed #ffffff14;background:#0b151433}
+.k-detail{border-radius:12px;background:#ffffff0a;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.k-dhead{display:flex;gap:10px;align-items:center}
+.k-dhead>.ki{width:64px;height:64px;flex:none;background:#0b1514;border-radius:12px;padding:6px}
+.k-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.k-chips span{font-size:11px;padding:1px 7px;border-radius:9px;background:#ffffff14;color:#e4dcc0}
+.k-effect{margin:0;font-size:12px;line-height:1.4;color:#cfc6a8}
+.k-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.k-actions button{flex:1 1 40%}
+.k-eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;overflow:auto;align-content:start}
+.k-root .k-eq{position:relative;aspect-ratio:1;border-radius:12px;background:#0b1514;border:2px dashed #ffffff26;display:grid;place-items:center;padding:0;min-height:0}
+.k-root .k-eq.on{border-style:solid}
+.k-eq.t2{border-color:#5f9f5a}.k-eq.t3{border-color:#4f8fcf}.k-eq.t4{border-color:#a164d4}.k-eq.t5{border-color:#e0b84e}
+.k-eqbg{position:absolute;inset:16%;background:center/contain no-repeat;opacity:.3}
+.k-eq.on .k-eqbg{display:none}
+.k-eq .ki-item{position:relative;width:60%;height:60%}
+.k-eq small{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:11px;color:#d7cfae}
+.k-rows{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
+.k-row{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:10px;background:#ffffff0c}
+.k-row>.ki{width:40px;height:40px;flex:none}
+.k-row>div{flex:1;min-width:0}
+.k-row b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-row small{display:block;font-size:11px;color:#bdb492;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-row button{min-width:52px}
+.k-price{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--kg);font-size:14px}
+.k-price .ki{width:18px;height:18px}
+.k-due{font-size:13px;color:#e4dcc0;min-width:34px;text-align:right}
+.k-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.k-two>section{display:flex;flex-direction:column;min-height:0}
+.k-gold{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--kg);flex:none}
+.k-gold .ki{width:22px;height:22px}
+.k-quest{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#ffffff0c;flex:none}
+.k-quest>i{width:52px;height:52px;flex:none}
+.k-quest p{margin:4px 0 0;font-size:14px;color:#d6dcc2}
+.k-facility{display:flex;gap:10px;align-items:center;font-size:13px;flex:none}
+
+/* --- 제작 --- */
+.k-craft{display:grid;grid-template-columns:minmax(190px,36%) 1fr;gap:10px;flex:1;min-height:0}
+.k-rlist{display:flex;flex-direction:column;gap:6px;min-height:0}
+.k-find{display:flex;gap:6px;flex:none}
+.k-find input{flex:1;min-width:0}
+.k-find select{max-width:42%}
+.k-rlist .k-grid{flex:1;grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
+.k-rmain{display:flex;flex-direction:column;min-height:0;gap:8px;border-radius:12px;background:#ffffff08;padding:10px;overflow:auto}
+.k-grid{grid-auto-rows:max-content}
+.k-rmain .k-ract{position:sticky;bottom:-10px;background:#16231f;padding:6px 0 2px;margin-top:auto;z-index:2}
+.k-rbody{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.k-mats{display:flex;gap:8px;flex-wrap:wrap}
+.k-mat{width:64px;text-align:center}
+.k-mat>.ki{width:46px;height:46px;margin:0 auto;background:#0b1514;border-radius:10px;padding:4px;border:2px solid #ffffff26}
+.k-mat.no>.ki{border-color:#d9534f}.k-mat.ok>.ki{border-color:#5f9f5a}
+.k-mat b{display:block;font-size:12px}.k-mat.no b{color:#ff8a7a}.k-mat.ok b{color:#a8dd8a}
+.k-mat small{display:block;font-size:10px;color:#bdb492;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-seg{display:flex;gap:6px}
+.k-seg button{flex:0 0 auto}
+.k-res{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.k-res span{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:9px;background:#ffffff14}
+.k-res span .ki{width:16px;height:16px}
+.k-qty{display:flex;align-items:center;gap:8px}.k-qty b{min-width:26px;text-align:center}
+.k-ract{display:flex;gap:8px;flex:none}
+.k-ract button{flex:1;min-height:44px;font-size:15px}
+.k-ract .primary{flex:2;background:#8a6a24;border-color:var(--kg);font-weight:700}
+.k-warn{color:#ff9a8a;font-size:12px;margin:0}
+.k-root .k-mini{display:flex;flex-wrap:wrap;gap:4px}
+.k-mini .k-slot{width:38px;padding:3px}
+
+/* --- 상태창 --- */
+.kira-window{height:auto!important;max-height:94vh;padding:0 16px 14px!important;overflow:auto}
+#kira-panel header{margin:0 -16px 8px!important}
+#kira-panel nav{display:flex!important;gap:8px!important;padding:0 2px}#kira-panel nav button{min-height:34px;margin:0!important}
+#kira-panel h2{display:none}
+#kira-stat-grid{grid-template-columns:repeat(5,1fr)!important;gap:8px!important}
+#kira-stat-grid>div{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:8px 4px!important;border:0!important;border-radius:10px;background:#ffffff0c}
+#kira-stat-grid .ki{width:30px;height:30px}
+#kira-stat-grid span{font-size:11px;color:#cfc6a8}
+#kira-stat-grid b{font-size:14px}
+#kira-skill-grid{grid-template-columns:repeat(5,1fr)!important;gap:8px!important;margin-top:8px}
+#kira-skill-grid>div{display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:8px 4px!important;border:0!important;border-radius:10px;background:#ffffff0c}
+#kira-skill-grid .ki{width:36px;height:36px}
+#kira-skill-grid span{font-size:11px;color:#cfc6a8}
+#kira-skill-grid b{font-size:14px}
+#kira-skill-grid progress{width:90%!important;height:4px!important}
+
+@media(max-height:480px){
+ #kira-stat-grid>div,#kira-skill-grid>div{padding:4px 3px!important;gap:1px!important}
+ #kira-stat-grid .ki{width:22px;height:22px}#kira-skill-grid .ki{width:26px;height:26px}
+ #kira-stat-grid,#kira-skill-grid{gap:5px!important}#kira-skill-grid{margin-top:5px}
+ #kira-stat-grid b,#kira-skill-grid b{font-size:12px}
+ .kira-window{padding:0 12px 8px!important}
+ .k-rmain{padding:8px;gap:6px}
+
+ #kira-menu{width:50px!important;height:50px!important}
+ #kira-hud{left:68px!important;width:150px!important}
+ #nav-box{width:92px!important;height:92px!important}
+ #life-bag,#life-journal{width:46px!important;height:46px!important}
+ #life-bag{right:112px!important}#life-journal{right:164px!important}
+ #r13-cam{top:110px!important}#full{top:156px!important}
+ .k-grid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
+ .k-split{grid-template-columns:1fr 210px}
+ .k-dhead>.ki{width:52px;height:52px}
+}
+
+/* ==== R15 연금술: 가마솥 화면 (장면 그림 위에 재료 칸이 떠 있는 구성) ==== */
+#life-content:has(>.k-cau){padding:0!important;overflow:hidden!important}
+.k-root.k-cau{position:relative;display:block;gap:0;height:100%;background:#2a1e2e var(--cau-brew) center 42%/cover no-repeat;overflow:hidden}
+.k-cau.s-ok{background-image:var(--cau-ok)}
+.k-cau.s-fail{background-image:var(--cau-fail)}
+.k-cau::before{content:'';position:absolute;inset:0;background:linear-gradient(#0006,#0000 22%,#0000 60%,#000a);pointer-events:none}
+.k-cau.s-fail::before{background:linear-gradient(#0008,#0000 22%,#0000 55%,#000b)}
+
+.cau-top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:8px;align-items:center;z-index:4}
+.cau-top .k-tabs button{background:#0e1b19cc;backdrop-filter:blur(2px)}
+.cau-top .k-tabs button.sel{background:#3b2a1ccc}
+.k-cau .cau-rec{margin-left:auto;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 6px!important;background:#0e1b19d9;border-color:var(--kg);max-width:52%}
+.k-cau .cau-rec .ki{width:28px;height:28px;flex:none}
+.k-cau .cau-rec span{display:block;min-width:0;text-align:left}
+.k-cau .cau-rec b{display:block;font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f6e7bd}
+.k-cau .cau-rec small{display:block;font-size:10px;line-height:1.1;color:#cdbd8d;white-space:nowrap}
+
+.cau-slots{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);display:flex;gap:clamp(8px,1.6vw,18px);z-index:3;align-items:center;justify-content:center}
+.k-cau .cau-slot{position:relative;width:clamp(56px,10.4vw,96px);height:auto;aspect-ratio:1/1;min-height:0;padding:0;border:0;border-radius:0;background:var(--cau-frame) center/100% 100% no-repeat;display:grid;place-items:center;filter:drop-shadow(0 6px 9px #000a);animation:cauFloat 3.4s ease-in-out infinite;cursor:pointer}
+.k-cau .cau-slot:nth-child(2){animation-delay:-.8s}.k-cau .cau-slot:nth-child(3){animation-delay:-1.6s}.k-cau .cau-slot:nth-child(4){animation-delay:-2.4s}
+.k-cau .cau-slot:active{transform:scale(.94)}
+.k-cau .cau-slot .ki-item{width:66%;height:66%}
+.k-cau .cau-slot em{position:absolute;right:9%;bottom:7%;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+.k-cau .cau-slot b{font-size:clamp(20px,3.6vw,30px);line-height:1;color:#e9c46a;opacity:.85;text-shadow:0 1px 4px #000}
+.cau-hint{display:block;width:60%;height:60%;background:center/contain no-repeat;opacity:.28;filter:grayscale(1) brightness(1.7)}
+@keyframes cauFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+.cau-foot{position:absolute;right:12px;bottom:10px;display:flex;gap:8px;align-items:center;z-index:4}
+.cau-cost{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:11px;background:#0e1b19d9;border:1px solid var(--kl);color:#f3ead0}
+.cau-cost .ki{width:16px;height:16px}
+.cau-cost.over{color:#ff9b8a;border-color:#d34a4a}
+.k-cau .cau-foot button{height:40px;min-height:0;background:#0e1b19d9}
+.k-cau .cau-foot .primary{min-width:128px;height:46px;font-size:17px;font-weight:700;letter-spacing:.08em;background:#8a6a24;border-color:var(--kg)}
+.k-cau .cau-foot .primary:disabled{background:#3a3a3a;border-color:#777}
+
+/* 재료 투입 연출 */
+.k-cau.brewing .cau-slot{animation:cauPour 1.5s ease-in forwards}
+.k-cau.brewing .cau-slot:nth-child(2){animation-delay:.12s}.k-cau.brewing .cau-slot:nth-child(3){animation-delay:.24s}.k-cau.brewing .cau-slot:nth-child(4){animation-delay:.36s}
+@keyframes cauPour{0%{transform:translateY(0) scale(1);opacity:1}55%{transform:translateY(26px) scale(.9);opacity:1}100%{transform:translateY(70px) scale(.35);opacity:0}}
+.k-cau.brewing::after{content:'';position:absolute;left:50%;bottom:14%;width:46%;height:26%;transform:translateX(-50%);background:radial-gradient(ellipse,#d9a6ff88,#d9a6ff00 68%);animation:cauGlow .9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes cauGlow{from{opacity:.35}to{opacity:1}}
+
+/* 선택 창 (재료 · 제조법) */
+.cau-pick{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#0b1514ee}
+.cau-pick header{display:flex;align-items:center;gap:8px;flex:none}
+.cau-pick header h3{margin:0;font-size:15px;color:var(--kg);flex:1}
+.cau-pick .k-grid{flex:1;min-height:0;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.cau-pick .k-slot small{position:absolute;left:4px;bottom:1px;font-size:10px;color:#cfe3c8;text-shadow:0 1px 2px #000}
+.cau-rl{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;align-content:start}
+.k-cau .cau-rr{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 8px!important;height:46px}
+.k-cau .cau-rr .ki{width:34px;height:34px;flex:none}
+.k-cau .cau-rr span{min-width:0;flex:1}
+.k-cau .cau-rr b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-cau .cau-rr small{display:block;font-size:10px;color:#bdb492}
+.k-cau .cau-rr.free{border-color:var(--kg);grid-column:1/-1}
+
+/* 결과 */
+.cau-banner{position:absolute;left:3%;top:50%;transform:translateY(-50%);width:clamp(160px,27vw,268px);z-index:3;filter:drop-shadow(0 4px 10px #000a);animation:cauPop .5s cubic-bezier(.2,1.5,.4,1) both}
+.cau-res{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:clamp(150px,24vw,214px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:cauPop .5s .15s cubic-bezier(.2,1.5,.4,1) both}
+.cau-rframe{position:relative;width:clamp(84px,14vw,118px);aspect-ratio:1/1;background:var(--cau-frame) center/100% 100% no-repeat;display:grid;place-items:center;filter:drop-shadow(0 6px 10px #000a)}
+.cau-rframe .ki-item{width:68%;height:68%}
+.cau-res h2{margin:0;font-size:clamp(14px,2.2vw,18px);color:#fff4d2;text-shadow:0 2px 6px #000}
+.cau-res .k-chips{justify-content:center;margin:0}
+.cau-res .k-chips span{background:#000a;color:#f3ead0}
+.cau-res .cau-tag{font-size:12px;padding:2px 10px;border-radius:10px;background:#4a2a6acc;border:1px solid #c9a0ff;color:#f1e3ff}
+.cau-res img.cau-line{width:100%;height:auto}
+.k-cau .cau-res button{min-width:120px;height:40px;background:#8a6a24;border-color:var(--kg);font-weight:700}
+@keyframes cauPop{from{opacity:0;transform:translateY(var(--py,-50%)) scale(.8)}to{opacity:1}}
+
+@media(max-height:480px){
+ .cau-top{top:5px;left:8px;right:8px}
+ .k-cau .cau-rec{height:32px}
+ .cau-slots{bottom:30%}
+ .k-cau .cau-slot{width:clamp(48px,9vw,70px)}
+ .cau-foot{bottom:6px;right:8px}
+ .k-cau .cau-foot button{height:34px}
+ .k-cau .cau-foot .primary{height:38px;min-width:104px;font-size:15px}
+ .cau-banner{width:clamp(140px,25vw,210px)}
+ .cau-res{gap:3px}
+ .cau-rframe{width:clamp(66px,11vw,88px)}
+ .k-cau .cau-res button{height:34px}
+}
+
+/* R19: 할 일 버튼(대화·제작·표본 확인·밖으로)은 전투 버튼이 없는 화면 아래 가운데로 — 공격 버튼에 가려지지 않게 */
+#life-action,#room-action{left:50%!important;right:auto!important;bottom:128px!important;transform:translateX(-50%)}
+
+</style><!--LIBS--><!-- Three.js r160.1
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+KayKit Adventurers and Character Animations by Kay Lousberg, CC0. KayKit Dungeon, Skeletons, Forest Nature and Resource Bits by Kay Lousberg, CC0. Fantasy Props MegaKit and Ultimate Monsters by Quaternius, CC0.
+-->
+<style>:root{--mapD:154px}
+#nav-box{width:var(--mapD)!important;height:var(--mapD)!important}
+#life-bag{right:calc(var(--mapD) + 20px)!important}
+#life-journal{right:calc(var(--mapD) + 78px)!important}
+#nav-box #world-map-button{top:calc(var(--mapD) + 19px)!important;width:var(--mapD)!important}
+#r13-cam{top:calc(var(--mapD) + 58px)!important;right:60px!important}
+#full{top:calc(var(--mapD) + 58px)!important}
+#mapZoomKey{position:fixed;right:calc(var(--mapD) - 11px);top:calc(var(--mapD) - 16px);z-index:6;border-radius:50%;width:32px;height:32px;min-height:0;min-width:0;background:#1a2b29eb;border:1px solid #ddc585;color:#ffe7aa;font:bold 21px system-ui;padding:0}
+@media(max-width:950px),(max-height:630px){:root{--mapD:124px}}
+@media(max-width:620px),(max-height:480px){:root{--mapD:106px}#life-journal{right:calc(var(--mapD) + 71px)!important}}
+</style><style>#fieldKey{position:fixed!important;right:26px!important;bottom:26px!important;width:82px!important;height:82px!important;min-width:0!important;padding:0!important;border:2px solid #efca79;border-radius:50%;background:var(--ki-pickup) center/62% no-repeat,#182827e8;box-shadow:0 3px 10px #0006;z-index:7;touch-action:none;user-select:none}
+#fieldKey.armed{right:230px!important;bottom:20px!important;width:60px!important;height:60px!important}
+#fieldKey:disabled{opacity:.63;filter:saturate(.5)}
+#fieldKey:active:not(:disabled){transform:scale(.94)}
+#fieldHint{position:fixed;left:50%;top:auto;bottom:calc(12% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:bold clamp(15px,1.65vw,20px) system-ui;color:#fff4cf;text-align:center;width:max-content;max-width:75vw;pointer-events:none;z-index:5;text-shadow:0 2px 4px #121508,0 0 5px #121508;-webkit-text-stroke:3px #15231cd9;paint-order:stroke fill}
+#battle-pickup,#r12-alternate,.r12-gather-target,#fieldHint[hidden],#fieldKey[hidden]{display:none!important}
+@media(max-width:520px){#fieldKey.armed{right:123px!important;bottom:12px!important;width:48px!important;height:48px!important}}
+</style><style>
+#room-action,#life-action,#combat-ui #strike[hidden]{display:none!important}
+#fieldKey,#combat-ui #strike{width:88px!important;height:88px!important;right:26px!important;bottom:26px!important}
+#fieldKey{background-image:var(--action-icon,var(--ki-pickup))!important}
+</style><style>
+#combat-ui .k-sp3{right:66px;bottom:235px;width:52px;height:52px}
+#combat-ui button[data-element=bolt]{background:radial-gradient(#6848ae,#211935)!important;color:transparent!important;border-color:#c2beff!important}
+#combat-ui button[data-element=bolt]::before{content:'';position:absolute;inset:14% 25%;background:#fff4ab;clip-path:polygon(47% 0,99% 0,59% 39%,94% 39%,10% 100%,36% 54%,0 54%)}
+</style><style>
+#combat-ui #swordSkill{right:47px;bottom:161px;width:62px;height:62px;--ic:var(--ki-attack);box-shadow:0 0 0 2px #ecc27a}
+#combat-ui #swordSkill::after{content:'↻';position:absolute;right:-3px;bottom:-4px;background:#533827;color:#fff2ac;font: bold 19px system-ui;width:24px;border-radius:50%}
+#combat-ui #swordSkill[data-cut="cleave"]::after{content:'»'}
+#combat-ui .k-sp0{right:205px;bottom:137px;width:62px;height:62px}
+#combat-ui #skillGear{top:77px;right:181px;width:86px;height:30px;font:600 13px system-ui!important;color:#ffe4a7!important;background:#172724ea!important;border-radius:12px!important}
+@media(max-width:700px){#combat-ui #skillGear{right:127px;top:78px}}
+</style></head><body><script id="asset-kira-home" type="application/octet-stream" data-n="279"></script><div id="world"></div><div id="passage" aria-hidden="true"></div><h1 id="district">키라의 마을</h1><section id="kira-hud" hidden aria-label="키라 상태"><div class="kira-name">Kira <b id="kira-level">Lv. 1</b></div><div class="kira-bar"><span>HP</span><progress id="kira-hp" max="100" value="100"></progress><output id="kira-hp-num"></output></div><div class="kira-bar"><span>MP</span><progress id="kira-mp" max="42" value="42"></progress><output id="kira-mp-num"></output></div><div class="kira-bar"><span>STA</span><progress id="kira-st" max="90" value="90"></progress><output id="kira-st-num"></output></div><progress class="kira-xp-line" id="kira-xp" max="72" value="0" aria-label="경험치"></progress><span id="kira-fatigue"></span></section><section id="kira-clock" hidden><div id="kira-date"></div><div id="kira-time"></div><div id="kira-gold"></div><button id="life-bag">가방</button><button id="life-journal">의뢰</button><button id="kira-menu">상태 · 저장</button><div id="nav-box"><canvas id="nav-map" width="240" height="240" aria-label="미니맵"></canvas><span id="nav-label"></span></div></section><div id="kira-actions"><button id="kira-sleep" hidden>취침</button><button id="kira-rest" hidden>휴식</button></div><div id="kira-panel" hidden role="dialog" aria-label="키라 상태 및 저장" aria-modal="true"><div class="kira-window"><header><strong>Kira</strong><button id="kira-close" aria-label="닫기">닫기</button></header><nav><button id="kira-tab-status" aria-selected="true">상태</button><button id="kira-tab-save" aria-selected="false">저장</button></nav><section id="kira-status-pane"><div id="kira-stat-grid"></div><h2>숙련도</h2><div id="kira-skill-grid"></div></section><section id="kira-save-pane" hidden><div id="kira-slot-list"></div><div class="kira-backup"><button id="kira-export">파일로 저장</button><button id="kira-import">파일 불러오기</button><input id="kira-file" type="file" accept=".json,application/json" hidden></div></section></div></div><output id="kira-toast" role="status"></output><div id="life-task" hidden></div><button id="life-action" hidden></button><div id="life-window" role="dialog" aria-modal="true" hidden><div class="life-shell"><header><strong id="life-title"></strong><button id="life-close">닫기</button></header><div id="life-content"></div></div></div>
+<div id="stick" role="group" aria-label="이동 조이스틱"><span id="knob"></span></div><button id="full" aria-label="전체화면">⛶</button>
+<div id="combat-ui" hidden><progress id="health" aria-label="키라 체력" max="100" value="100"></progress><button id="shortway" hidden>지름길 열기</button><button id="dodge">회피</button><button id="strike">공격</button></div><button id="room-action" hidden></button><output id="room-state" role="status"></output><output id="status" role="status">마을을 불러오는 중</output><script id="asset-ore-copper" type="application/octet-stream" data-n="003"></script><script id="asset-ore-iron" type="application/octet-stream" data-n="004"></script><script id="asset-ore-silver" type="application/octet-stream" data-n="005"></script><script id="asset-ore-stone" type="application/octet-stream" data-n="006"></script><script id="asset-res-log" type="application/octet-stream" data-n="007"></script><script id="asset-res-copperbar" type="application/octet-stream" data-n="008"></script><script id="asset-res-ironbar" type="application/octet-stream" data-n="009"></script><script id="asset-res-silverbar" type="application/octet-stream" data-n="010"></script><script id="asset-tool-axe" type="application/octet-stream" data-n="011"></script><script id="asset-tool-pick" type="application/octet-stream" data-n="012"></script><script id="asset-tool-shovel" type="application/octet-stream" data-n="013"></script><script id="asset-life-tools" type="application/octet-stream" data-n="014"></script><script id="asset-Ranger" type="application/octet-stream" data-n="015"></script>
+<script id="asset-Mage" type="application/octet-stream" data-n="016"></script>
+<script id="asset-Knight" type="application/octet-stream" data-n="017"></script>
+<script id="asset-Barbarian" type="application/octet-stream" data-n="018"></script>
+<script id="asset-Rogue" type="application/octet-stream" data-n="019"></script>
+<script id="asset-Rogue_Hooded" type="application/octet-stream" data-n="020"></script>
+<script id="asset-general" type="application/octet-stream" data-n="021"></script>
+<script id="asset-move" type="application/octet-stream" data-n="022"></script>
+<script id="asset-prop-plant" type="application/octet-stream" data-n="023"></script>
+<script id="asset-prop-seeds" type="application/octet-stream" data-n="024"></script>
+<script id="asset-prop-medicine" type="application/octet-stream" data-n="025"></script>
+<script id="asset-prop-books" type="application/octet-stream" data-n="026"></script>
+<script id="asset-prop-spoon" type="application/octet-stream" data-n="027"></script>
+<script id="asset-prop-pack" type="application/octet-stream" data-n="028"></script>
+<script id="asset-prop-scroll" type="application/octet-stream" data-n="029"></script>
+<script id="asset-prop-mug" type="application/octet-stream" data-n="030"></script>
+<script id="asset-prop-bow" type="application/octet-stream" data-n="031"></script>
+<script id="asset-prop-spellbook" type="application/octet-stream" data-n="032"></script>
+<script id="asset-prop-sword" type="application/octet-stream" data-n="033"></script>
+<script id="asset-prop-wand" type="application/octet-stream" data-n="034"></script>
+<script id="asset-prop-dagger" type="application/octet-stream" data-n="035"></script>
+<script id="asset-prop-hammer" type="application/octet-stream" data-n="036"></script>
+<script id="asset-prop-ledger" type="application/octet-stream" data-n="037"></script>
+<script id="asset-prop-plans" type="application/octet-stream" data-n="038"></script>
+<script id="asset-prop-pickaxe" type="application/octet-stream" data-n="039"></script>
+<script id="asset-prop-bucket" type="application/octet-stream" data-n="040"></script>
+<script id="asset-prop-saw" type="application/octet-stream" data-n="041"></script>
+<script id="asset-prop-map" type="application/octet-stream" data-n="042"></script>
+<script id="asset-homeBlueA" type="application/octet-stream" data-n="043"></script>
+<script id="asset-homeBlueB" type="application/octet-stream" data-n="044"></script>
+<script id="asset-homeGreenA" type="application/octet-stream" data-n="045"></script>
+<script id="asset-homeGreenB" type="application/octet-stream" data-n="046"></script>
+<script id="asset-homeRedA" type="application/octet-stream" data-n="047"></script>
+<script id="asset-homeRedB" type="application/octet-stream" data-n="048"></script>
+<script id="asset-homeYellowA" type="application/octet-stream" data-n="049"></script>
+<script id="asset-marketGreen" type="application/octet-stream" data-n="050"></script>
+<script id="asset-forgeRed" type="application/octet-stream" data-n="051"></script>
+<script id="asset-millGreen" type="application/octet-stream" data-n="052"></script>
+<script id="asset-millYellow" type="application/octet-stream" data-n="053"></script>
+<script id="asset-churchBlue" type="application/octet-stream" data-n="054"></script>
+<script id="asset-hallGreen" type="application/octet-stream" data-n="055"></script>
+<script id="asset-barracksRed" type="application/octet-stream" data-n="056"></script>
+<script id="asset-tavernYellow" type="application/octet-stream" data-n="057"></script>
+<script id="asset-well" type="application/octet-stream" data-n="058"></script>
+<script id="asset-mine" type="application/octet-stream" data-n="059"></script>
+<script id="asset-woodFence" type="application/octet-stream" data-n="060"></script>
+<script id="asset-stoneFence" type="application/octet-stream" data-n="061"></script>
+<script id="asset-wall" type="application/octet-stream" data-n="062"></script>
+<script id="asset-gate" type="application/octet-stream" data-n="063"></script>
+<script id="asset-grain" type="application/octet-stream" data-n="064"></script>
+<script id="asset-treeA" type="application/octet-stream" data-n="065"></script>
+<script id="asset-treeB" type="application/octet-stream" data-n="066"></script>
+<script id="asset-treeC" type="application/octet-stream" data-n="067"></script>
+<script id="asset-bushA" type="application/octet-stream" data-n="068"></script>
+<script id="asset-bushB" type="application/octet-stream" data-n="069"></script>
+<script id="asset-tuft" type="application/octet-stream" data-n="070"></script>
+<script id="asset-rock" type="application/octet-stream" data-n="071"></script>
+<script id="asset-oldOak" type="application/octet-stream" data-n="072"></script>
+<script id="asset-birch" type="application/octet-stream" data-n="073"></script>
+<script id="asset-fernBush" type="application/octet-stream" data-n="074"></script>
+<script id="asset-lowBramble" type="application/octet-stream" data-n="075"></script>
+<script id="asset-forestGrass" type="application/octet-stream" data-n="076"></script>
+<script id="asset-forestLeaves" type="application/octet-stream" data-n="077"></script>
+<script id="asset-forestBoulder" type="application/octet-stream" data-n="078"></script>
+<script id="asset-fallenLog" type="application/octet-stream" data-n="079"></script>
+<script id="asset-forest-bunny" type="application/octet-stream" data-n="080"></script>
+<script id="asset-step" type="application/octet-stream" data-n="081"></script>
+<script id="asset-pillar" type="application/octet-stream" data-n="082"></script>
+<script id="asset-stall" type="application/octet-stream" data-n="083"></script>
+<script id="asset-cart" type="application/octet-stream" data-n="084"></script>
+<script id="asset-bench" type="application/octet-stream" data-n="085"></script>
+<script id="asset-barrel" type="application/octet-stream" data-n="086"></script>
+<script id="asset-crate" type="application/octet-stream" data-n="087"></script>
+<script id="asset-bucket" type="application/octet-stream" data-n="088"></script>
+<script id="asset-pot" type="application/octet-stream" data-n="089"></script>
+<script id="asset-lantern" type="application/octet-stream" data-n="090"></script>
+<script id="asset-apples" type="application/octet-stream" data-n="091"></script>
+<script id="asset-carrots" type="application/octet-stream" data-n="092"></script>
+<script id="asset-flowerPot" type="application/octet-stream" data-n="093"></script>
+<script id="asset-potion" type="application/octet-stream" data-n="094"></script>
+<script id="asset-crateIcon" type="application/octet-stream" data-n="095"></script>
+<script id="asset-book" type="application/octet-stream" data-n="096"></script>
+<script id="asset-shield" type="application/octet-stream" data-n="097"></script>
+<script id="asset-mug" type="application/octet-stream" data-n="098"></script>
+<script id="asset-basket" type="application/octet-stream" data-n="099"></script>
+<script id="asset-scroll" type="application/octet-stream" data-n="100"></script>
+<script id="asset-banner" type="application/octet-stream" data-n="101"></script>
+<script id="asset-hammer" type="application/octet-stream" data-n="102"></script>
+<script id="asset-saw" type="application/octet-stream" data-n="103"></script>
+<script id="asset-room-workbench" type="application/octet-stream" data-n="104"></script>
+<script id="asset-room-shelf" type="application/octet-stream" data-n="105"></script>
+<script id="asset-room-nightstand" type="application/octet-stream" data-n="106"></script>
+<script id="asset-room-table" type="application/octet-stream" data-n="107"></script>
+<script id="asset-room-journal" type="application/octet-stream" data-n="108"></script>
+<script id="asset-room-bottles" type="application/octet-stream" data-n="109"></script>
+<script id="asset-room-cauldron" type="application/octet-stream" data-n="110"></script>
+<script id="asset-room-vial" type="application/octet-stream" data-n="111"></script>
+<script id="asset-room-bed" type="application/octet-stream" data-n="112"></script>
+<script id="asset-room-candle" type="application/octet-stream" data-n="113"></script>
+<script id="asset-room-stool" type="application/octet-stream" data-n="114"></script>
+<script id="asset-room-counter" type="application/octet-stream" data-n="115"></script>
+<script id="asset-room-plate" type="application/octet-stream" data-n="116"></script>
+<script id="asset-room-rack" type="application/octet-stream" data-n="117"></script>
+<script id="asset-room-chest" type="application/octet-stream" data-n="118"></script>
+<script id="asset-room-map" type="application/octet-stream" data-n="119"></script>
+<script id="asset-d-stone" type="application/octet-stream" data-n="120"></script>
+<script id="asset-d-base" type="application/octet-stream" data-n="121"></script>
+<script id="asset-mine-stone" type="application/octet-stream" data-n="122"></script>
+<script id="asset-d-shelf" type="application/octet-stream" data-n="123"></script>
+<script id="asset-d-wood" type="application/octet-stream" data-n="124"></script>
+<script id="asset-d-gothic" type="application/octet-stream" data-n="125"></script>
+<script id="asset-d-scaffold" type="application/octet-stream" data-n="126"></script>
+<script id="asset-d-banner" type="application/octet-stream" data-n="127"></script>
+<script id="asset-d-wall" type="application/octet-stream" data-n="128"></script>
+<script id="asset-d-parapet" type="application/octet-stream" data-n="129"></script>
+<script id="asset-d-broken" type="application/octet-stream" data-n="130"></script>
+<script id="asset-d-arch" type="application/octet-stream" data-n="131"></script>
+<script id="asset-d-grate" type="application/octet-stream" data-n="132"></script>
+<script id="asset-d-door" type="application/octet-stream" data-n="133"></script>
+<script id="asset-d-torch" type="application/octet-stream" data-n="134"></script>
+<script id="asset-d-rubble" type="application/octet-stream" data-n="135"></script>
+<script id="asset-d-column" type="application/octet-stream" data-n="136"></script>
+<script id="asset-d-crates" type="application/octet-stream" data-n="137"></script>
+<script id="asset-d-barrel" type="application/octet-stream" data-n="138"></script>
+<script id="asset-d-chest" type="application/octet-stream" data-n="139"></script>
+<script id="asset-d-table" type="application/octet-stream" data-n="140"></script>
+<script id="asset-d-candles" type="application/octet-stream" data-n="141"></script>
+<script id="asset-d-lantern" type="application/octet-stream" data-n="142"></script>
+<script id="asset-d-chair" type="application/octet-stream" data-n="143"></script>
+<script id="asset-d-melee" type="application/octet-stream" data-n="144"></script>
+<script id="asset-d-dodge" type="application/octet-stream" data-n="145"></script>
+<script id="asset-d-bone" type="application/octet-stream" data-n="146"></script>
+<script id="asset-d-slime" type="application/octet-stream" data-n="147"></script>
+<script id="asset-d-thorn" type="application/octet-stream" data-n="148"></script>
+<script id="asset-d-mushroom" type="application/octet-stream" data-n="149"></script><script id="asset-combat-Yeti" type="application/octet-stream" data-n="150"></script>
+<script id="asset-combat-Orc" type="application/octet-stream" data-n="151"></script>
+<script id="asset-combat-MushroomKing" type="application/octet-stream" data-n="152"></script>
+<script id="asset-combat-BlueDemon" type="application/octet-stream" data-n="153"></script>
+<script id="asset-combat-PinkBlob" type="application/octet-stream" data-n="154"></script>
+<script id="asset-combat-Mushnub_Evolved" type="application/octet-stream" data-n="155"></script>
+<script id="asset-combat-Goleling_Evolved" type="application/octet-stream" data-n="156"></script>
+<script id="asset-combat-Goleling" type="application/octet-stream" data-n="157"></script>
+<script id="asset-combat-Glub_Evolved" type="application/octet-stream" data-n="158"></script>
+<script id="asset-combat-Ghost" type="application/octet-stream" data-n="159"></script>
+<script id="asset-combat-Dragon" type="application/octet-stream" data-n="160"></script>
+<script id="asset-combat-Demon" type="application/octet-stream" data-n="161"></script>
+<script id="asset-combat-Armabee_Evolved" type="application/octet-stream" data-n="162"></script>
+<script id="asset-combat-Armabee" type="application/octet-stream" data-n="163"></script>
+<script id="asset-combat-rogue" type="application/octet-stream" data-n="164"></script>
+<script id="asset-combat-mage" type="application/octet-stream" data-n="165"></script>
+<script id="asset-combat-warrior" type="application/octet-stream" data-n="166"></script>
+<script id="asset-combat-ranged" type="application/octet-stream" data-n="167"></script>
+<div id="nav-marker" hidden></div><script id="cg-Achilleas-embarrassed" type="application/octet-stream" data-n="168"></script>
+<script id="cg-Achilleas-happy" type="application/octet-stream" data-n="169"></script>
+<script id="cg-Achilleas-normal" type="application/octet-stream" data-n="170"></script>
+<script id="cg-Anemone-embarrassed" type="application/octet-stream" data-n="171"></script>
+<script id="cg-Anemone-happy" type="application/octet-stream" data-n="172"></script>
+<script id="cg-Anemone-normal" type="application/octet-stream" data-n="173"></script>
+<script id="cg-Asger-embarrassed" type="application/octet-stream" data-n="174"></script>
+<script id="cg-Asger-happy" type="application/octet-stream" data-n="175"></script>
+<script id="cg-Asger-normal" type="application/octet-stream" data-n="176"></script>
+<script id="cg-Bjarke-embarrassed" type="application/octet-stream" data-n="177"></script>
+<script id="cg-Bjarke-normal" type="application/octet-stream" data-n="178"></script>
+<script id="cg-Daphne-embarrassed" type="application/octet-stream" data-n="179"></script>
+<script id="cg-Daphne-happy" type="application/octet-stream" data-n="180"></script>
+<script id="cg-Daphne-normal" type="application/octet-stream" data-n="181"></script>
+<script id="cg-Esben-embarrassed" type="application/octet-stream" data-n="182"></script>
+<script id="cg-Esben-happy" type="application/octet-stream" data-n="183"></script>
+<script id="cg-Esben-normal" type="application/octet-stream" data-n="184"></script>
+<script id="cg-Freya-embarrassed" type="application/octet-stream" data-n="185"></script>
+<script id="cg-Freya-happy" type="application/octet-stream" data-n="186"></script>
+<script id="cg-Freya-normal" type="application/octet-stream" data-n="187"></script>
+<script id="cg-Ianthe-happy" type="application/octet-stream" data-n="188"></script>
+<script id="cg-Ianthe-normal" type="application/octet-stream" data-n="189"></script>
+<script id="cg-Kira-happy" type="application/octet-stream" data-n="190"></script>
+<script id="cg-Kira-normal" type="application/octet-stream" data-n="191"></script>
+<script id="cg-Knud-happy" type="application/octet-stream" data-n="192"></script>
+<script id="cg-Knud-normal" type="application/octet-stream" data-n="193"></script>
+<script id="cg-Nefeli-happy" type="application/octet-stream" data-n="194"></script>
+<script id="cg-Nefeli-normal" type="application/octet-stream" data-n="195"></script>
+<script id="cg-Rasmus-happy" type="application/octet-stream" data-n="196"></script>
+<script id="cg-Rasmus-normal" type="application/octet-stream" data-n="197"></script>
+<script id="cg-Signe-happy" type="application/octet-stream" data-n="198"></script>
+<script id="cg-Signe-normal" type="application/octet-stream" data-n="199"></script>
+<script id="cg-Stelios-happy" type="application/octet-stream" data-n="200"></script>
+<script id="cg-Stelios-normal" type="application/octet-stream" data-n="201"></script>
+<script id="cg-Sven-happy" type="application/octet-stream" data-n="202"></script>
+<script id="cg-Sven-normal" type="application/octet-stream" data-n="203"></script>
+<script id="cg-Theophrastos-happy" type="application/octet-stream" data-n="204"></script>
+<script id="cg-Theophrastos-normal" type="application/octet-stream" data-n="205"></script>
+<script id="cg-Torkil-happy" type="application/octet-stream" data-n="206"></script>
+<script id="cg-Torkil-normal" type="application/octet-stream" data-n="207"></script>
+<script id="cg-Tyra-happy" type="application/octet-stream" data-n="208"></script>
+<script id="cg-Tyra-normal" type="application/octet-stream" data-n="209"></script>
+<script id="cg-Viggo-happy" type="application/octet-stream" data-n="210"></script>
+<script id="cg-Viggo-normal" type="application/octet-stream" data-n="211"></script>
+<script id="cg-Vilma-happy" type="application/octet-stream" data-n="212"></script>
+<script id="cg-Vilma-normal" type="application/octet-stream" data-n="213"></script>
+<script id="cg-Achilleas-angry" type="application/octet-stream" data-n="214"></script>
+<script id="cg-Achilleas-surprised" type="application/octet-stream" data-n="215"></script>
+<script id="cg-Anemone-angry" type="application/octet-stream" data-n="216"></script>
+<script id="cg-Anemone-surprised" type="application/octet-stream" data-n="217"></script>
+<script id="cg-Asger-angry" type="application/octet-stream" data-n="218"></script>
+<script id="cg-Asger-surprised" type="application/octet-stream" data-n="219"></script>
+<script id="cg-Bjarke-angry" type="application/octet-stream" data-n="220"></script>
+<script id="cg-Bjarke-surprised" type="application/octet-stream" data-n="221"></script>
+<script id="cg-Callista-angry" type="application/octet-stream" data-n="222"></script>
+<script id="cg-Callista-embarrassed" type="application/octet-stream" data-n="223"></script>
+<script id="cg-Callista-happy" type="application/octet-stream" data-n="224"></script>
+<script id="cg-Callista-normal" type="application/octet-stream" data-n="225"></script>
+<script id="cg-Callista-surprised" type="application/octet-stream" data-n="226"></script>
+<script id="cg-Daphne-angry" type="application/octet-stream" data-n="227"></script>
+<script id="cg-Daphne-surprised" type="application/octet-stream" data-n="228"></script>
+<script id="cg-Esben-angry" type="application/octet-stream" data-n="229"></script>
+<script id="cg-Esben-surprised" type="application/octet-stream" data-n="230"></script>
+<script id="cg-Freya-angry" type="application/octet-stream" data-n="231"></script>
+<script id="cg-Freya-surprised" type="application/octet-stream" data-n="232"></script>
+<script id="cg-Ianthe-angry" type="application/octet-stream" data-n="233"></script>
+<script id="cg-Ianthe-surprised" type="application/octet-stream" data-n="234"></script>
+<script id="cg-Kira-angry" type="application/octet-stream" data-n="235"></script>
+<script id="cg-Kira-embarrassed" type="application/octet-stream" data-n="236"></script>
+<script id="cg-Kira-surprised" type="application/octet-stream" data-n="237"></script>
+<script id="cg-Knud-angry" type="application/octet-stream" data-n="238"></script>
+<script id="cg-Knud-embarrassed" type="application/octet-stream" data-n="239"></script>
+<script id="cg-Knud-surprised" type="application/octet-stream" data-n="240"></script>
+<script id="cg-Nefeli-angry" type="application/octet-stream" data-n="241"></script>
+<script id="cg-Nefeli-embarrassed" type="application/octet-stream" data-n="242"></script>
+<script id="cg-Nefeli-surprised" type="application/octet-stream" data-n="243"></script>
+<script id="cg-Rasmus-angry" type="application/octet-stream" data-n="244"></script>
+<script id="cg-Rasmus-embarrassed" type="application/octet-stream" data-n="245"></script>
+<script id="cg-Rasmus-surprised" type="application/octet-stream" data-n="246"></script>
+<script id="cg-Signe-angry" type="application/octet-stream" data-n="247"></script>
+<script id="cg-Signe-embarrassed" type="application/octet-stream" data-n="248"></script>
+<script id="cg-Signe-surprised" type="application/octet-stream" data-n="249"></script>
+<script id="cg-Stelios-angry" type="application/octet-stream" data-n="250"></script>
+<script id="cg-Stelios-embarrassed" type="application/octet-stream" data-n="251"></script>
+<script id="cg-Stelios-surprised" type="application/octet-stream" data-n="252"></script>
+<script id="cg-Sven-angry" type="application/octet-stream" data-n="253"></script>
+<script id="cg-Sven-embarrassed" type="application/octet-stream" data-n="254"></script>
+<script id="cg-Sven-surprised" type="application/octet-stream" data-n="255"></script>
+<script id="cg-Theophrastos-angry" type="application/octet-stream" data-n="256"></script>
+<script id="cg-Theophrastos-embarrassed" type="application/octet-stream" data-n="257"></script>
+<script id="cg-Theophrastos-surprised" type="application/octet-stream" data-n="258"></script>
+<script id="cg-Torkil-angry" type="application/octet-stream" data-n="259"></script>
+<script id="cg-Torkil-embarrassed" type="application/octet-stream" data-n="260"></script>
+<script id="cg-Torkil-surprised" type="application/octet-stream" data-n="261"></script>
+<script id="cg-Tyra-angry" type="application/octet-stream" data-n="262"></script>
+<script id="cg-Tyra-embarrassed" type="application/octet-stream" data-n="263"></script>
+<script id="cg-Tyra-surprised" type="application/octet-stream" data-n="264"></script>
+<script id="cg-Viggo-angry" type="application/octet-stream" data-n="265"></script>
+<script id="cg-Viggo-embarrassed" type="application/octet-stream" data-n="266"></script>
+<script id="cg-Viggo-surprised" type="application/octet-stream" data-n="267"></script>
+<script id="cg-Vilma-angry" type="application/octet-stream" data-n="268"></script>
+<script id="cg-Vilma-embarrassed" type="application/octet-stream" data-n="269"></script>
+<script id="cg-Vilma-surprised" type="application/octet-stream" data-n="270"></script>
+<script id="asset-r12-log" type="application/octet-stream" data-n="271"></script>
+<script id="asset-r12-stone" type="application/octet-stream" data-n="272"></script>
+<script id="asset-r12-boards" type="application/octet-stream" data-n="273"></script>
+<script id="asset-r12-cloth" type="application/octet-stream" data-n="274"></script>
+<script id="asset-r12-parts" type="application/octet-stream" data-n="275"></script>
+<script id="asset-r12-ore" type="application/octet-stream" data-n="276"></script>
+<script id="asset-r12-pottery" type="application/octet-stream" data-n="277"></script>
+<script id="asset-r12-shovel" type="application/octet-stream" data-n="278"></script>
+<script type="module">
+/*GAME*/
+</script></body></html>

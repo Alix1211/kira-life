@@ -1,0 +1,252 @@
+{
+  "C01": {
+    "name": "초록 점액괴",
+    "t": 1,
+    "hp": 65,
+    "atk": 15,
+    "df": 8,
+    "model": "Blob/GreenBlob",
+    "rank": "normal",
+    "drops": "A22×1 + A22×1 30%"
+  },
+  "C02": {
+    "name": "가시 점액괴",
+    "t": 1,
+    "hp": 80,
+    "atk": 18,
+    "df": 12,
+    "model": "Blob/GreenSpikyBlob",
+    "rank": "normal",
+    "drops": "A22×1 + A22×1 40%"
+  },
+  "C03": {
+    "name": "낡은 해골",
+    "t": 1,
+    "hp": 75,
+    "atk": 18,
+    "df": 10,
+    "model": "Skeleton_Minion",
+    "rank": "normal",
+    "drops": "A21×1 + A06×1 30%"
+  },
+  "C04": {
+    "name": "해골 척후병",
+    "t": 2,
+    "hp": 120,
+    "atk": 30,
+    "df": 18,
+    "model": "Skeleton_Rogue",
+    "rank": "normal",
+    "drops": "A21×1 + A31×1 30% (M09 이후)"
+  },
+  "C05": {
+    "name": "동굴 버섯괴",
+    "t": 1,
+    "hp": 70,
+    "atk": 15,
+    "df": 10,
+    "model": "Blob/Mushnub",
+    "rank": "normal",
+    "drops": "A23×1 + A23×1 30% (M08)"
+  },
+  "C06": {
+    "name": "회랑 해골술사",
+    "t": 2,
+    "hp": 135,
+    "atk": 32,
+    "df": 18,
+    "model": "Skeleton_Mage",
+    "rank": "normal",
+    "drops": "A29×1 + A31×1 25%"
+  },
+  "C07": {
+    "name": "돌무늬 수호병",
+    "t": 2,
+    "hp": 155,
+    "atk": 34,
+    "df": 25,
+    "model": "Flying/Goleling",
+    "rank": "normal",
+    "drops": "A31×1 + A06×2 30%"
+  },
+  "C08": {
+    "name": "화염 악동",
+    "t": 3,
+    "hp": 210,
+    "atk": 53,
+    "df": 35,
+    "model": "Flying/Demon",
+    "rank": "normal",
+    "drops": "A35×1 + A35×1 35%"
+  },
+  "C09": {
+    "name": "불꽃 주머니를 찬 오크",
+    "t": 3,
+    "hp": 240,
+    "atk": 55,
+    "df": 42,
+    "model": "Big/Orc",
+    "rank": "normal",
+    "drops": "A35×1 + A30×1 30%"
+  },
+  "C10": {
+    "name": "바람 날개괴",
+    "t": 3,
+    "hp": 190,
+    "atk": 45,
+    "df": 30,
+    "model": "Flying/Armabee",
+    "rank": "normal",
+    "drops": "A37×1 + A37×1 35%"
+  },
+  "C11": {
+    "name": "서리 짐승",
+    "t": 3,
+    "hp": 230,
+    "atk": 50,
+    "df": 42,
+    "model": "Big/Yeti",
+    "rank": "normal",
+    "drops": "A36×1 + A36×1 35%"
+  },
+  "C12": {
+    "name": "서리 갑각괴",
+    "t": 3,
+    "hp": 245,
+    "atk": 49,
+    "df": 46,
+    "model": "Big/BlueDemon",
+    "rank": "normal",
+    "drops": "A36×1 + A38×1 15%"
+  },
+  "C13": {
+    "name": "수정 수호체",
+    "t": 4,
+    "hp": 330,
+    "atk": 80,
+    "df": 60,
+    "model": "Flying/Goleling_Evolved",
+    "rank": "normal",
+    "drops": "A44×1 + A46×1 18% (M29)"
+  },
+  "C14": {
+    "name": "광휘 점액괴",
+    "t": 4,
+    "hp": 285,
+    "atk": 73,
+    "df": 48,
+    "model": "Flying/Glub_Evolved",
+    "rank": "normal",
+    "drops": "A45×1 + A45×1 40%"
+  },
+  "C15": {
+    "name": "심층 버섯괴",
+    "t": 4,
+    "hp": 315,
+    "atk": 75,
+    "df": 53,
+    "model": "Blob/Mushnub_Evolved",
+    "rank": "normal",
+    "drops": "A42×1 + A47×1 30%"
+  },
+  "C16": {
+    "name": "수정날개",
+    "t": 4,
+    "hp": 295,
+    "atk": 78,
+    "df": 48,
+    "model": "Flying/Armabee_Evolved",
+    "rank": "normal",
+    "drops": "A37×1 + A44×1 35%"
+  },
+  "C17": {
+    "name": "심층 해골 기사",
+    "t": 4,
+    "hp": 340,
+    "atk": 82,
+    "df": 62,
+    "model": "Skeleton_Warrior",
+    "rank": "normal",
+    "drops": "A44×1 + A41×1 25%"
+  },
+  "C18": {
+    "name": "시설 잔류령",
+    "t": 4,
+    "hp": 300,
+    "atk": 78,
+    "df": 50,
+    "model": "Flying/Ghost",
+    "rank": "normal",
+    "drops": "A45×1 + A46×1 20%"
+  },
+  "C19": {
+    "name": "회랑의 해골대장",
+    "t": 1,
+    "hp": 338,
+    "atk": 23,
+    "df": 10,
+    "model": "Skeleton_Warrior",
+    "rank": "boss",
+    "drops": "A21×3 + A06×2; A31×1 50% (M09 이후)"
+  },
+  "C20": {
+    "name": "버섯 군주",
+    "t": 2,
+    "hp": 653,
+    "atk": 41,
+    "df": 22,
+    "model": "Big/MushroomKing",
+    "rank": "boss",
+    "drops": "A23×3 + A29×2 + A31×1"
+  },
+  "C21": {
+    "name": "서리 회랑의 거수",
+    "t": 3,
+    "hp": 1013,
+    "atk": 65,
+    "df": 40,
+    "model": "Big/Yeti",
+    "rank": "boss",
+    "drops": "A36×3 + A38×2 + A37×1"
+  },
+  "C22": {
+    "name": "심층 용",
+    "t": 4,
+    "hp": 1440,
+    "atk": 100,
+    "df": 58,
+    "model": "Flying/Dragon",
+    "rank": "boss",
+    "drops": "A44×3 + A46×2 + A45×2"
+  },
+  "C23": {
+    "name": "백금 수호체",
+    "t": 5,
+    "hp": 697,
+    "atk": 124,
+    "df": 72,
+    "model": "Flying/Goleling_Evolved",
+    "rank": "elite",
+    "drops": "A51×1 + A52×1 + A49×1 35%"
+  },
+  "C24": {
+    "name": "고대 잔류 악령",
+    "t": 5,
+    "hp": 395,
+    "atk": 105,
+    "df": 68,
+    "model": "Flying/Ghost_Skull",
+    "rank": "normal",
+    "drops": "A52×1 + A54×1 35%"
+  },
+  "C25": {
+    "name": "별빛 고룡",
+    "t": 5,
+    "hp": 1845,
+    "atk": 135,
+    "df": 72,
+    "model": "Flying/Dragon_Evolved",
+    "rank": "boss",
+    "drops": "A51×2 + A53×2 + A49×2"
+  }
+}

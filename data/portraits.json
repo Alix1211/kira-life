@@ -1,0 +1,147 @@
+{
+  "키라": {
+    "normal": "cg-Kira-normal",
+    "happy": "cg-Kira-happy",
+    "embarrassed": "cg-Kira-embarrassed",
+    "angry": "cg-Kira-angry",
+    "surprised": "cg-Kira-surprised"
+  },
+  "아스게르": {
+    "normal": "cg-Asger-normal",
+    "happy": "cg-Asger-happy",
+    "embarrassed": "cg-Asger-embarrassed",
+    "angry": "cg-Asger-angry",
+    "surprised": "cg-Asger-surprised"
+  },
+  "티라": {
+    "normal": "cg-Tyra-normal",
+    "happy": "cg-Tyra-happy",
+    "embarrassed": "cg-Tyra-embarrassed",
+    "angry": "cg-Tyra-angry",
+    "surprised": "cg-Tyra-surprised"
+  },
+  "스벤": {
+    "normal": "cg-Sven-normal",
+    "happy": "cg-Sven-happy",
+    "embarrassed": "cg-Sven-embarrassed",
+    "angry": "cg-Sven-angry",
+    "surprised": "cg-Sven-surprised"
+  },
+  "시그네": {
+    "normal": "cg-Signe-normal",
+    "happy": "cg-Signe-happy",
+    "embarrassed": "cg-Signe-embarrassed",
+    "angry": "cg-Signe-angry",
+    "surprised": "cg-Signe-surprised"
+  },
+  "토르킬": {
+    "normal": "cg-Torkil-normal",
+    "happy": "cg-Torkil-happy",
+    "embarrassed": "cg-Torkil-embarrassed",
+    "angry": "cg-Torkil-angry",
+    "surprised": "cg-Torkil-surprised"
+  },
+  "크누드": {
+    "normal": "cg-Knud-normal",
+    "happy": "cg-Knud-happy",
+    "embarrassed": "cg-Knud-embarrassed",
+    "angry": "cg-Knud-angry",
+    "surprised": "cg-Knud-surprised"
+  },
+  "빌마": {
+    "normal": "cg-Vilma-normal",
+    "happy": "cg-Vilma-happy",
+    "embarrassed": "cg-Vilma-embarrassed",
+    "angry": "cg-Vilma-angry",
+    "surprised": "cg-Vilma-surprised"
+  },
+  "아네모네": {
+    "normal": "cg-Anemone-normal",
+    "happy": "cg-Anemone-happy",
+    "embarrassed": "cg-Anemone-embarrassed",
+    "angry": "cg-Anemone-angry",
+    "surprised": "cg-Anemone-surprised"
+  },
+  "비야르케": {
+    "normal": "cg-Bjarke-normal",
+    "embarrassed": "cg-Bjarke-embarrassed",
+    "angry": "cg-Bjarke-angry",
+    "surprised": "cg-Bjarke-surprised"
+  },
+  "에스벤": {
+    "normal": "cg-Esben-normal",
+    "happy": "cg-Esben-happy",
+    "embarrassed": "cg-Esben-embarrassed",
+    "angry": "cg-Esben-angry",
+    "surprised": "cg-Esben-surprised"
+  },
+  "라스무스": {
+    "normal": "cg-Rasmus-normal",
+    "happy": "cg-Rasmus-happy",
+    "embarrassed": "cg-Rasmus-embarrassed",
+    "angry": "cg-Rasmus-angry",
+    "surprised": "cg-Rasmus-surprised"
+  },
+  "이안테": {
+    "normal": "cg-Ianthe-normal",
+    "happy": "cg-Ianthe-happy",
+    "angry": "cg-Ianthe-angry",
+    "surprised": "cg-Ianthe-surprised"
+  },
+  "테오프라스토스": {
+    "normal": "cg-Theophrastos-normal",
+    "happy": "cg-Theophrastos-happy",
+    "embarrassed": "cg-Theophrastos-embarrassed",
+    "angry": "cg-Theophrastos-angry",
+    "surprised": "cg-Theophrastos-surprised"
+  },
+  "네펠리": {
+    "normal": "cg-Nefeli-normal",
+    "happy": "cg-Nefeli-happy",
+    "embarrassed": "cg-Nefeli-embarrassed",
+    "angry": "cg-Nefeli-angry",
+    "surprised": "cg-Nefeli-surprised"
+  },
+  "프레야": {
+    "normal": "cg-Freya-normal",
+    "happy": "cg-Freya-happy",
+    "embarrassed": "cg-Freya-embarrassed",
+    "angry": "cg-Freya-angry",
+    "surprised": "cg-Freya-surprised"
+  },
+  "스텔리오스": {
+    "normal": "cg-Stelios-normal",
+    "happy": "cg-Stelios-happy",
+    "embarrassed": "cg-Stelios-embarrassed",
+    "angry": "cg-Stelios-angry",
+    "surprised": "cg-Stelios-surprised"
+  },
+  "비고": {
+    "normal": "cg-Viggo-normal",
+    "happy": "cg-Viggo-happy",
+    "embarrassed": "cg-Viggo-embarrassed",
+    "angry": "cg-Viggo-angry",
+    "surprised": "cg-Viggo-surprised"
+  },
+  "아킬레아스": {
+    "normal": "cg-Achilleas-normal",
+    "happy": "cg-Achilleas-happy",
+    "embarrassed": "cg-Achilleas-embarrassed",
+    "angry": "cg-Achilleas-angry",
+    "surprised": "cg-Achilleas-surprised"
+  },
+  "다프니": {
+    "normal": "cg-Daphne-normal",
+    "happy": "cg-Daphne-happy",
+    "embarrassed": "cg-Daphne-embarrassed",
+    "angry": "cg-Daphne-angry",
+    "surprised": "cg-Daphne-surprised"
+  },
+  "칼리스타": {
+    "normal": "cg-Callista-normal",
+    "happy": "cg-Callista-happy",
+    "embarrassed": "cg-Callista-embarrassed",
+    "angry": "cg-Callista-angry",
+    "surprised": "cg-Callista-surprised"
+  }
+}
