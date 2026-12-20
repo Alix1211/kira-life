@@ -2,7 +2,8 @@
 const vnRoomFiles=/*DATA:interiors*/null;
 const vnPackNames=["vn-portraits-1","vn-portraits-2","vn-portraits-3","vn-rooms-1","vn-rooms-2","vn-rooms-3"];
 const vnArtPortraits=Object.create(null),vnArtRooms=Object.create(null);
-const vnIllustratedRooms=new Set(['shop','forge','pub','wood','clinic','study','library','restaurant','guild','workshop']);
+// Kira's home/workshop is the main playable 3D interior, not an illustrated room.
+const vnIllustratedRooms=new Set(['shop','forge','pub','wood','clinic','study','library','restaurant','guild']);
 async function vnLoadArt(){
  const results=await Promise.allSettled(vnPackNames.map(async name=>{
   const embedded=document.getElementById(name);
@@ -65,14 +66,14 @@ let vnId='',vnSig='',vnFailed=new Set();
 function vnSrc(id){if(vnArtRooms[id])return vnArtRooms[id];const e=document.getElementById('vn-bg-'+id);return e?.textContent.trim()?'data:image/png;base64,'+e.textContent.trim():vnRoomFiles[id];}
 vnBg.addEventListener('error',()=>{if(vnId){vnFailed.add(vnId);vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}});
 function vnPresent(room){return npc.filter(n=>npcScheduleRoom(n.id)===room.id&&(n.id===room.staff||r08Guests.some(g=>g.n===n.id))).map(n=>n.id);}
-function vnSync(){const room=activeRoom,id=room?.id??'';if(!ready||!vnIllustratedRooms.has(id)||!vnSrc(id)||vnFailed.has(id)){if(vnId){vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}return;}
+function vnSync(){const room=activeRoom,id=room?.id??'';if(!ready||!vnIllustratedRooms.has(id)||!vnSrc(id)||vnFailed.has(id)){if(vnId||!vnRoom.hidden||document.body.dataset.vnRoom){vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}return;}
  if(vnId!==id){vnId=id;vnSig='';vnBg.src=vnSrc(id);vnTitle.textContent=room.label;vnRoom.hidden=false;document.body.dataset.vnRoom=id;coreStop();}
  vnRoom.querySelector('.vn-meta').textContent=core.day+'일차 · '+String(Math.floor(core.minute/60)%24).padStart(2,'0')+':'+String(Math.floor(core.minute%60)).padStart(2,'0')+' · '+core.gold.toLocaleString('ko-KR')+' G';
  const busy=!!(coreBusy||coreModal||transitionTimer||lifeAnimation),people=vnPresent(room),inspects=Object.entries(personalState().active).map(([k,v])=>k+':'+!!v.areas?.[id]).join(','),sig=[id,busy,core.rest,people.join(','),inspects].join('|');
- if(sig!==vnSig){vnSig=sig;vnActions.replaceChildren();const add=(label,act,disabled=busy)=>{const b=document.createElement('button');b.textContent=label;b.dataset.vn=act;b.disabled=disabled;vnActions.append(b);};for(const n of people)add(npcName(n),'talk:'+n);if(personalInspectPoint())add('조사','inspect');if(id==='workshop'){add('제작','craft');add('창고','storage');add('휴식','rest',busy||core.rest>=2);add('취침','sleep');}if(!vnActions.children.length)vnActions.textContent='지금은 아무도 없습니다.';for(const b of vnRoom.querySelectorAll('nav button'))b.disabled=busy;}
+ if(sig!==vnSig){vnSig=sig;vnActions.replaceChildren();const add=(label,act,disabled=busy)=>{const b=document.createElement('button');b.textContent=label;b.dataset.vn=act;b.disabled=disabled;vnActions.append(b);};for(const n of people)add(npcName(n),'talk:'+n);if(personalInspectPoint())add('조사','inspect');if(!vnActions.children.length)vnActions.textContent='지금은 아무도 없습니다.';for(const b of vnRoom.querySelectorAll('nav button'))b.disabled=busy;}
 }
 function vnApproach(x,z,range){const room=activeRoom;if(!room)return false;const p=[...room.navigation.values()].filter(v=>Math.hypot(v.x-x,v.z-z)<range&&!blocked(v.x,v.z,.26,room)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(!p)return false;coreStop();player.x=p.x;player.z=p.z;return true;}
-vnRoom.addEventListener('click',e=>{const b=e.target.closest('button[data-vn]');if(!b||b.disabled||!activeRoom||coreModal||coreBusy||transitionTimer||lifeAnimation)return;const a=b.dataset.vn;if(a==='exit'){changeRoom(null);vnSync();return;}if(a==='bag'||a==='storage')return renderBag(a);if(a==='journal')return renderJournal();if(a==='inspect'){const p=personalInspectPoint();if(p&&vnApproach(p.x,p.z,.8))return lifeInteract({type:'personalInspect',point:p});return;}if(a==='craft'&&vnApproach(-4.22,-.47,2))return lifeInteract({type:'craft'});if(a==='rest'||a==='sleep'){if(vnApproach(3.69,-1.22,1.9))return a==='rest'?coreRecover():coreSleep();return;}if(a.startsWith('talk:')){const n=Number(a.split(':')[1]);if(vnPresent(activeRoom).includes(n))return npcInteract(n);}});
+vnRoom.addEventListener('click',e=>{const b=e.target.closest('button[data-vn]');if(!b||b.disabled||vnRoom.hidden||!vnIllustratedRooms.has(activeRoom?.id)||coreModal||coreBusy||transitionTimer||lifeAnimation)return;const a=b.dataset.vn;if(a==='exit'){changeRoom(null);vnSync();return;}if(a==='bag')return renderBag(a);if(a==='journal')return renderJournal();if(a==='inspect'){const p=personalInspectPoint();if(p&&vnApproach(p.x,p.z,.8))return lifeInteract({type:'personalInspect',point:p});return;}if(a.startsWith('talk:')){const n=Number(a.split(':')[1]);if(vnPresent(activeRoom).includes(n))return npcInteract(n);}});
 document.addEventListener('keydown',e=>{if(document.body.dataset.vnRoom&&!coreModal&&/^(Arrow|[wasdWASD]$)/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();}},true);
 const vnDraw=draw;draw=function(){vnSync();vnDraw();vnSync();};
 
