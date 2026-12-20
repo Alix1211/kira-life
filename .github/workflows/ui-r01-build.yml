@@ -1,0 +1,29 @@
+name: UI R01 offline build
+on:
+  push:
+    branches:
+      - chatgpt/ui-r01
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build standalone HTML
+        run: |
+          node tools/build.cjs --offline
+          test -s dist/Kira-Play.html
+          ls -lh dist/Kira-Play.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kira-UI-R01
+          path: dist/Kira-Play.html
+          if-no-files-found: error
