@@ -1,8 +1,8 @@
-name: UI R07 integrated tutorial and trade
+name: UI R08 systems regression
 on:
   push:
     branches:
-      - chatgpt/ui-r07-integrated
+      - chatgpt/ui-r08-systems
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
             const src=readFileSync('dist/Kira-Play.html','utf8');
             const boot="main().catch(error=>";
             if(!src.includes(boot))throw Error('Cannot attach test-only fixture');
-            const bridge="window.__tradeTest={intro(){return {main:life().main,started:life().started,seen:!!life().flags.tutorialR01?.intro}},setup(){core.gold=2000;core.inventory=[];life().bagUpgrades=0;life().orders=[];life().sold={};gainItem('A01',3,45);gainItem('A03',2,45);gainItem('A05',4,45);renderShop(4)},state(){return {gold:core.gold,cap:bagCap(core),upgrades:bagUpgrades(core),bag:structuredClone(core.inventory),bulk:r07BulkPlan().total,rows:stockFor(npcName(4)).length}},valid(){const p=coreSnapshot();coreValidate(p);return p.state.life.bagUpgrades},reserve(){life().orders=[{item:'A05',n:2,due:core.day}];renderShop(4)},clearReserve(){life().orders=[];renderShop(4)}};\n";
+            const bridge="window.__tradeTest={intro(){return {main:life().main,started:life().started,seen:!!life().flags.tutorialR01?.intro}},setup(){core.gold=2000;core.inventory=[];life().bagUpgrades=0;life().orders=[];life().sold={};gainItem('A01',3,45);gainItem('A03',2,45);gainItem('A05',4,45);renderShop(4)},state(){return {gold:core.gold,cap:bagCap(core),upgrades:bagUpgrades(core),bag:structuredClone(core.inventory),bulk:r07BulkPlan().total,rows:stockFor(npcName(4)).length}},valid(){const p=coreSnapshot();coreValidate(p);return p.state.life.bagUpgrades},reserve(){life().orders=[{item:'A05',n:2,due:core.day}];renderShop(4)},clearReserve(){life().orders=[];renderShop(4)},async storage(){lifeClose();await corePlace({id:'workshop',x:0,z:2.32,heading:Math.PI});core.inventory=[];core.storage=[];gainItem('A01',3,45,{protected:true});gainItem('A03',2,45);renderBag('storage')},stores(){return {bag:structuredClone(core.inventory),chest:structuredClone(core.storage),gold:core.gold}},quality(){const snapshot=structuredClone(core);try{life().main=44;life().started=false;life().quest={};core.inventory=[];core.storage=[];core.skills.alchemy={level:0,xp:0};core.fatigue=0;core.minute=360;mainBegin(0);const before=JSON.stringify(core.inventory);let failed=false;try{craftCommit('P116',1,true)}catch(e){failed=e.message.includes('Q55')}const preserved=before===JSON.stringify(core.inventory);core.skills.alchemy.level=25;const p=craftCommit('P116',1,true);return {failed,preserved,quality:p.rootOutputs[0].q,pass:mainCheck(44)}}finally{Object.assign(core,snapshot)}}};\n";
             writeFileSync(testFile,src.replace(boot,()=>bridge+boot));
             await page.goto(pathToFileURL(testFile).href,{waitUntil:'load',timeout:120000});
             await Promise.race([page.locator('#vaultLaunch .town').click({timeout:30000}),errorPromise]);
@@ -164,7 +164,7 @@ jobs:
             const i=b.bag.findIndex(x=>x.id==='A05'&&!x.protected);
             check(i>=0,'Drag sale fixture missing');
             a=await getState();await drag(page.locator('.r03-slot[data-index="'+i+'"]'),page.locator('.r07-merchant-top'));b=await getState();
-            check(b.gold>a.gold&&!b.bag.some(x=>x.id==='A05'),'Bag-to-merchant drag sale failed');
+            check(b.gold>a.gold&&!b.bag.some(x=>x.id==='A05'),'Bag-to-merchant drag sale failed '+JSON.stringify({a,b}));
             await page.waitForTimeout(450);
             a=await getState();check(a.bulk>0,'Bulk sale fixture missing');
             await page.locator('.r07-bulk').click();
@@ -174,16 +174,34 @@ jobs:
             check(await page.evaluate(()=>window.__tradeTest.valid())===1,'Expanded save validation failed');
             await page.screenshot({path:'dist/trade-final-r06.png'});
             console.log('R06 bag upgrade, long press, double tap, both drag directions, locked bulk sale and save validation PASS');
+            const quality=await page.evaluate(()=>window.__tradeTest.quality());
+            check(quality.failed&&quality.preserved&&quality.quality>=55&&quality.pass,'Mandatory quest quality guard failed '+JSON.stringify(quality));
+            console.log('R08 quest quality guard PASS');
+            await page.evaluate(()=>window.__tradeTest.storage());
+            await page.locator('.r09-storage-root').waitFor({state:'visible'});
+            const chest=page.locator('[data-r09-store="storage"]'),bag=page.locator('[data-r09-store="storageBag"]');
+            check(await chest.locator('.r03-slot').count()===24&&await bag.locator('.r03-slot').count()===24,'Dual storage missing');
+            await page.screenshot({path:'dist/storage-r08.png'});
+            await page.waitForTimeout(750);
+            await drag(bag.locator('[data-index="0"]'),chest.locator('[data-index="0"]'));
+            let stores=await page.evaluate(()=>window.__tradeTest.stores());
+            check(stores.chest.some(x=>x.id==='A01'&&x.n===3&&x.protected)&&!stores.bag.some(x=>x.id==='A01'),'Storage drag did not preserve protected stack');
+            await page.waitForTimeout(500);
+            await doubleTap(chest.locator('[data-index="0"]'));
+            stores=await page.evaluate(()=>window.__tradeTest.stores());
+            check(!stores.chest.length&&stores.bag.some(x=>x.id==='A01'&&x.n===3&&x.protected),'Storage double tap return failed');
+            console.log('R08 two-pane storage PASS');
             unlinkSync(testFile);
           } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R07
+          name: Kira-UI-R08
           path: |
             dist/Kira-Play.html
             dist/*r05.png
             dist/*r06.png
             dist/*r07.png
+            dist/*r08.png
             dist/smoke.png
           if-no-files-found: error
