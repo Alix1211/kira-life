@@ -19,12 +19,15 @@ function assertDayKey(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||new Date(s+'T00:00:0
 function openDay(state,date,available){
  assertDayKey(date);if(state.lastDate&&date<state.lastDate)return {ok:false,reason:'clock rollback'};
  if(state.lastDate===date)return {ok:true,day:state.day};
- if(state.day){state.history.push({date:state.day.date,activity:{...state.day.activity}});state.history=state.history.slice(-7);}
+ if(state.day){state.history.push({date:state.day.date,activity:{...state.day.activity},assigned:state.day.tasks.map(t=>t.k)});state.history=state.history.slice(-7);}
  const kinds=[...new Set(available)].filter(k=>TASKS[k]);
  const score=k=>state.history.reduce((a,d)=>a+Math.min(2,(d.activity[k]||0)/TASKS[k].target),0);
- const weak=[...kinds].sort((a,b)=>score(a)-score(b)||a.localeCompare(b));
- const chosen=weak.slice(0,Math.min(2,kinds.length));
- const familiar=[...kinds].filter(k=>!chosen.includes(k)).sort((a,b)=>score(b)-score(a)||a.localeCompare(b));
+ const exposure=k=>state.history.reduce((a,d)=>a+(d.assigned?.includes(k)?1:0),0);
+ // Prefer neglected activities, but prevent yesterday's assignments from generating a permanent favorite.
+ const pool=kinds.filter(k=>exposure(k)<3),eligible=pool.length>=Math.min(3,kinds.length)?pool:kinds;
+ const weak=[...eligible].sort((a,b)=>score(a)-score(b)||exposure(a)-exposure(b)||a.localeCompare(b));
+ const chosen=weak.slice(0,Math.min(2,eligible.length));
+ const familiar=[...eligible].filter(k=>!chosen.includes(k)).sort((a,b)=>score(b)-score(a)||exposure(a)-exposure(b)||a.localeCompare(b));
  if(familiar.length)chosen.push(familiar[0]);
  state.lastDate=date;state.day={date,attendance:false,allClaimed:false,tasks:chosen.map(k=>({k,n:0,target:TASKS[k].target,claimed:false})),activity:{},usedEvents:[],purchases:{},rerolled:false};
  return {ok:true,day:state.day};
