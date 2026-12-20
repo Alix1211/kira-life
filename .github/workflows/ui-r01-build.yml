@@ -1,15 +1,15 @@
-name: UI R06 trade and bag
+name: UI R07 integrated tutorial and trade
 on:
   push:
     branches:
-      - chatgpt/ui-r06-trade
+      - chatgpt/ui-r07-integrated
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,13 +46,21 @@ jobs:
             const src=readFileSync('dist/Kira-Play.html','utf8');
             const boot="main().catch(error=>";
             if(!src.includes(boot))throw Error('Cannot attach test-only fixture');
-            const bridge="window.__tradeTest={setup(){core.gold=2000;core.inventory=[];life().bagUpgrades=0;life().orders=[];life().sold={};gainItem('A01',3,45);gainItem('A03',2,45);gainItem('A05',4,45);renderShop(4)},state(){return {gold:core.gold,cap:bagCap(core),upgrades:bagUpgrades(core),bag:structuredClone(core.inventory),bulk:r07BulkPlan().total,rows:stockFor(npcName(4)).length}},valid(){const p=coreSnapshot();coreValidate(p);return p.state.life.bagUpgrades},reserve(){life().orders=[{item:'A05',n:2,due:core.day}];renderShop(4)},clearReserve(){life().orders=[];renderShop(4)}};\n";
+            const bridge="window.__tradeTest={intro(){return {main:life().main,started:life().started,seen:!!life().flags.tutorialR01?.intro}},setup(){core.gold=2000;core.inventory=[];life().bagUpgrades=0;life().orders=[];life().sold={};gainItem('A01',3,45);gainItem('A03',2,45);gainItem('A05',4,45);renderShop(4)},state(){return {gold:core.gold,cap:bagCap(core),upgrades:bagUpgrades(core),bag:structuredClone(core.inventory),bulk:r07BulkPlan().total,rows:stockFor(npcName(4)).length}},valid(){const p=coreSnapshot();coreValidate(p);return p.state.life.bagUpgrades},reserve(){life().orders=[{item:'A05',n:2,due:core.day}];renderShop(4)},clearReserve(){life().orders=[];renderShop(4)}};\n";
             writeFileSync(testFile,src.replace(boot,()=>bridge+boot));
             await page.goto(pathToFileURL(testFile).href,{waitUntil:'load',timeout:120000});
             await Promise.race([page.locator('#vaultLaunch .town').click({timeout:30000}),errorPromise]);
             await Promise.race([page.waitForFunction(()=>document.body.dataset.ready==='yes',null,{timeout:120000}),errorPromise]);
             await page.waitForTimeout(3000);
             console.log('READY',await page.evaluate(()=>document.body.dataset.ready));
+            await page.locator('.cg-speech').filter({hasText:'아스게르 촌장님'}).waitFor({state:'visible',timeout:15000});
+            await page.screenshot({path:'dist/tutorial-intro-r07.png'});
+            for(let i=0;i<3;i++)await page.locator('[data-act="dialogNext"]').click();
+            const intro=await page.evaluate(()=>window.__tradeTest.intro());
+            if(intro.main!==1||intro.started||!intro.seen)throw Error('Opening guidance changed quest progression');
+            await page.locator('#life-window').waitFor({state:'hidden'});
+            if(!await page.locator('#kira-hud #life-task').count())throw Error('Current quest not integrated in HUD');
+            console.log('R07 intro and quest state PASS');
             const hudFit=await page.evaluate(()=>{const h=document.getElementById('kira-hud'),r=h.getBoundingClientRect(),p=document.getElementById('kira-menu').getBoundingClientRect(),m=document.getElementById('district');return h.contains(document.getElementById('kira-menu'))&&h.contains(m)&&p.left>=r.left&&p.right<=r.right&&p.top>=r.top&&p.bottom<=r.bottom&&getComputedStyle(m).backgroundImage==='none'&&r.left<30;});
             if(!hudFit)throw Error('HUD portrait or field metadata not integrated');
             await page.screenshot({path:'dist/smoke.png'});
@@ -143,11 +151,12 @@ jobs:
             await page.waitForTimeout(700);
             const slot1=page.locator('.r03-slot[data-index="1"]');
             a=await getState();
-            await slot1.click();await slot1.click();
+            const doubleTap=async(el)=>{const r=await el.boundingBox();if(!r)throw Error('Double tap target missing');await page.mouse.dblclick(r.x+r.width/2,r.y+r.height/2,{delay:50})};
+            await doubleTap(slot1);
             b=await getState();
             check(!b.bag.some(x=>x.id==='A03')&&b.gold>a.gold,'Double tap sale failed');
             const good=page.locator('.r07-good[data-merchant-index="0"]');
-            a=await getState();await good.click();await good.click();b=await getState();
+            a=await getState();await doubleTap(good);b=await getState();
             check(b.gold<a.gold,'Double tap purchase failed');
             const drag=async(source,target)=>{const p=await source.boundingBox(),q=await target.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);await page.mouse.down();await page.mouse.move(q.x+q.width/2,q.y+q.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(150)};
             a=await getState();await drag(good,page.locator('.r03-slot[data-index="10"]'));b=await getState();
@@ -170,10 +179,11 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R06
+          name: Kira-UI-R07
           path: |
             dist/Kira-Play.html
             dist/*r05.png
             dist/*r06.png
+            dist/*r07.png
             dist/smoke.png
           if-no-files-found: error
