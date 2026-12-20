@@ -202,6 +202,12 @@ r06UiStyle.textContent=`
 @media(max-height:600px){#kira-hud{width:248px!important;min-height:83px!important;padding:7px 12px 7px 72px!important;gap:2px!important}#kira-hud #kira-menu,#kira-hud #kira-menu.r02-portrait-ready{left:11px!important;width:51px!important;height:51px!important}#kira-hud .kira-bar{height:11px!important;grid-template-columns:12px minmax(0,1fr) 44px!important}#kira-hud .kira-bar output{font-size:9px!important;line-height:11px!important}#kira-hud .kira-bar span{width:11px!important;height:11px!important}#life-window.r06-character-panel .life-shell>header,#kira-panel .kira-window>header{height:36px!important;min-height:36px!important;flex-basis:36px!important;margin-bottom:4px!important}#life-window.r06-character-panel header .r06-nav button,#kira-panel header .r06-nav button,#life-window.r06-character-panel #life-close,#kira-panel #kira-close{height:32px!important;min-height:32px!important}#life-window.r06-character-panel header .r06-nav button .ki,#kira-panel header .r06-nav button .ki{width:15px!important;height:15px!important}}
 @media(max-width:800px){#life-window.r06-character-panel header .r06-nav button,#kira-panel header .r06-nav button{padding:2px 4px!important;gap:2px!important;font-size:11px!important}#life-window.r06-character-panel header .r06-nav,#kira-panel header .r06-nav{gap:2px!important}}
 `;
+r06UiStyle.textContent+=`
+#kira-panel:has(#kira-status-pane:not([hidden])) .kira-window>header{height:44px!important;min-height:44px!important;flex:0 0 44px!important;padding:0!important;margin:0 0 7px!important;box-sizing:border-box!important;border:0!important;background:none!important}
+#kira-panel header .r06-nav button:not(#kira-close){height:38px!important;min-height:38px!important;padding:4px 7px!important;margin:0!important;box-sizing:border-box!important}
+@media(max-height:600px){#kira-panel:has(#kira-status-pane:not([hidden])) .kira-window>header{height:36px!important;min-height:36px!important;flex:0 0 36px!important;margin:0 0 4px!important}#kira-panel header .r06-nav button:not(#kira-close){height:32px!important;min-height:32px!important}}
+@media(max-width:800px){#kira-panel header .r06-nav button:not(#kira-close){padding:2px 4px!important}}
+`;
 document.head.append(r06UiStyle);
 // Reparent only existing DOM elements; keep all state updates and handlers.
 const r06Hud=$('kira-hud'),r06Menu=$('kira-menu'),r06Meta=document.createElement('div'),r06MetaLine=document.createElement('div');
