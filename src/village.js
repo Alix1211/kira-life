@@ -299,14 +299,14 @@ function bankLife(f){
    best=d;point=[x,z];
   }
   if(!point)return;
-  const [x,z]=point,rig=new T.Group();rig.position.set(x,-.16,z);f.group.add(rig);
+  const [x,z]=point,rig=new T.Group();rig.position.set(x,-.16,z);f.group.add(rig);rig.userData.fishMarker=true;
   const b=townBatch(rig,true);
   b.add('round','#ff613d',0,.064,0,.094,.154,.094);
   b.add('pole','#fff8cb',0,.102,0,.195,.057,.195);
   b.add('pole','#fce081',0,.27,0,.034,.24,.034);b.finish();
   for(let i=0;i<2;i++){
    const ring=new T.Mesh(new T.RingGeometry(.96,1,32),new T.MeshBasicMaterial({color:0xd3ffff,transparent:true,depthWrite:false}));
-   ring.rotation.x=-Math.PI/2;ring.position.set(x,-.164,z);f.group.add(ring);rings.push({ring,rig,i});
+   ring.rotation.x=-Math.PI/2;ring.position.set(x,-.164,z);f.group.add(ring);ring.userData.fishMarker=true;rings.push({ring,rig,i});
   }
  };
  f.groveTick=t=>{before?.(t);for(const {ring,rig,i} of rings){

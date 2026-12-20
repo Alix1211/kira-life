@@ -10,6 +10,7 @@ vaultLaunch.innerHTML=`<style>
 </style><small>키라의 숲속 공방</small><h2>숲과 물가 · 던전</h2><p>던전 미리보기 · 불꽃탄 / 서리탄 / 연쇄 번개 · MP 소모 없음 미리보기 진행은 본편과 분리됩니다.<br>스킬 장착에서 검 1개와 마법 1개 선택 · 버튼을 누르면 즉시 발동</p><section></section><button class="town">마을에서 본편 시작하기</button>`;
 document.body.append(vaultLaunch);
 const vaultMode=await new Promise(resolve=>{
+ const fishEntry=document.createElement('button');fishEntry.textContent='은물내 · 낚시 연습';fishEntry.style.gridColumn='1/-1';fishEntry.onclick=()=>{fishPractice=true;resolve('river')};vaultLaunch.querySelector('section').append(fishEntry);
  const homeEntry=document.createElement('button');homeEntry.textContent='키라의 집 · 실내 미리보기';homeEntry.style.cssText='grid-column:1/-1;text-align:center;background:#624433';homeEntry.onclick=()=>resolve('workshop');vaultLaunch.querySelector('section').append(homeEntry);
  for(const id of [...groveIDs,'river','lake']){
   const b=document.createElement('button');b.textContent=fieldPlans[id].label;b.style.background='#285347';b.onclick=()=>resolve(id);vaultLaunch.querySelector('section').append(b);
@@ -22,5 +23,5 @@ const vaultMode=await new Promise(resolve=>{
  vaultLaunch.oncancel=e=>e.preventDefault();vaultLaunch.showModal();
 });
 vaultLaunch.close();vaultLaunch.remove();
-if(vaultMode==='workshop')status.textContent='공방을 불러오는 중…';else if(typeof vaultMode==='string')status.textContent='숲을 불러오는 중…';else if(vaultMode)status.textContent='지하 '+vaultMode+'층을 불러오는 중…';
+if(fishPractice)status.textContent='은물내를 불러오는 중…';else if(vaultMode==='workshop')status.textContent='공방을 불러오는 중…';else if(typeof vaultMode==='string')status.textContent='숲을 불러오는 중…';else if(vaultMode)status.textContent='지하 '+vaultMode+'층을 불러오는 중…';
 

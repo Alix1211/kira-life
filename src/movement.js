@@ -208,6 +208,7 @@ function draw(){
   camera.position.copy(activeField?activeField.offset??fieldOffset:cameraOffset).multiplyScalar(ratio*.87).applyAxisAngle(R13MOVE.up,r13Yaw).add(follow);
   camera.lookAt(follow.x,follow.y+.47,follow.z-.5);
  }
+ if(angling)fishFrame(realDt);
  camera.updateMatrixWorld(true);
  if(ready&&!activeRoom)updateOcclusion(dt);if(!activeRoom&&!activeField)scenery.userData.woods?.userData.clearView();
  activeField?.vaultTick?.(performance.now()*.001);refreshUndergroundLighting(activeField,player.x,player.z,dt);
@@ -247,6 +248,7 @@ async function main(){
  await corePlace({id,...pos,heading:Math.PI});coreRender(true);
 }
 renderer.setAnimationLoop(draw);
+ if(fishPractice){const site=activeField.lifeFish[0];Object.assign(player,{x:site.x,z:site.z});display(Object.assign(playerRig,{x:site.x,z:site.z}));lifeTarget=site;renderFish()}
 }
 // Door dimensions in the original glTF coordinates, recorded before exterior scaling.
 const portalSpecs={
