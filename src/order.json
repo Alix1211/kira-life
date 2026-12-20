@@ -17,6 +17,7 @@
   "interface",
   "village-ui",
   "atelier-ui",
+  "inventory-ui",
   "preview",
   "boot"
 ]
