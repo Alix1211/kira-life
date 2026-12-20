@@ -13,10 +13,11 @@ r07TradeCSS.textContent=String.raw`
 #life-window:has(.r07-trade-root) .life-shell>header{background:none!important;border:0!important;padding:0 8px 4px!important;margin:0!important;min-height:36px!important;flex:0 0 36px!important}
 #life-window:has(.r07-trade-root) #life-content{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;min-height:0!important;flex:1!important}
 .r07-trade-root{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0;flex:1;height:100%}
-.r07-merchant{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;box-sizing:border-box;padding:clamp(12px,2vw,28px);background:#332431 var(--atelier-panel) center/100% 100% no-repeat;color:#f9ead0;overflow:hidden;filter:drop-shadow(0 4px 8px #0005)}
+.r07-merchant{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;box-sizing:border-box;padding:clamp(35px,6vh,52px) clamp(25px,3vw,42px) clamp(26px,4.7vh,40px);background:#332431 var(--atelier-panel) center/100% 100% no-repeat;color:#f9ead0;overflow:hidden;filter:drop-shadow(0 4px 8px #0005)}
 .r07-merchant h2{font-size:clamp(15px,1.8vw,24px);line-height:1.2;color:#f5d9a0;margin:0;flex:none}
 .r07-merchant-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px;border-bottom:1px solid #c29b7055}
-.r07-merchant-top b{font-size:clamp(12px,1.3vw,18px);white-space:nowrap;color:#ffdfa5}
+.r07-merchant-top h2{min-width:0;overflow-wrap:anywhere;font-size:clamp(14px,1.6vw,21px)!important;margin:0!important;line-height:1.2}
+.r07-merchant-top b{flex:none;font-size:clamp(12px,1.3vw,18px);white-space:nowrap;color:#ffdfa5}
 .r07-merchant-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-content:start;gap:6px;flex:1;min-height:0;overflow:auto;padding:3px;overscroll-behavior:contain}
 .r07-good{position:relative;min-width:0;min-height:55px!important;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;text-align:left;align-items:center;padding:6px!important;border:1px solid #b78d6577!important;border-radius:5px!important;background:linear-gradient(135deg,#553b46,#2e202e)!important;color:#fce8c7!important;touch-action:pan-y;user-select:none}
 .r07-good>.ki{width:37px;height:37px;object-fit:contain;pointer-events:none}
@@ -29,14 +30,15 @@ r07TradeCSS.textContent=String.raw`
 .r07-good.r07-moving{opacity:.35}
 .r07-trade-info{min-height:100px;flex:none;border-top:1px solid #d1a87866;padding:7px 0 0;display:grid;gap:5px}
 .r07-trade-info h3{font-size:clamp(13px,1.3vw,18px);margin:0;color:#f8d8a3;line-height:1.2}
-.r07-trade-info p,.r07-trade-hint{font-size:clamp(10px,1vw,13px);line-height:1.4;margin:0;color:#e9d4bd}
+#life-content .r07-trade-info p,#life-content .r07-trade-hint{font-size:clamp(10px,1vw,13px);line-height:1.4;margin:0;color:#e9d4bd}
+#life-content .r07-trade-info h3{margin:0!important;font-size:clamp(12px,1.25vw,16px)!important;line-height:1.2}
 .r07-trade-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .r07-trade-actions button,.r07-bulk{background:var(--r05-tab) center/100% 100% no-repeat!important;color:#fff0d2!important;min-height:33px!important;padding:4px 10px!important;border:0!important;box-shadow:none!important;font:700 clamp(10px,1.05vw,14px)/1.1 system-ui,sans-serif!important}
 .r07-trade-actions button:disabled,.r07-bulk:disabled{opacity:.4!important}
 .r07-bulk[data-confirm=true]{filter:brightness(1.4);color:#fff5d5!important}
 .r07-trade-message{min-height:1.4em;line-height:1.3;font-size:clamp(10px,1vw,13px);color:#ffdda0;overflow-wrap:anywhere}
 .r07-upgrade{grid-column:1/-1;border-color:#dfb97a!important;background:linear-gradient(120deg,#654343,#382637)!important}
-@media(max-height:600px){.r03-board-wrap{grid-template-rows:minmax(0,1fr) 27px!important;gap:2px!important}.r07-pages button{min-height:25px!important;height:25px!important}.r07-merchant{padding:13px 18px;gap:4px}.r07-good{min-height:45px!important;grid-template-columns:30px minmax(0,1fr);padding:4px!important}.r07-good>.ki{width:29px;height:29px}.r07-trade-actions button,.r07-bulk{min-height:29px!important;padding:3px 8px!important}.r07-trade-info{min-height:90px;gap:3px;padding-top:4px}}
+@media(max-height:600px){.r03-board-wrap{grid-template-rows:minmax(0,1fr) 27px!important;gap:2px!important}.r07-pages button{min-height:25px!important;height:25px!important}.r07-merchant{padding:clamp(27px,6vh,36px) clamp(24px,3vw,33px) clamp(24px,4.7vh,30px);gap:4px}.r07-good{min-height:45px!important;grid-template-columns:30px minmax(0,1fr);padding:4px!important}.r07-good>.ki{width:29px;height:29px}.r07-trade-actions button,.r07-bulk{min-height:29px!important;padding:3px 8px!important}.r07-trade-info{min-height:90px;gap:3px;padding-top:4px}}
 `;
 document.head.append(r07TradeCSS);
 let r07TradeSelection=null,r07TradeLastTap=null,r07TradeConfirm=null,r07TradeMessage='',r07TradeMerchant=null,r07TradeDrag=null,r07TradeClickUntil=0;
