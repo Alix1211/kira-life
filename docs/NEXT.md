@@ -97,3 +97,5 @@
 - R05: `data/uiR05Panels.json` + `data/uiR05Hud.json` (합계 1,036,711 bytes JSON), `src/r05-ui.js` + `src/order.json`. 독립 생성 능력치판과 생성된 장식 부품을 조립한 숙련도판·전투 기술판·HUD·조이스틱·버튼·탭/미니맵 장식. 콜라주 시안의 가짜 얼굴/글자/수치는 배제하고 기존 KI 아이콘/키라 초상/실제 계산값 사용. 원본 인벤·장비 그림은 보존.
 - 능력치: HP/MP/ST/EXP, 레벨, 공격/마법/방어/피로, 장비 보정. 기존 10종 숙련도와 전투 스킬(검 2종, 마법 13종 및 소모품 선택)을 시각화. 기존 battleSpellAllowed/r13SyncSpells/lifeAction을 사용하며 포인트·성장·해금 규칙 추가 없음. 세계지도 없음, 미니맵 유지. 승인 대화창/실내 그림 유지.
 - UI 자산 묶음: [Drive Kira-UI-R05-design.zip](https://drive.google.com/file/d/1rAF9F_I5XNDp780iHTwSkku4nWEC7HwM/view). R05 빌드·검수: [Actions 50619064832](https://github.com/Alix1211/kira-life/actions/runs/50619064832), 기준 44a7555. 결과는 실행 기록 확인. 상점/창고 동시 가방 전면 재설계와 실기 화면·조작 검수, APK 저장 동기화/진동/업데이트는 별도 남음.
+
+- R05 첫 CI에서 레거시 r05Nav 이름 충돌 발견. 새 UI 변수 접두어를 r05Ui로 분리한 수정 커밋 `8b71510`, [재검수 Actions 50619145843](https://github.com/Alix1211/kira-life/actions/runs/50619145843). 앞선 R05 빌드는 실패했으므로 이 새 실행 기록을 기준으로 검증한다.
