@@ -1,8 +1,8 @@
-name: UI R04 offline build
+name: UI R05 offline build
 on:
   push:
     branches:
-      - chatgpt/ui-r04
+      - chatgpt/ui-r05
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,8 +49,12 @@ jobs:
             await page.screenshot({path:'dist/smoke.png'});
             if(await page.locator('#world-map-button').count())throw Error('World map button remains');
             await page.locator('#kira-menu').click({timeout:15000});
-            await page.locator('#kira-status-pane .r02-hero').waitFor({state:'visible',timeout:15000});
-            await page.screenshot({path:'dist/status-r04.png'});
+            await page.locator('#kira-status-pane .r05-status-board').waitFor({state:'visible',timeout:15000});
+            if(await page.locator('.r05-stat-gauge').count()!==4||await page.locator('.r05-stat-row').count()!==4||await page.locator('#kira-status-pane .r05-mastery-row').count()!==10)throw Error('Missing live stat or mastery fields');
+            const statusFit=await page.locator('.r05-status-board').evaluate(b=>{const r=b.getBoundingClientRect();return r.width>200&&r.height>200&&b.querySelector('img').complete&&b.querySelector('img').naturalWidth>0});
+            if(!statusFit)throw Error('Status board or portrait failed');
+            if(!await page.locator('#stick').evaluate(e=>getComputedStyle(e).backgroundImage.includes('data:image/webp')))throw Error('Joystick art not applied');
+            await page.screenshot({path:'dist/status-r05.png'});
             await page.locator('#kira-panel nav button').filter({hasText:'소지품'}).click({timeout:15000});
             await page.locator('.r03-board').waitFor({state:'visible',timeout:15000});
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Expected 24 drawn inventory cells');
@@ -58,7 +62,7 @@ jobs:
             if(!fit)throw Error('Inventory slot alignment out of bounds');
             await page.locator('.r03-footer button').filter({hasText:'티어'}).click();
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Inventory sorting failed');
-            await page.screenshot({path:'dist/inventory-r04.png'});
+            await page.screenshot({path:'dist/inventory-r05.png'});
             await page.locator('.k-tabs button').filter({hasText:'장비'}).click({timeout:15000});
             await page.locator('.r04-equip-board').waitFor({state:'visible',timeout:15000});
             if(await page.locator('.r04-gear').count()!==11)throw Error('Expected 11 equipment slots');
@@ -67,19 +71,24 @@ jobs:
             if(!await page.locator('.r04-character').evaluate(i=>i.complete&&i.naturalWidth>0))throw Error('Equipment portrait missing');
             await page.locator('.r03-board').waitFor({state:'visible'});
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Equipment inventory missing');
-            await page.screenshot({path:'dist/equipment-r04.png'});
+            await page.screenshot({path:'dist/equipment-r05.png'});
             await Promise.race([page.locator('.k-tabs button').filter({hasText:'스킬'}).click(),errorPromise]);
-            await page.waitForFunction(()=>document.getElementById('life-title')?.textContent==='스킬 장착');
-            await page.screenshot({path:'dist/skills-r04.png'});
+            await page.locator('.r05-combat-board').waitFor({state:'visible',timeout:15000});
+            if(await page.locator('.r05-quick-slot').count()!==3||await page.locator('.r05-mastery-row:visible').count()!==10)throw Error('Skill layout missing');
+            const before=await page.locator('.r05-skill-choice[data-act="bladePick:cleave"]').isDisabled();
+            if(!before)await page.locator('.r05-skill-choice[data-act="bladePick:cleave"]').click();
+            if(!await page.locator('.r05-skill-choice[data-act="bladePick:cleave"]').isDisabled())throw Error('Sword selection did not persist');
+            console.log('R05 status, mastery, skill selection and HUD pass');
+            await page.screenshot({path:'dist/skills-r05.png'});
             console.log('R03 SKILL ENTRY PASS');
-            console.log('R04 ILLUSTRATED EQUIPMENT AND INVENTORY PASS');
+            console.log('R05 ILLUSTRATED EQUIPMENT AND INVENTORY PASS');
           } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R04
+          name: Kira-UI-R05
           path: |
             dist/Kira-Play.html
-            dist/*r04.png
+            dist/*r05.png
             dist/smoke.png
           if-no-files-found: error
