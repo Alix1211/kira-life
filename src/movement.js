@@ -208,6 +208,7 @@ function draw(){
   camera.position.copy(activeField?activeField.offset??fieldOffset:cameraOffset).multiplyScalar(ratio*.87).applyAxisAngle(R13MOVE.up,r13Yaw).add(follow);
   camera.lookAt(follow.x,follow.y+.47,follow.z-.5);
  }
+ if(angling)fishFrame(realDt);
  camera.updateMatrixWorld(true);
  if(ready&&!activeRoom)updateOcclusion(dt);if(!activeRoom&&!activeField)scenery.userData.woods?.userData.clearView();
  activeField?.vaultTick?.(performance.now()*.001);refreshUndergroundLighting(activeField,player.x,player.z,dt);
