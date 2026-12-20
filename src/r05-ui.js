@@ -61,6 +61,48 @@ const r05UiCSS=document.createElement('style');r05UiCSS.textContent=String.raw`
 #life-action,#room-action{background:var(--ic,var(--ki-pickup)) center 7px/44px no-repeat,var(--r05-knob) center/100% 100% no-repeat!important;border:0!important}
 #combat-ui button:disabled,#battle-pet:disabled,#fieldKey:disabled{filter:grayscale(.8) brightness(.6)}
 @media(max-height:630px){#kira-hud{left:66px!important;padding:6px 10px!important;width:166px!important}#kira-hud .kira-bar{grid-template-columns:12px minmax(0,1fr) 44px!important}#kira-hud .kira-bar output{font-size:8px!important}.r05-combat-list button.r05-skill-choice{height:35px}.r05-mastery-text{gap:1px}.r05-mastery-text progress{height:3px}.r05-status-layout,.r05-skill-layout{gap:4px}#kira-panel nav button,.r05-skill-root .k-tabs button{min-height:27px!important;padding:2px 8px!important}}
+/* R05 polish: actual screenshot alignment and readability, without changing game logic. */
+.r05-board,.r04-equip-board,.r03-board{container-type:inline-size}
+.r05-stat-row{left:13.3%;width:73.3%;height:6.35%;box-sizing:border-box;grid-template-columns:15% minmax(0,1fr) 27%;grid-template-rows:minmax(0,1fr);gap:2%;padding-right:5%;align-items:center}
+.r05-stat-row>span{min-width:0;white-space:nowrap;font-size:3cqw;line-height:1.1}
+.r05-stat-row b{font-size:3.45cqw;line-height:1;white-space:nowrap;text-align:right;min-width:0;padding:0;font-variant-numeric:tabular-nums}
+.r05-stat-row small{font-size:2.1cqw;white-space:nowrap}
+.r05-stat-row .ki{width:70%;height:72%;min-height:0;min-width:0}
+.r05-stat-gauge{font-size:2.45cqw;line-height:1}
+.r05-title{font-size:4cqw;line-height:1;top:8.6%;height:5.6%}
+.r05-mastery-row{grid-template-rows:minmax(0,1fr)}
+.r05-mastery-row>.ki{min-height:0;min-width:0;width:68%;height:70%}
+.r05-mastery-text{gap:2px;padding:0 9% 0 0;align-self:center}
+.r05-mastery-text b{font-size:2.55cqw;line-height:1.05;white-space:nowrap}
+.r05-mastery-text small{font-size:2.1cqw!important;line-height:1.05;white-space:nowrap}
+.r05-mastery-text progress{height:clamp(3px,.75cqw,5px);background:#a08262;border-radius:3px}
+.r05-mastery-text progress::-webkit-progress-bar{background:#a08262}
+.r05-status-board .r05-caption,.r05-mastery-board .r05-caption{display:none}
+.r05-combat-board .r05-caption{top:72.5%;bottom:auto;line-height:1.05;color:#633c2d;text-shadow:none;font-size:2.35cqw}
+.r05-combat-list{height:51.5%}
+#life-content .r05-combat-list button.r05-skill-choice{grid-template-columns:19% minmax(0,1fr) max-content;grid-template-rows:minmax(0,1fr);height:8.3cqw;min-height:0!important;gap:3%;padding:2px 5% 2px 3%!important;box-sizing:border-box;align-items:center;line-height:1.05}
+#life-content .r05-skill-choice>.ki{width:76%;height:74%;min-width:0;min-height:0;max-height:100%;object-fit:contain;align-self:center;justify-self:center}
+#life-content .r05-skill-choice>span{gap:2px;min-width:0;min-height:0;align-self:center;line-height:1.05}
+#life-content .r05-skill-choice b{font-size:2.6cqw;line-height:1.05;white-space:nowrap}
+#life-content .r05-skill-choice small{font-size:2cqw!important;line-height:1.1;white-space:normal;color:#69452d!important}
+#life-content .r05-skill-choice em{font-size:2.05cqw;line-height:1.1;color:#68402e}
+#life-content .r05-skill-choice.r05-on:disabled{opacity:1!important;filter:none!important;outline:2px solid #b77d42;outline-offset:-2px}
+#life-content .r05-skill-choice.r05-on em{color:#703d77;font-weight:900}
+#life-content .r05-skill-choice.r05-locked:disabled{opacity:.75!important;filter:saturate(.45)!important}
+#life-content .r05-skill-choice.r05-locked small{color:#6b5142!important}
+#life-content .r05-quick-slot small{font-size:1.95cqw!important;line-height:1.05}
+#life-content .r04-gear{grid-template-rows:minmax(0,1fr);align-items:center}
+#life-content .r04-gear .ki{width:67%;height:67%;min-height:0;min-width:0;transform:translateY(-7%)}
+#life-content .r04-gear.r04-empty .ki{opacity:.43}
+#life-content .r04-gear small{font-size:2.05cqw!important;font-weight:800;line-height:1.1;bottom:5%;color:#593926!important;text-shadow:0 0 2px #f8e1c0!important;white-space:nowrap}
+#life-content .r04-gear.r04-occupied small{color:#fff0d0!important;text-shadow:0 1px 2px #352119,0 0 3px #352119!important}
+.r03-board-label{font-size:3cqw;line-height:1;top:9.6%;height:6.1%}
+.r03-board-value{font-size:2.7cqw;line-height:1;white-space:nowrap}
+.r03-footer button,.r03-footer span{font-size:1.8cqw!important;line-height:1;white-space:nowrap}
+#kira-hud,#kira-menu,#nav-box,#district,#kira-date,#kira-time,#kira-gold{opacity:.93}
+#stick,#r13-sprint,#life-bag,#life-journal,#r13-cam,#full,#mapZoomKey,#fieldKey,#combat-ui button,#battle-pet,#battle-pickup{opacity:.84}
+#stick:active,#r13-sprint[data-on=yes],#fieldKey:active,#combat-ui button:active,#battle-pet:active{opacity:1}
+
 `;
 document.head.append(r05UiCSS);
 const r05UiPct=(v,m)=>Math.min(100,Math.max(0,Number(v)/Math.max(1,Number(m))*100));
