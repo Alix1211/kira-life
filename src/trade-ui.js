@@ -18,7 +18,7 @@ r07TradeCSS.textContent=String.raw`
 .r07-merchant-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px;border-bottom:1px solid #c29b7055}
 .r07-merchant-top b{font-size:clamp(12px,1.3vw,18px);white-space:nowrap;color:#ffdfa5}
 .r07-merchant-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-content:start;gap:6px;flex:1;min-height:0;overflow:auto;padding:3px;overscroll-behavior:contain}
-.r07-good{position:relative;min-width:0;min-height:55px!important;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;text-align:left;align-items:center;padding:6px!important;border:1px solid #b78d6577!important;border-radius:5px!important;background:linear-gradient(135deg,#553b46,#2e202e)!important;color:#fce8c7!important;touch-action:none;user-select:none}
+.r07-good{position:relative;min-width:0;min-height:55px!important;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;text-align:left;align-items:center;padding:6px!important;border:1px solid #b78d6577!important;border-radius:5px!important;background:linear-gradient(135deg,#553b46,#2e202e)!important;color:#fce8c7!important;touch-action:pan-y;user-select:none}
 .r07-good>.ki{width:37px;height:37px;object-fit:contain;pointer-events:none}
 .r07-good span{display:flex;flex-direction:column;gap:3px;min-width:0;pointer-events:none}
 .r07-good b{font-size:clamp(11px,1.12vw,15px);line-height:1.15;overflow-wrap:anywhere}
