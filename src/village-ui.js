@@ -1,0 +1,59 @@
+// UI R01: illustrated room presentation, existing NPC/quest logic.
+const vnRoomFiles=/*DATA:interiors*/null;
+const vnStyle=document.createElement('style');
+vnStyle.textContent=`
+#vn-room{position:fixed;inset:0;z-index:8;isolation:isolate;overflow:hidden;background:#221c22;color:#fff2d8}
+#vn-room[hidden]{display:none!important}
+#vn-room-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#vn-room:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#160f1b80,transparent 26%,transparent 68%,#160f1bb5);z-index:-1}
+.vn-top{position:absolute;inset:14px 18px auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vn-title{font:600 clamp(17px,2.3vw,28px) system-ui;color:#fff0d0;text-shadow:0 2px 6px #000}
+.vn-top nav,.vn-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vn-actions{position:absolute;bottom:16px;left:18px;right:18px;justify-content:center;max-height:40vh;overflow:auto}
+#vn-room button,#life-window:has(.cg-with-face) button{background:linear-gradient(#4b3b38,#251e29)!important;border:1px solid #d6b279!important;border-radius:6px!important;color:#fff2d5!important;font:600 clamp(13px,1.6vw,18px) system-ui!important;min-height:42px!important;padding:9px 18px!important;box-shadow:0 2px 6px #0005!important}
+#vn-room button:disabled{opacity:.5}
+body[data-vn-room] #world{visibility:hidden}
+body[data-vn-room] :is(#stick,#fieldKey,#fieldHint,#nav-marker,#mapZoomKey,#nav-box,#district,#kira-actions,#room-action,#life-action,#combat-ui,#life-task,#r13-cam,#r13-sprint){display:none!important}
+body:has(#life-window:not([hidden]) .cg-with-face) #vn-room :is(.vn-top,.vn-actions){visibility:hidden}
+#life-window:has(.cg-with-face):not([hidden]){background:transparent!important;backdrop-filter:none!important;padding:0!important}
+#life-window:has(.cg-with-face) .life-shell{position:relative;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;overflow:hidden!important}
+#life-window:has(.cg-with-face) header{position:absolute!important;top:10px;right:14px;width:auto;min-height:0!important;padding:0!important;border:0!important;background:none!important;z-index:4}
+#life-window:has(.cg-with-face) #life-title{display:none!important}
+#life-window:has(.cg-with-face) #life-content{position:relative;display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important;background:none!important}
+#life-window .cg-with-face{position:relative;flex:1;min-height:0;margin:0!important}
+#life-window .cg-stage{position:absolute;inset:4px 2% clamp(88px,24vh,154px);height:auto!important;min-height:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12%;padding:0 2%!important;overflow:visible!important}
+#life-window .cg-face{width:44%;max-width:44%;height:100%;margin:0!important;background:none!important;border:0!important;border-radius:0!important;overflow:visible!important;filter:drop-shadow(0 5px 12px #0005)}
+#life-window .cg-face img{display:block;height:100%;width:100%;max-width:100%;object-fit:contain;object-position:center bottom;background:none!important}
+#life-window .cg-listening{filter:brightness(.75) drop-shadow(0 5px 12px #0005)}
+#life-window .cg-speech{position:absolute;bottom:7px;left:3%;right:3%;min-height:clamp(86px,22vh,144px)!important;box-sizing:border-box;padding:clamp(10px,2vw,20px) clamp(16px,3vw,36px)!important;background:linear-gradient(105deg,#2d222bf0,#1c1b28f2)!important;border:1px solid #d6b279!important;border-radius:8px!important;color:#fff2d9!important;box-shadow:0 6px 24px #0007!important}
+#life-window .cg-speech strong{display:block;color:#f1cc8b!important;font:700 clamp(15px,1.8vw,23px) system-ui!important;margin-bottom:4px}
+#life-window .cg-speech p{margin:0!important;color:#fff5e2!important;font-size:clamp(15px,1.8vw,22px)!important;line-height:1.5!important}
+#life-window:has(.cg-with-face) .life-dialog-footer{position:relative;flex:none;display:flex;justify-content:flex-end;gap:8px;margin:0!important;padding:0 3% 8px!important;background:none!important}
+#kira-hud{background:#211d29d9!important;border:1px solid #c7a66f99!important;box-shadow:0 3px 12px #0003!important;border-radius:8px!important}
+#kira-hud .kira-name b,#kira-fatigue{color:#f3d9a5!important}
+#kira-hud progress::-webkit-progress-bar{background:#1b1620!important}
+#kira-hp::-webkit-progress-value{background:linear-gradient(90deg,#9e424f,#e17d78)!important}
+#kira-mp::-webkit-progress-value{background:linear-gradient(90deg,#5774ae,#8eacf0)!important}
+#kira-st::-webkit-progress-value{background:linear-gradient(90deg,#a9843d,#e6c77c)!important}
+#nav-box{border-color:#d6b279!important;background:#211d29!important}
+#life-window:not(:has(.cg-with-face)) .life-shell,#kira-panel .kira-window{background:#251f29f5!important;border-color:#d6b27988!important;color:#fff3d9!important}
+@media(max-height:500px){.vn-top{inset:6px 10px auto}.vn-actions{bottom:8px;left:8px;right:8px;gap:5px}#vn-room button,#life-window:has(.cg-with-face) button{min-height:38px!important;padding:6px 12px!important}#life-window .cg-stage{inset:4px 1% 88px}#life-window .cg-speech{min-height:80px!important;padding:8px 15px!important}}
+`;
+document.head.append(vnStyle);
+const vnRoom=document.createElement('section');vnRoom.id='vn-room';vnRoom.hidden=true;
+vnRoom.innerHTML='<img id="vn-room-bg" alt="" draggable="false"><div class="vn-top"><span class="vn-title"></span><nav><button data-vn="bag">가방</button><button data-vn="journal">의뢰</button><button data-vn="exit">나가기</button></nav></div><div class="vn-actions"></div>';
+document.body.append(vnRoom);
+const vnBg=vnRoom.querySelector('img'),vnTitle=vnRoom.querySelector('.vn-title'),vnActions=vnRoom.querySelector('.vn-actions');
+let vnId='',vnSig='',vnFailed=new Set();
+function vnSrc(id){const e=document.getElementById('vn-bg-'+id);return e?.textContent.trim()?'data:image/png;base64,'+e.textContent.trim():vnRoomFiles[id];}
+vnBg.addEventListener('error',()=>{if(vnId){vnFailed.add(vnId);vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}});
+function vnPresent(room){return npc.filter(n=>npcScheduleRoom(n.id)===room.id&&(n.id===room.staff||r08Guests.some(g=>g.n===n.id))).map(n=>n.id);}
+function vnSync(){const room=activeRoom,id=room?.id??'';if(!ready||!vnRoomFiles[id]||vnFailed.has(id)){if(vnId){vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}return;}
+ if(vnId!==id){vnId=id;vnSig='';vnBg.src=vnSrc(id);vnTitle.textContent=room.label;vnRoom.hidden=false;document.body.dataset.vnRoom=id;coreStop();}
+ const busy=!!(coreBusy||coreModal||transitionTimer||lifeAnimation),people=vnPresent(room),sig=[id,busy,core.rest,people.join(',')].join('|');
+ if(sig!==vnSig){vnSig=sig;vnActions.replaceChildren();const add=(label,act,disabled=busy)=>{const b=document.createElement('button');b.textContent=label;b.dataset.vn=act;b.disabled=disabled;vnActions.append(b);};for(const n of people)add(npcName(n),'talk:'+n);if(id==='workshop'){add('제작','craft');add('창고','storage');add('휴식','rest',busy||core.rest>=2);add('취침','sleep');}if(!vnActions.children.length)vnActions.textContent='지금은 아무도 없습니다.';for(const b of vnRoom.querySelectorAll('nav button'))b.disabled=busy;}
+}
+function vnApproach(x,z,range){const room=activeRoom;if(!room)return false;const p=[...room.navigation.values()].filter(v=>Math.hypot(v.x-x,v.z-z)<range&&!blocked(v.x,v.z,.26,room)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(!p)return false;coreStop();player.x=p.x;player.z=p.z;return true;}
+vnRoom.addEventListener('click',e=>{const b=e.target.closest('button[data-vn]');if(!b||b.disabled||!activeRoom||coreModal||coreBusy||transitionTimer||lifeAnimation)return;const a=b.dataset.vn;if(a==='exit'){changeRoom(null);vnSync();return;}if(a==='bag'||a==='storage')return renderBag(a);if(a==='journal')return renderJournal();if(a==='craft'&&vnApproach(-4.22,-.47,2))return lifeInteract({type:'craft'});if(a==='rest'||a==='sleep'){if(vnApproach(3.69,-1.22,1.9))return a==='rest'?coreRecover():coreSleep();return;}if(a.startsWith('talk:')){const n=Number(a.split(':')[1]);if(vnPresent(activeRoom).includes(n))return npcInteract(n);}});
+document.addEventListener('keydown',e=>{if(document.body.dataset.vnRoom&&!coreModal&&/^(Arrow|[wasdWASD]$)/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();}},true);
+const vnDraw=draw;draw=function(){vnSync();vnDraw();vnSync();};

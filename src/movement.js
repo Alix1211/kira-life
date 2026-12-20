@@ -211,7 +211,7 @@ function draw(){
  camera.updateMatrixWorld(true);
  if(ready&&!activeRoom)updateOcclusion(dt);if(!activeRoom&&!activeField)scenery.userData.woods?.userData.clearView();
  activeField?.vaultTick?.(performance.now()*.001);refreshUndergroundLighting(activeField,player.x,player.z,dt);
- renderer.render(scene,camera);navDraw(dt);
+ if(!document.body.dataset.vnRoom)renderer.render(scene,camera);navDraw(dt);
 }
 async function main(){
  ground();
