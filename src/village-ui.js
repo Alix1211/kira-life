@@ -39,13 +39,16 @@ body:has(#life-window:not([hidden]) .cg-with-face) #vn-room :is(.vn-top,.vn-acti
 #life-window:has(.cg-with-face) #life-title{display:none!important}
 #life-window:has(.cg-with-face) #life-content{position:relative;display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important;background:none!important}
 #life-window .cg-with-face{position:relative;flex:1;min-height:0;margin:0!important}
-#life-window .cg-stage{position:absolute;inset:4px 2% clamp(88px,24vh,154px);height:auto!important;min-height:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12%;padding:0 2%!important;overflow:visible!important}
+#life-window .cg-stage{position:absolute;inset:4px 2% clamp(58px,14vh,100px);height:auto!important;min-height:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12%;padding:0 2%!important;overflow:visible!important}
 #life-window .cg-face{width:44%;max-width:44%;height:100%;margin:0!important;background:none!important;border:0!important;border-radius:0!important;overflow:visible!important;filter:drop-shadow(0 5px 12px #0005)}
 #life-window .cg-face img{display:block;height:100%;width:100%;max-width:100%;object-fit:contain;object-position:center bottom;background:none!important}
 #life-window .cg-listening{filter:brightness(.75) drop-shadow(0 5px 12px #0005)}
-#life-window .cg-speech{position:absolute;bottom:7px;left:3%;right:3%;min-height:clamp(86px,22vh,144px)!important;box-sizing:border-box;padding:clamp(10px,2vw,20px) clamp(16px,3vw,36px)!important;background:linear-gradient(105deg,#2d222bf0,#1c1b28f2)!important;border:1px solid #d6b279!important;border-radius:8px!important;color:#fff2d9!important;box-shadow:0 6px 24px #0007!important}
-#life-window .cg-speech strong{display:block;color:#f1cc8b!important;font:700 clamp(15px,1.8vw,23px) system-ui!important;margin-bottom:4px}
-#life-window .cg-speech p{margin:0!important;color:#fff5e2!important;font-size:clamp(15px,1.8vw,22px)!important;line-height:1.5!important}
+#life-window .cg-speech{position:absolute;bottom:7px;left:3%;right:3%;min-height:clamp(90px,17vh,132px)!important;max-height:46dvh;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:clamp(10px,1.8vw,24px);row-gap:3px;align-items:start;z-index:2;padding:clamp(10px,2vw,20px) clamp(16px,3vw,36px)!important;background:linear-gradient(105deg,#2d222bf0,#1c1b28f2)!important;border:1px solid #d6b279!important;border-radius:8px!important;color:#fff2d9!important;box-shadow:0 6px 24px #0007!important}
+#life-window .cg-speech strong{display:block;color:#f1cc8b!important;font:700 clamp(15px,1.8vw,23px) system-ui!important;margin-bottom:0;grid-column:1;grid-row:1}
+#life-window .cg-speech p{margin:0!important;color:#fff5e2!important;font-size:clamp(15px,1.8vw,22px)!important;line-height:1.5!important;grid-column:1;grid-row:2;min-width:0;min-height:0;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+#life-window .cg-next{grid-column:2;grid-row:1/span 2;align-self:end;justify-self:end;display:flex;justify-content:flex-end}
+#life-window .cg-speech:has(.cg-next) .cg-next button{box-sizing:border-box;min-width:78px;min-height:36px!important;padding:6px 14px!important;font:600 clamp(12px,1.25vw,16px)/1.2 system-ui,sans-serif!important;white-space:nowrap;margin:0!important}
+#life-window:has(.cg-with-face) #life-close{box-sizing:border-box;width:48px!important;height:34px!important;min-height:34px!important;max-width:48px!important;padding:0!important;font:600 12px/1 system-ui,sans-serif!important;display:grid!important;place-items:center;white-space:nowrap}
 #life-window:has(.cg-with-face) .life-dialog-footer{position:relative;flex:none;display:flex;justify-content:flex-end;gap:8px;margin:0!important;padding:0 3% 8px!important;background:none!important}
 #kira-hud{background:#211d29d9!important;border:1px solid #c7a66f99!important;box-shadow:0 3px 12px #0003!important;border-radius:8px!important}
 #kira-hud .kira-name b,#kira-fatigue{color:#f3d9a5!important}
@@ -55,7 +58,7 @@ body:has(#life-window:not([hidden]) .cg-with-face) #vn-room :is(.vn-top,.vn-acti
 #kira-st::-webkit-progress-value{background:linear-gradient(90deg,#a9843d,#e6c77c)!important}
 #nav-box{border-color:#d6b279!important;background:#211d29!important}
 #life-window:not(:has(.cg-with-face)) .life-shell,#kira-panel .kira-window{background:#251f29f5!important;border-color:#d6b27988!important;color:#fff3d9!important}
-@media(max-height:500px){.vn-top{inset:6px 10px auto}.vn-actions{bottom:8px;left:8px;right:8px;gap:5px}#vn-room button,#life-window:has(.cg-with-face) button{min-height:38px!important;padding:6px 12px!important}#life-window .cg-stage{inset:4px 1% 88px}#life-window .cg-speech{min-height:80px!important;padding:8px 15px!important}}
+@media(max-height:500px){.vn-top{inset:6px 10px auto}.vn-actions{bottom:8px;left:8px;right:8px;gap:5px}#vn-room button,#life-window:has(.cg-with-face) button{min-height:38px!important;padding:6px 12px!important}#life-window .cg-stage{inset:4px 1% 52px}#life-window .cg-speech{min-height:80px!important;padding:8px 15px!important}#life-window .cg-speech:has(.cg-next) .cg-next button{min-width:64px;min-height:32px!important;padding:5px 10px!important;font-size:12px!important}}
 `;
 document.head.append(vnStyle);
 const vnRoom=document.createElement('section');vnRoom.id='vn-room';vnRoom.hidden=true;
