@@ -4,14 +4,14 @@ const r10Esc=v=>htmlSafe(String(v??''));
 const r10RecipeList=()=>Object.values(ITEM_DATA).filter(i=>i.inp);
 function r10ResetChoices(){r10Picks={};r10Expanded.clear();wsCatalysts=[];wsTraits=[];}
 function r10Sources(id){
- const areas=[];const label=k=>typeof trailLabel!=='undefined'&&trailLabel[k]?trailLabel[k]:({outer:'마을 외곽',shadePath:'그늘 숲길',shadeDepth:'깊은 숲',river:'은물내',lake:'달그림자 호수',farm:'농장',g01:'초급 광산',g02:'중급 광산',g03:'마정석 광산'}[k]??k);
+ const areas=ITEM_DATA[id]?.src?[ITEM_DATA[id].src]:[];const label=k=>typeof trailLabel!=='undefined'&&trailLabel[k]?trailLabel[k]:({outer:'마을 외곽',shadePath:'그늘 숲길',shadeDepth:'깊은 숲',river:'은물내',lake:'달그림자 호수',farm:'농장',g01:'초급 광산',g02:'중급 광산',g03:'마정석 광산'}[k]??k);
  for(const [k,rows] of Object.entries(nodeSpec))if(rows.some(r=>r[0]===id))areas.push(label(k)+' 채집');
  for(const [k,rows] of Object.entries(fishSites))if(rows.some(r=>r[2].some(x=>x[0]===id)))areas.push(label(k)+' 낚시');
  for(const name of ['시그네','스텔리오스','에스벤','스벤','빌마'])if(stockFor(name).some(x=>x.id===id))areas.push(name+' 상점');
  if(['A19','A20','A21'].includes(id))areas.push('수렵');
  if(['A57','A58','A59','A60','A61','A62','A63','A64'].includes(id))areas.push(({A57:'큰 바위 채석',A58:'나무 벌목·쓰러진 나무 해체',A59:'숲의 들꽃 채집',A60:'숲버섯 채집',A61:'목재 폐품 회수',A62:'금속 폐품 회수',A63:'천 폐품 회수',A64:'도기 파편 회수'})[id]);
  for(const m of Object.values(BATTLE_DATA))if(String(m.drops??'').match(new RegExp('\\b'+id+'\\b')))areas.push(m.name+' 전리품');
- if(['A10','A11'].includes(id))areas.push('농업 수확');
+ if(['A10','A11','A39'].includes(id))areas.push('농업 수확');
  return [...new Set(areas)].slice(0,5).join(' · ')||'획득처 확인 필요';
 }
 function r10Eligible(id,root=ITEM_DATA[lifeTarget]){
@@ -37,8 +37,8 @@ wsCurrentPlan=function(i){
 };
 function r10Status(i){
  if(!recipeAllowed(i))return {label:'미해금',cls:'locked'};
- try{craftPlan(i.id,1,core,{auto:false});return {label:'제작 가능',cls:'ok'}}catch(_){}
- try{craftPlan(i.id,1,core,{auto:true,chain:true});return {label:'연쇄 제작 가능',cls:'chain'}}catch(e){return {label:/피로|시간|공간/.test(e.message)?'작업 제한':'재료 부족',cls:'no'}}
+ try{r09QualityCheck(i.id,craftPlan(i.id,1,core,{auto:false}));return {label:'제작 가능',cls:'ok'}}catch(_){}
+ try{r09QualityCheck(i.id,craftPlan(i.id,1,core,{auto:true,chain:true}));return {label:'연쇄 제작 가능',cls:'chain'}}catch(e){return {label:/품질|요구 Q/.test(e.message)?'품질 부족':/피로|시간|공간/.test(e.message)?'작업 제한':'재료 부족',cls:'no'}}
 }
 function r10Tabs(on){return '<nav class="k-tabs r10-tabs">'+k14Tab('r10Recipe','제조법',on==='recipe','craft')+k14Tab('r10Experiment','가마솥 실험',on==='experiment','craft')+k14Tab('wsFacility','시설',on==='facility','facility')+(r13Gate(12,15)?k14Tab('wsRefinePanel','장비 개량',on==='refine','craft'):'')+(r07ChargeAvailable()?k14Tab('charge','마나 충전',on==='charge','charge'):'')+'</nav>';}
 function r10LockedReason(i){const need=R13.tierSkill[i.t-1],teacher=/^P\d+$/.test(i.teacher)?ITEM_DATA[i.teacher]?.name:'';return '연금술 숙련 '+need+(teacher?' · '+teacher+' 제작 필요':'')+' · 메인 의뢰로 해금될 수 있음';}
@@ -108,7 +108,7 @@ lifeAction=function(a,k){
 lifeContent.addEventListener('input',e=>{if(!e.target.hasAttribute('data-r10-search'))return;wsSearch=e.target.value;for(const b of lifeContent.querySelectorAll('[data-r10-name]'))b.hidden=!b.classList.contains('selected')&&!b.dataset.r10Name.includes(wsSearch);});
 lifeContent.addEventListener('change',e=>{const id=e.target.dataset.r10Pick;if(!id)return;const v=r10Eligible(id).find(x=>x.key===e.target.value);if(v)r10Picks[id]={key:v.key,proof:JSON.stringify(v.x)};else delete r10Picks[id];r10RecipeScreen();});
 function r10OtherTabs(on){if(lifeView!=='craft')return;const nav=lifeContent.querySelector('nav');if(nav){const t=document.createElement('template');t.innerHTML=r10Tabs(on);nav.replaceWith(t.content.firstElementChild);}lifeContent.classList.add('r10-secondary');}
-const r10FacilityBase=wsFacility;wsFacility=function(){r10Section='facility';r10FacilityBase();r10OtherTabs('facility');};
+const r10FacilityBase=wsFacility;wsFacility=function(){r10Section='facility';r10FacilityBase();r10OtherTabs('facility');if(lifeView==='craft'){const btn=document.createElement('button');btn.className='r10-facility-link';btn.dataset.act='r12recycle';btn.textContent='자원 회수';lifeContent.append(btn);}};
 const r10RefineBase=wsRefinePanel;wsRefinePanel=function(){r10Section='refine';r10RefineBase();r10OtherTabs('refine');};
 
 // Exact known cauldron recipes use the same transaction as the bench.
@@ -162,7 +162,7 @@ const r10WorkshopStyle=document.createElement('style');r10WorkshopStyle.textCont
 .r10-tabs button{min-width:0!important;min-height:34px!important;height:clamp(34px,6vh,44px)!important;padding:3px 12px!important;white-space:nowrap;font:700 clamp(12px,1.35vw,17px)/1.1 system-ui,sans-serif!important}
 .r10-tabs button.sel{background:var(--r05-tab) center/100% 100% no-repeat,#82623d!important;color:#fff3cf!important}
 .r10-tabs button .ki{width:24px;height:24px}
-.r10-workshop{display:grid;grid-template-columns:minmax(170px,29%) minmax(0,40%) minmax(180px,31%);flex:1;min-height:0;gap:8px;color:#f0e3cc;font:500 clamp(12px,1.35vw,17px)/1.3 system-ui,sans-serif}
+.r10-workshop{display:grid;grid-template-columns:minmax(155px,29fr) minmax(0,40fr) minmax(175px,31fr);flex:1;min-height:0;gap:8px;color:#f0e3cc;font:500 clamp(12px,1.35vw,17px)/1.3 system-ui,sans-serif}
 .r10-workshop *{box-sizing:border-box}
 .r10-workshop button{touch-action:manipulation;font:600 clamp(12px,1.25vw,16px)/1.2 system-ui,sans-serif!important}
 .r10-workshop .ki{width:40px;height:40px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px #0007)}
@@ -235,5 +235,5 @@ const r10WorkshopStyle=document.createElement('style');r10WorkshopStyle.textCont
 .r10-cau-note.no{color:#f0a38c}
 #life-content:has(.r10-tabs):not(:has(.r10-workshop))>.life-row{padding:10px;border-bottom:1px solid #9c805455}
 @media(max-height:620px){.r10-workshop{gap:5px}.r10-recipes,.r10-tree,.r10-settings{padding:5px 7px;gap:4px}.r10-list button.r10-recipe,.r10-workshop .r10-mat-main{min-height:40px!important}.r10-workshop .ki{width:32px;height:32px}.r10-product>.ki{width:64px;height:64px}.r10-product{min-height:64px}.r10-settings-scroll{gap:5px}.r10-metrics{padding:4px 0}.r10-actions button{min-height:36px!important}.r10-tabs button{padding:2px 8px!important}}
-@media(max-width:850px){.r10-workshop{grid-template-columns:minmax(140px,29%) minmax(0,40%) minmax(160px,31%)}.r10-workshop .r10-go{width:22px;min-width:22px}.r10-mat-main small{font-size:9px}.r10-heading{font-size:13px}.r10-tabs button{padding:2px 5px!important;font-size:11px!important}}
+@media(max-width:850px){.r10-workshop{grid-template-columns:minmax(130px,29fr) minmax(0,40fr) minmax(150px,31fr)}.r10-workshop .r10-go{width:22px;min-width:22px}.r10-mat-main small{font-size:9px}.r10-heading{font-size:13px}.r10-tabs button{padding:2px 5px!important;font-size:11px!important}}
 `;document.head.append(r10WorkshopStyle);
