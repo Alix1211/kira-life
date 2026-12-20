@@ -20,7 +20,7 @@ let r03Page={bag:0,equipment:0,storage:0,shop:0},r03Drag=null,r03ClickUntil=0;
 const r03OriginalBag=renderBag;
 function r03Data(mode){return mode==='storage'?core.storage:core.inventory}
 function r03Cap(mode){return mode==='storage'?chestCap(core):bagCap(core)}
-function r03Change(mode){lifeSelected=-1;if(mode==='shop')renderShop(lifeNPC);else renderBag(mode)}
+function r03Change(mode){lifeSelected=-1;if(mode==='shop'){r07TradeSelection=null;r07TradeLastTap=null;r07TradeConfirm=null;renderShop(lifeNPC)}else renderBag(mode)}
 function r03Sort(mode,kind){const a=r03Data(mode);const tier=(x,y)=>(ITEM_DATA[y.id]?.t||0)-(ITEM_DATA[x.id]?.t||0)||y.q-x.q||x.id.localeCompare(y.id);const cmp=kind==='type'?(x,y)=>String(ITEM_DATA[x.id]?.cat||'').localeCompare(String(ITEM_DATA[y.id]?.cat||''),'ko')||tier(x,y):kind==='price'?(x,y)=>lifePrice(ITEM_DATA[y.id],y.q,false)-lifePrice(ITEM_DATA[x.id],x.q,false)||tier(x,y):tier;a.sort(cmp);r03Page[mode]=0;r03Change(mode)}
 function r03Cancel(){if(!r03Drag)return;clearTimeout(r03Drag.hold);r03Drag.ghost?.remove();r03Drag.node.classList.remove('r03-dragging');r03Drag=null}
 window.addEventListener('pointermove',e=>{const d=r03Drag;if(!d||e.pointerId!==d.pid)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>=8){clearTimeout(d.hold);d.moved=true;d.node.classList.add('r03-dragging');const im=d.node.querySelector('img');if(im){d.ghost=im.cloneNode();d.ghost.className='r03-ghost';document.body.append(d.ghost)}}if(d.moved){e.preventDefault();if(d.ghost){d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'}}},{passive:false});
