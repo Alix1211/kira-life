@@ -1,8 +1,8 @@
-name: UI R01 offline build
+name: UI R02 offline build
 on:
   push:
     branches:
-      - chatgpt/ui-r01
+      - chatgpt/ui-r02
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,10 +45,24 @@ jobs:
             await page.waitForTimeout(3000);
             console.log('READY',await page.evaluate(()=>document.body.dataset.ready));
             await page.screenshot({path:'dist/smoke.png'});
+            if(await page.locator('#world-map-button').count())throw Error('World map button remains');
+            await page.locator('#kira-menu').click({timeout:15000});
+            await page.locator('#kira-status-pane .r02-hero').waitFor({state:'visible',timeout:15000});
+            await page.screenshot({path:'dist/status-r02.png'});
+            await page.locator('#kira-panel nav button').filter({hasText:'소지품'}).click({timeout:15000});
+            await page.locator('.r02-inventory .r02-filter').waitFor({state:'visible',timeout:15000});
+            await page.screenshot({path:'dist/inventory-r02.png'});
+            await page.locator('.k-tabs button').filter({hasText:'장비'}).click({timeout:15000});
+            await page.locator('.r02-equip .r02-hero').waitFor({state:'visible',timeout:15000});
+            await page.screenshot({path:'dist/equipment-r02.png'});
+            console.log('R02 MENU INVENTORY EQUIPMENT PASS');
           } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R01
-          path: dist/Kira-Play.html
+          name: Kira-UI-R02
+          path: |
+            dist/Kira-Play.html
+            dist/*r02.png
+            dist/smoke.png
           if-no-files-found: error
