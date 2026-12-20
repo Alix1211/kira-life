@@ -18,7 +18,7 @@ r07TradeCSS.textContent=String.raw`
 .r07-merchant-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px;border-bottom:1px solid #c29b7055}
 .r07-merchant-top b{font-size:clamp(12px,1.3vw,18px);white-space:nowrap;color:#ffdfa5}
 .r07-merchant-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-content:start;gap:6px;flex:1;min-height:0;overflow:auto;padding:3px;overscroll-behavior:contain}
-.r07-good{position:relative;min-width:0;min-height:55px!important;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;text-align:left;align-items:center;padding:6px!important;border:1px solid #b78d6577!important;border-radius:5px!important;background:linear-gradient(135deg,#553b46,#2e202e)!important;color:#fce8c7!important;touch-action:pan-y;user-select:none}
+.r07-good{position:relative;min-width:0;min-height:55px!important;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;text-align:left;align-items:center;padding:6px!important;border:1px solid #b78d6577!important;border-radius:5px!important;background:linear-gradient(135deg,#553b46,#2e202e)!important;color:#fce8c7!important;touch-action:none;user-select:none}
 .r07-good>.ki{width:37px;height:37px;object-fit:contain;pointer-events:none}
 .r07-good span{display:flex;flex-direction:column;gap:3px;min-width:0;pointer-events:none}
 .r07-good b{font-size:clamp(11px,1.12vw,15px);line-height:1.15;overflow-wrap:anywhere}
@@ -27,7 +27,7 @@ r07TradeCSS.textContent=String.raw`
 .r07-good[aria-selected=true]{outline:2px solid #edc37f;outline-offset:-2px;background:#785344!important}
 .r07-good[data-unavailable=true]{opacity:.52}
 .r07-good.r07-moving{opacity:.35}
-.r07-trade-info{min-height:0;flex:none;border-top:1px solid #d1a87866;padding:7px 0 0;display:grid;gap:5px}
+.r07-trade-info{min-height:100px;flex:none;border-top:1px solid #d1a87866;padding:7px 0 0;display:grid;gap:5px}
 .r07-trade-info h3{font-size:clamp(13px,1.3vw,18px);margin:0;color:#f8d8a3;line-height:1.2}
 .r07-trade-info p,.r07-trade-hint{font-size:clamp(10px,1vw,13px);line-height:1.4;margin:0;color:#e9d4bd}
 .r07-trade-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -36,7 +36,7 @@ r07TradeCSS.textContent=String.raw`
 .r07-bulk[data-confirm=true]{filter:brightness(1.4);color:#fff5d5!important}
 .r07-trade-message{min-height:1.4em;line-height:1.3;font-size:clamp(10px,1vw,13px);color:#ffdda0;overflow-wrap:anywhere}
 .r07-upgrade{grid-column:1/-1;border-color:#dfb97a!important;background:linear-gradient(120deg,#654343,#382637)!important}
-@media(max-height:600px){.r03-board-wrap{grid-template-rows:minmax(0,1fr) 27px!important;gap:2px!important}.r07-pages button{min-height:25px!important;height:25px!important}.r07-merchant{padding:13px 18px;gap:4px}.r07-good{min-height:45px!important;grid-template-columns:30px minmax(0,1fr);padding:4px!important}.r07-good>.ki{width:29px;height:29px}.r07-trade-actions button,.r07-bulk{min-height:29px!important;padding:3px 8px!important}.r07-trade-info{gap:3px;padding-top:4px}}
+@media(max-height:600px){.r03-board-wrap{grid-template-rows:minmax(0,1fr) 27px!important;gap:2px!important}.r07-pages button{min-height:25px!important;height:25px!important}.r07-merchant{padding:13px 18px;gap:4px}.r07-good{min-height:45px!important;grid-template-columns:30px minmax(0,1fr);padding:4px!important}.r07-good>.ki{width:29px;height:29px}.r07-trade-actions button,.r07-bulk{min-height:29px!important;padding:3px 8px!important}.r07-trade-info{min-height:90px;gap:3px;padding-top:4px}}
 `;
 document.head.append(r07TradeCSS);
 let r07TradeSelection=null,r07TradeLastTap=null,r07TradeConfirm=null,r07TradeMessage='',r07TradeMerchant=null,r07TradeDrag=null,r07TradeClickUntil=0;
@@ -99,12 +99,26 @@ function r07BulkSell(){
  catch(e){core.inventory=bag;core.gold=gold;life().sold=sold;r07TradeConfirm=null;r07TradeSay('판매 조건이 달라졌습니다. 다시 확인하세요.');return}
  lifeSelected=-1;r07TradeSelection=null;r07TradeConfirm=null;r07TradeLastTap=null;r07TradeSave();r07TradeSay(plan.units+'개 일괄 판매 · '+plan.total.toLocaleString()+' G');
 }
+function r08TradeDetail(info,msg,n,name,rows){
+ info.replaceChildren();const selection=r07TradeSelection;
+ const title=document.createElement('h3'),desc=document.createElement('p'),acts=document.createElement('div');acts.className='r07-trade-actions';info.append(title,desc,acts);
+ if(selection?.kind==='merchant'&&rows[selection.index]){
+  const r=rows[selection.index],p=wsBuyPrice(name,ITEM_DATA[r.id]),count=shopRemaining(name,r);title.textContent=itemLabel({...r,q:50});desc.textContent='개당 '+p+' G · '+count+'개 남음';acts.append(r07TradeBtn('1개 구입',()=>r07TradeBuy(selection.index),count<1||core.gold<p),r07TradeBtn('5개 구입',()=>r07TradeBuy(selection.index,5),count<5||core.gold<p*5))
+ }else if(selection?.kind==='bag'&&core.inventory[selection.index]){
+  const x=core.inventory[selection.index],n=r07TradeSellable(selection.index);title.textContent=itemLabel(x)+' ×'+x.n;desc.textContent='Q'+x.q+' · '+(x.protected?'잠금 상태':n?'판매 가능 '+n+'개 / '+wsSellPrice(x,n)+' G':'판매 제한');
+  acts.append(r07TradeBtn('1개 판매',()=>r07Sell(selection.index),!n),r07TradeBtn('묶음 판매',()=>r07Sell(selection.index,true),!n),r07TradeBtn(x.protected?'잠금 해제':'잠금',()=>r07ToggleLock('shop',selection.index)))
+ }else if(selection?.kind==='upgrade'&&n===4){const p=r07TradeUpgradePrice();title.textContent='가방 확장';desc.textContent=bagCap(core)+' → '+(bagCap(core)+(p?24:0))+'칸';acts.append(r07TradeBtn(p?'확장 · '+p.toLocaleString()+' G':'최대 확장',r07ExpandBag,!p||core.gold<p))}
+ else{title.textContent='상품과 소지품';desc.textContent='상품을 가방으로, 물품을 상점으로 드래그하세요. 두 번 탭해 거래할 수도 있습니다.'}
+ const plan=r07BulkPlan(),bulk=r07TradeBtn(r07TradeConfirm===plan.key?'다시 눌러 판매 확정':'잠금 제외 일괄 판매',r07BulkSell,!plan.rows.length);bulk.className='r07-bulk';bulk.dataset.confirm=String(r07TradeConfirm===plan.key);acts.append(bulk);
+ msg.textContent=r07TradeMessage||'길게 누르기: 잠금 · 잠긴 물품 및 판매 제한 물품은 일괄 판매 제외';
+}
+function r08TradeSelectInPlace(){const root=lifeContent.querySelector('.r07-trade-root');if(!root)return;const s=r07TradeSelection;for(const b of root.querySelectorAll('.r07-good'))b.setAttribute('aria-selected',String(s?.kind==='upgrade'&&b.dataset.upgrade==='yes'||s?.kind==='merchant'&&b.dataset.merchantIndex===String(s.index)));for(const b of root.querySelectorAll('.r03-slot'))b.classList.toggle('r03-selected',s?.kind==='bag'&&b.dataset.index===String(s.index));r08TradeDetail(root.querySelector('.r07-trade-info'),root.querySelector('.r07-trade-message'),lifeNPC,npcName(lifeNPC),stockFor(npcName(lifeNPC)));}
 function r07TradeTap(kind,index){
  const now=performance.now(),last=r07TradeLastTap,key=kind+':'+index;
- if(last?.key===key&&now-last.time<=420){r07TradeLastTap=null;if(kind==='bag')return r07Sell(index,true);if(kind==='merchant')return r07TradeBuy(index,1);if(kind==='upgrade')return r07ExpandBag()}
- r07TradeLastTap={key,time:now};r07TradeConfirm=null;r07TradeSelection={kind,index};lifeSelected=kind==='bag'?index:-1;r07TradeMessage='';renderShop(lifeNPC)
+ if(last?.key===key&&now-last.time<=500){r07TradeLastTap=null;if(kind==='bag')return r07Sell(index,true);if(kind==='merchant')return r07TradeBuy(index,1);if(kind==='upgrade')return r07ExpandBag()}
+ r07TradeLastTap={key,time:now};r07TradeConfirm=null;r07TradeSelection={kind,index};lifeSelected=kind==='bag'?index:-1;r07TradeMessage='';r08TradeSelectInPlace()
 }
-function r07BagTap(index){if(!core.inventory[index]){lifeSelected=-1;r07TradeSelection=null;r07TradeLastTap=null;r07TradeConfirm=null;renderShop(lifeNPC);return;}r07TradeTap('bag',index)}
+function r07BagTap(index){if(!core.inventory[index]){lifeSelected=-1;r07TradeSelection=null;r07TradeLastTap=null;r07TradeConfirm=null;r08TradeSelectInPlace();return;}r07TradeTap('bag',index)}
 function r07TradeCancelDrag(){if(!r07TradeDrag)return;r07TradeDrag.ghost?.remove();r07TradeDrag.node.classList.remove('r07-moving');r07TradeDrag=null}
 window.addEventListener('pointermove',e=>{const d=r07TradeDrag;if(!d||e.pointerId!==d.pid)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>9){d.moved=true;d.node.classList.add('r07-moving');const img=d.node.querySelector('img');if(img){d.ghost=img.cloneNode();d.ghost.className='r03-ghost';document.body.append(d.ghost)}}if(d.moved){if(e.cancelable)e.preventDefault();if(d.ghost){d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'}}},{passive:false});
 window.addEventListener('pointerup',e=>{const d=r07TradeDrag;if(!d||e.pointerId!==d.pid)return;const moved=d.moved,hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.r03-board');r07TradeCancelDrag();if(moved){r07TradeClickUntil=performance.now()+450;if(hit&&r07TradeActive())r07TradeBuy(d.index,1)}});
@@ -127,16 +141,7 @@ renderShop=function(n){
   list.append(b);
  });
  if(n===4){const price=r07TradeUpgradePrice(),b=document.createElement('button');b.type='button';b.className='r07-good r07-upgrade';b.dataset.upgrade='yes';b.dataset.unavailable=String(!price||core.gold<price);b.setAttribute('aria-selected',String(selection?.kind==='upgrade'));b.innerHTML=kimg('bag')+'<span><b>가방 확장 · +24칸</b><small>'+bagUpgrades(core)+' / '+bagUpgradePrices.length+'회 확장</small><em>'+(price?price.toLocaleString()+' G':'최대 확장')+'</em></span>';b.onclick=()=>r07TradeTap('upgrade',0);list.prepend(b)}
- const title=document.createElement('h3'),desc=document.createElement('p'),acts=document.createElement('div');acts.className='r07-trade-actions';info.append(title,desc,acts);
- if(selection?.kind==='merchant'&&rows[selection.index]){
-  const r=rows[selection.index],p=wsBuyPrice(name,ITEM_DATA[r.id]),count=shopRemaining(name,r);title.textContent=itemLabel({...r,q:50});desc.textContent='개당 '+p+' G · '+count+'개 남음';acts.append(r07TradeBtn('1개 구입',()=>r07TradeBuy(selection.index),count<1||core.gold<p),r07TradeBtn('5개 구입',()=>r07TradeBuy(selection.index,5),count<5||core.gold<p*5))
- }else if(selection?.kind==='bag'&&core.inventory[selection.index]){
-  const x=core.inventory[selection.index],n=r07TradeSellable(selection.index);title.textContent=itemLabel(x)+' ×'+x.n;desc.textContent='Q'+x.q+' · '+(x.protected?'잠금 상태':n?'판매 가능 '+n+'개 / '+wsSellPrice(x,n)+' G':'판매 제한');
-  acts.append(r07TradeBtn('1개 판매',()=>r07Sell(selection.index),!n),r07TradeBtn('묶음 판매',()=>r07Sell(selection.index,true),!n),r07TradeBtn(x.protected?'잠금 해제':'잠금',()=>r07ToggleLock('shop',selection.index)))
- }else if(selection?.kind==='upgrade'&&n===4){const p=r07TradeUpgradePrice();title.textContent='가방 확장';desc.textContent=bagCap(core)+' → '+(bagCap(core)+(p?24:0))+'칸';acts.append(r07TradeBtn(p?'확장 · '+p.toLocaleString()+' G':'최대 확장',r07ExpandBag,!p||core.gold<p))}
- else{title.textContent='상품과 소지품';desc.textContent='상품을 가방으로, 물품을 상점으로 드래그하세요. 두 번 탭해 거래할 수도 있습니다.'}
- const plan=r07BulkPlan(),bulk=r07TradeBtn(r07TradeConfirm===plan.key?'다시 눌러 판매 확정':'잠금 제외 일괄 판매',r07BulkSell,!plan.rows.length);bulk.className='r07-bulk';bulk.dataset.confirm=String(r07TradeConfirm===plan.key);acts.append(bulk);
- msg.textContent=r07TradeMessage||'길게 누르기: 잠금 · 잠긴 물품 및 판매 제한 물품은 일괄 판매 제외';
+ r08TradeDetail(info,msg,n,name,rows);
  const scroll=same?lifeContent.querySelector('.r07-merchant-list')?.scrollTop||0:0;
  root.append(left,r03Board('shop'));lifeContent.replaceChildren(root);list.scrollTop=scroll;
 };
