@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>공방주 키라의 라이프 · 생활 필드 R12</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>키라의 공방 · 은물내 낚시 R01.1</title>
 <style>
 /* R12 — all interface artwork is code. No raster UI frames or icons. */
 :root{color-scheme:dark;--ink:#f6f0df;--muted:#b7c4b8;--panel:#172c2beF;--line:#9eb9a448;--gold:#edcf91;--green:#9cceb2;--danger:#df9a87;font-family:"Malgun Gothic",system-ui,sans-serif}
@@ -395,7 +395,30 @@ KayKit Adventurers and Character Animations by Kay Lousberg, CC0. KayKit Dungeon
 @media(max-width:700px){#combat-ui #skillGear{right:127px;top:78px}}
 </style></head><body><script id="asset-fishing-tetra" type="application/octet-stream" data-file="assets/280.bin"></script><script id="asset-fishing-koi" type="application/octet-stream" data-file="assets/281.bin"></script><script id="asset-fishing-rod" type="application/octet-stream" data-file="assets/282.bin"></script><script id="asset-kira-home" type="application/octet-stream" data-file="assets/279.bin"></script><div id="world"></div><div id="passage" aria-hidden="true"></div><h1 id="district">키라의 마을</h1><section id="kira-hud" hidden aria-label="키라 상태"><div class="kira-name">Kira <b id="kira-level">Lv. 1</b></div><div class="kira-bar"><span>HP</span><progress id="kira-hp" max="100" value="100"></progress><output id="kira-hp-num"></output></div><div class="kira-bar"><span>MP</span><progress id="kira-mp" max="42" value="42"></progress><output id="kira-mp-num"></output></div><div class="kira-bar"><span>STA</span><progress id="kira-st" max="90" value="90"></progress><output id="kira-st-num"></output></div><progress class="kira-xp-line" id="kira-xp" max="72" value="0" aria-label="경험치"></progress><span id="kira-fatigue"></span></section><section id="kira-clock" hidden><div id="kira-date"></div><div id="kira-time"></div><div id="kira-gold"></div><button id="life-bag">가방</button><button id="life-journal">의뢰</button><button id="kira-menu">상태 · 저장</button><div id="nav-box"><canvas id="nav-map" width="240" height="240" aria-label="미니맵"></canvas><span id="nav-label"></span></div></section><div id="kira-actions"><button id="kira-sleep" hidden>취침</button><button id="kira-rest" hidden>휴식</button></div><div id="kira-panel" hidden role="dialog" aria-label="키라 상태 및 저장" aria-modal="true"><div class="kira-window"><header><strong>Kira</strong><button id="kira-close" aria-label="닫기">닫기</button></header><nav><button id="kira-tab-status" aria-selected="true">상태</button><button id="kira-tab-save" aria-selected="false">저장</button></nav><section id="kira-status-pane"><div id="kira-stat-grid"></div><h2>숙련도</h2><div id="kira-skill-grid"></div></section><section id="kira-save-pane" hidden><div id="kira-slot-list"></div><div class="kira-backup"><button id="kira-export">파일로 저장</button><button id="kira-import">파일 불러오기</button><input id="kira-file" type="file" accept=".json,application/json" hidden></div></section></div></div><output id="kira-toast" role="status"></output><div id="life-task" hidden></div><button id="life-action" hidden></button><div id="life-window" role="dialog" aria-modal="true" hidden><div class="life-shell"><header><strong id="life-title"></strong><button id="life-close">닫기</button></header><div id="life-content"></div></div></div>
 <div id="stick" role="group" aria-label="이동 조이스틱"><span id="knob"></span></div><button id="full" aria-label="전체화면">⛶</button>
-<div id="combat-ui" hidden><progress id="health" aria-label="키라 체력" max="100" value="100"></progress><button id="shortway" hidden>지름길 열기</button><button id="dodge">회피</button><button id="strike">공격</button></div><button id="room-action" hidden></button><output id="room-state" role="status"></output><output id="status" role="status">마을을 불러오는 중</output><script id="asset-ore-copper" type="application/octet-stream" data-file="assets/003.bin"></script><script id="asset-ore-iron" type="application/octet-stream" data-file="assets/004.bin"></script><script id="asset-ore-silver" type="application/octet-stream" data-file="assets/005.bin"></script><script id="asset-ore-stone" type="application/octet-stream" data-file="assets/006.bin"></script><script id="asset-res-log" type="application/octet-stream" data-file="assets/007.bin"></script><script id="asset-res-copperbar" type="application/octet-stream" data-file="assets/008.bin"></script><script id="asset-res-ironbar" type="application/octet-stream" data-file="assets/009.bin"></script><script id="asset-res-silverbar" type="application/octet-stream" data-file="assets/010.bin"></script><script id="asset-tool-axe" type="application/octet-stream" data-file="assets/011.bin"></script><script id="asset-tool-pick" type="application/octet-stream" data-file="assets/012.bin"></script><script id="asset-tool-shovel" type="application/octet-stream" data-file="assets/013.bin"></script><script id="asset-life-tools" type="application/octet-stream" data-file="assets/014.bin"></script><script id="asset-Ranger" type="application/octet-stream" data-file="assets/015.bin"></script>
+<div id="combat-ui" hidden><progress id="health" aria-label="키라 체력" max="100" value="100"></progress><button id="shortway" hidden>지름길 열기</button><button id="dodge">회피</button><button id="strike">공격</button></div><button id="room-action" hidden></button><output id="room-state" role="status"></output><output id="status" role="status">낚시 R01.1 · 실행 파일 읽는 중</output>
+<script>
+(()=>{
+ const label=document.getElementById('status')
+ let stage='실행 파일 읽기',timer,done=false
+ function fail(reason){
+  if(done)return
+  clearTimeout(timer)
+  label.style.cssText='z-index:2147483647;white-space:pre-wrap;max-width:85vw;pointer-events:auto'
+  label.textContent='낚시 R01.1 · '+stage+'\n'+String(reason?.message||reason).slice(0,155)+' '
+  const btn=document.createElement('button')
+  btn.style.cssText='position:static;color:white;background:#27554c;padding:10px;border-radius:10px'
+  btn.textContent='다시 시작';btn.onclick=()=>location.reload();label.append(btn)
+ }
+ function step(text){
+  stage=text;clearTimeout(timer);label.textContent='낚시 R01.1 · '+text
+  timer=setTimeout(()=>fail('준비가 지연되고 있습니다. 기다리거나 다시 시작해 주세요.'),45000)
+ }
+ window.kiraBoot={step,fail,menu(){clearTimeout(timer);label.textContent=''},finish(){done=true;clearTimeout(timer);label.textContent=''}}
+ window.addEventListener('error',e=>fail(e.error||e.message))
+ window.addEventListener('unhandledrejection',e=>fail(e.reason))
+ step(stage)
+})()
+</script><script id="asset-ore-copper" type="application/octet-stream" data-file="assets/003.bin"></script><script id="asset-ore-iron" type="application/octet-stream" data-file="assets/004.bin"></script><script id="asset-ore-silver" type="application/octet-stream" data-file="assets/005.bin"></script><script id="asset-ore-stone" type="application/octet-stream" data-file="assets/006.bin"></script><script id="asset-res-log" type="application/octet-stream" data-file="assets/007.bin"></script><script id="asset-res-copperbar" type="application/octet-stream" data-file="assets/008.bin"></script><script id="asset-res-ironbar" type="application/octet-stream" data-file="assets/009.bin"></script><script id="asset-res-silverbar" type="application/octet-stream" data-file="assets/010.bin"></script><script id="asset-tool-axe" type="application/octet-stream" data-file="assets/011.bin"></script><script id="asset-tool-pick" type="application/octet-stream" data-file="assets/012.bin"></script><script id="asset-tool-shovel" type="application/octet-stream" data-file="assets/013.bin"></script><script id="asset-life-tools" type="application/octet-stream" data-file="assets/014.bin"></script><script id="asset-Ranger" type="application/octet-stream" data-file="assets/015.bin"></script>
 <script id="asset-Mage" type="application/octet-stream" data-file="assets/016.bin"></script>
 <script id="asset-Knight" type="application/octet-stream" data-file="assets/017.bin"></script>
 <script id="asset-Barbarian" type="application/octet-stream" data-file="assets/018.bin"></script>
@@ -1033,6 +1056,7 @@ const $=id=>document.getElementById(id), status=$('status'), world=$('world');
 const scene=new T.Scene();
 scene.background=new T.Color('#9bbbaa');scene.fog=new T.Fog('#9bbbaa',46,104);
 let renderer;
+window.kiraBoot.step('3D 화면 준비');
 try { renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }
 catch(error){status.textContent='이 브라우저에서 3D 화면을 열 수 없습니다.';throw error;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -1071,7 +1095,8 @@ async function assetBytes(el){
 async function load(id) {
  const element=$('asset-'+id);
  if(!element)throw Error('Missing asset: '+id);
- return assets.parseAsync(await assetBytes(element),'');
+ try{return await assets.parseAsync(await assetBytes(element),'')}
+ catch(e){throw Error(id+' · '+e.message)}
 }
 function model(id){
  if(!models.has(id))models.set(id,load(id).then(m=>m.scene));
@@ -1987,31 +2012,37 @@ function draw(){
  if(!document.body.dataset.vnRoom)renderer.render(scene,camera);navDraw(dt);
 }
 async function main(){
+ const stage=async text=>{window.kiraBoot.step(text);await new Promise(resolve=>setTimeout(resolve,0))}
+ await stage('1/6 · 마을과 건물')
  ground();
  await buildingsAndStreets();
+ await stage('2/6 · 시장과 숲');
  flowerCount=await marketAndFurnishings();
  await growTrees();
  putVillageForestExit();
  await putVillageDungeonExit();
  putVillageMineExit();
  putVillageWatersideExits();
+ await stage('3/6 · 캐릭터 동작');
  const [idleAsset,moveAsset]=await Promise.all([load('general'),load('move')]);
  clips={idle:idleAsset.animations.find(x=>x.name==='Idle_A'),walk:moveAsset.animations.find(x=>x.name==='Walking_A')};
  await sculpture(clips.idle);
  navigation=makeNavigation();destinations=walkableLandmarks();
  if(destinations.length<15)throw Error('Too few reachable destinations');
  resolveNewDoors();villageWoods();villageFloor();pocketGardens();
+ await stage('4/6 · 키라');
  const who=await character(profiles[0]);
  shoulders=['upperarml','upperarmr'].map(n=>who.skin.getObjectByName(n));
  playerRig=makeActor(player,who,clips);actors.add(playerRig.group);display(playerRig);
  for(let i=1;i<profiles.length;i++){
+  if(i%4===1)await stage('5/6 · 마을 주민 '+i+' / '+(profiles.length-1));
   const config=profiles[i],point=destinations[(i-1)%destinations.length],m=await character(config);
   const person={id:i,x:point.x,z:point.z,speed:1.7+(i%7)*.18,heading:i*.87,pause:.20+(i%5)*.32,visits:0,steps:[]};
   const unit=makeActor(person,m,clips);
   unit.current.time=(i*.31)%clips.idle.duration;
   actors.add(unit.group);display(unit);npc.push(unit);
  }
- status.textContent='';document.body.dataset.ready='yes';ready=true;hud.hidden=false;$('kira-clock').hidden=false;life();coreRender(true);lifeFieldVisit();
+ await stage('6/6 · '+(fishPractice?'은물내':'시작 지역'));ready=true;hud.hidden=false;$('kira-clock').hidden=false;life();coreRender(true);lifeFieldVisit();
  if(vaultMode==='workshop'){
  await corePlace({id:'workshop',x:0,z:2.32,heading:Math.PI});coreRender(true);
 }else if(vaultMode){
@@ -2019,7 +2050,7 @@ async function main(){
  const pos=vaultMode===1?{x:0,z:22.85}:spawnFromLink(link);
  await corePlace({id,...pos,heading:Math.PI});coreRender(true);
 }
-renderer.setAnimationLoop(draw);
+draw();renderer.setAnimationLoop(draw);window.kiraBoot.finish();document.body.dataset.ready="yes";
  if(fishPractice){const site=activeField.lifeFish[0];Object.assign(player,{x:site.x,z:site.z});display(Object.assign(playerRig,{x:site.x,z:site.z}));lifeTarget=site;renderFish()}
 }
 // Door dimensions in the original glTF coordinates, recorded before exterior scaling.
@@ -6464,6 +6495,7 @@ function fishFrame(delta){
 }
 
 const vaultMode=0;
-main().catch(error=>{status.textContent='마을을 불러오지 못했습니다.';console.error(error);});
+window.kiraBoot.step('그림 자료 준비');
+main().catch(error=>{window.kiraBoot.fail(error);console.error(error);});
 
 </script></body></html>

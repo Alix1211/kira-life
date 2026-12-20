@@ -372,6 +372,7 @@ const $=id=>document.getElementById(id), status=$('status'), world=$('world');
 const scene=new T.Scene();
 scene.background=new T.Color('#9bbbaa');scene.fog=new T.Fog('#9bbbaa',46,104);
 let renderer;
+window.kiraBoot.step('3D 화면 준비');
 try { renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }
 catch(error){status.textContent='이 브라우저에서 3D 화면을 열 수 없습니다.';throw error;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -410,7 +411,8 @@ async function assetBytes(el){
 async function load(id) {
  const element=$('asset-'+id);
  if(!element)throw Error('Missing asset: '+id);
- return assets.parseAsync(await assetBytes(element),'');
+ try{return await assets.parseAsync(await assetBytes(element),'')}
+ catch(e){throw Error(id+' · '+e.message)}
 }
 function model(id){
  if(!models.has(id))models.set(id,load(id).then(m=>m.scene));

@@ -51,7 +51,7 @@ html=html.replace(pattern,(tag,id,n)=>{
   bytes=fs.readFileSync('assets/optimized/pottery.bin')
   if(hash(bytes)!=='b42cde096a0d2611a0ef1fbe889fc1984e0e10a04b349f4b1428c68268106d31')throw Error(id)
  }
- const gz=gzipSync(bytes,{level:9}),zip=gz.length<bytes.length*.98
+ const gz=gzipSync(bytes,{level:9}),zip=!(offline&&process.argv.includes("--compat"))&&gz.length<bytes.length*.98
  if(zip&&!gunzipSync(gz).equals(bytes))throw Error(id)
  const payload=zip?gz:bytes,file='assets/packed/'+hash(payload).slice(0,24)+'.bin'
  sources.set(file,bytes===b?'assets/'+n+'.bin':'assets/optimized/pottery.bin')

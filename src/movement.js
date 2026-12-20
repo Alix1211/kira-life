@@ -215,31 +215,37 @@ function draw(){
  if(!document.body.dataset.vnRoom)renderer.render(scene,camera);navDraw(dt);
 }
 async function main(){
+ const stage=async text=>{window.kiraBoot.step(text);await new Promise(resolve=>setTimeout(resolve,0))}
+ await stage('1/6 · 마을과 건물')
  ground();
  await buildingsAndStreets();
+ await stage('2/6 · 시장과 숲');
  flowerCount=await marketAndFurnishings();
  await growTrees();
  putVillageForestExit();
  await putVillageDungeonExit();
  putVillageMineExit();
  putVillageWatersideExits();
+ await stage('3/6 · 캐릭터 동작');
  const [idleAsset,moveAsset]=await Promise.all([load('general'),load('move')]);
  clips={idle:idleAsset.animations.find(x=>x.name==='Idle_A'),walk:moveAsset.animations.find(x=>x.name==='Walking_A')};
  await sculpture(clips.idle);
  navigation=makeNavigation();destinations=walkableLandmarks();
  if(destinations.length<15)throw Error('Too few reachable destinations');
  resolveNewDoors();villageWoods();villageFloor();pocketGardens();
+ await stage('4/6 · 키라');
  const who=await character(profiles[0]);
  shoulders=['upperarml','upperarmr'].map(n=>who.skin.getObjectByName(n));
  playerRig=makeActor(player,who,clips);actors.add(playerRig.group);display(playerRig);
  for(let i=1;i<profiles.length;i++){
+  if(i%4===1)await stage('5/6 · 마을 주민 '+i+' / '+(profiles.length-1));
   const config=profiles[i],point=destinations[(i-1)%destinations.length],m=await character(config);
   const person={id:i,x:point.x,z:point.z,speed:1.7+(i%7)*.18,heading:i*.87,pause:.20+(i%5)*.32,visits:0,steps:[]};
   const unit=makeActor(person,m,clips);
   unit.current.time=(i*.31)%clips.idle.duration;
   actors.add(unit.group);display(unit);npc.push(unit);
  }
- status.textContent='';document.body.dataset.ready='yes';ready=true;hud.hidden=false;$('kira-clock').hidden=false;life();coreRender(true);lifeFieldVisit();
+ await stage('6/6 · '+(fishPractice?'은물내':'시작 지역'));ready=true;hud.hidden=false;$('kira-clock').hidden=false;life();coreRender(true);lifeFieldVisit();
  if(vaultMode==='workshop'){
  await corePlace({id:'workshop',x:0,z:2.32,heading:Math.PI});coreRender(true);
 }else if(vaultMode){
@@ -247,7 +253,7 @@ async function main(){
  const pos=vaultMode===1?{x:0,z:22.85}:spawnFromLink(link);
  await corePlace({id,...pos,heading:Math.PI});coreRender(true);
 }
-renderer.setAnimationLoop(draw);
+draw();renderer.setAnimationLoop(draw);window.kiraBoot.finish();document.body.dataset.ready="yes";
  if(fishPractice){const site=activeField.lifeFish[0];Object.assign(player,{x:site.x,z:site.z});display(Object.assign(playerRig,{x:site.x,z:site.z}));lifeTarget=site;renderFish()}
 }
 // Door dimensions in the original glTF coordinates, recorded before exterior scaling.
