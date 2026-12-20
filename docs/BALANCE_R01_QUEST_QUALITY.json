@@ -1,0 +1,114 @@
+[
+  {
+    "quest": "M44",
+    "skill": 0,
+    "quality": 40,
+    "require": 55,
+    "passes": false,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 0,
+    "quality": 40,
+    "require": 45,
+    "passes": false
+  },
+  {
+    "quest": "M44",
+    "skill": 8,
+    "quality": 44,
+    "require": 55,
+    "passes": false,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 8,
+    "quality": 44,
+    "require": 45,
+    "passes": false
+  },
+  {
+    "quest": "M44",
+    "skill": 9,
+    "quality": 45,
+    "require": 55,
+    "passes": false,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 9,
+    "quality": 45,
+    "require": 45,
+    "passes": true
+  },
+  {
+    "quest": "M44",
+    "skill": 24,
+    "quality": 54,
+    "require": 55,
+    "passes": false,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 24,
+    "quality": 45,
+    "require": 45,
+    "passes": true
+  },
+  {
+    "quest": "M44",
+    "skill": 25,
+    "quality": 55,
+    "require": 55,
+    "passes": true,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 25,
+    "quality": 45,
+    "require": 45,
+    "passes": true
+  },
+  {
+    "quest": "M44",
+    "skill": 35,
+    "quality": 55,
+    "require": 55,
+    "passes": true,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 35,
+    "quality": 45,
+    "require": 45,
+    "passes": true
+  },
+  {
+    "quest": "M44",
+    "skill": 75,
+    "quality": 55,
+    "require": 55,
+    "passes": true,
+    "remainingInputs": 0,
+    "canRepeat": false
+  },
+  {
+    "quest": "M27",
+    "skill": 75,
+    "quality": 45,
+    "require": 45,
+    "passes": true
+  }
+]
