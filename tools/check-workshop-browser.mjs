@@ -40,7 +40,23 @@ try{
  await page.waitForFunction(()=>document.body.dataset.ready==='yes',null,{timeout:120000});
  await page.waitForTimeout(3000);
  const intro=page.locator('.cg-speech').filter({hasText:'아스게르 촌장님'});
- if(await intro.isVisible())for(let n=0;n<3;n++)await page.locator('[data-act="dialogNext"]').click();
+ if(await intro.isVisible()){
+  for(const [width,height] of [[1280,768],[1000,600],[800,480]]){
+   await page.setViewportSize({width,height});
+   await page.waitForFunction(()=>[...document.querySelectorAll('.cg-face img')].every(i=>i.complete&&i.naturalWidth>0));
+   const fit=await page.evaluate(()=>{
+    const speech=document.querySelector('.cg-speech'),stage=document.querySelector('.cg-stage'),next=document.querySelector('[data-act="dialogNext"]'),close=document.getElementById('life-close'),p=speech.querySelector('p');
+    if(!speech.contains(next)||!stage)return false;
+    const a=speech.getBoundingClientRect(),b=next.getBoundingClientRect(),c=close.getBoundingClientRect(),d=stage.getBoundingClientRect(),t=p.getBoundingClientRect();
+    const text=document.createRange();text.selectNodeContents(close);const tr=text.getBoundingClientRect();
+    return a.bottom>=innerHeight-12&&a.bottom<=innerHeight&&b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom&&t.right<=b.left&&d.bottom>=innerHeight-105&&tr.width<=c.width-8&&tr.height<=c.height-4&&c.right<=innerWidth;
+   });
+   check(fit,'Dialogue composition or button label overflows '+width+'x'+height);
+   await page.screenshot({path:'dist/dialogue-'+width+'x'+height+'-r10.png'});
+  }
+  await page.setViewportSize({width:1280,height:768});
+  for(let n=0;n<3;n++)await page.locator('[data-act="dialogNext"]').click();
+ }
  const shop=await page.evaluate(()=>window.__workshopTest.enterShop());
  check(shop.id==='shop'&&shop.overlay==='shop'&&!shop.hidden,'Other buildings lost illustrated presentation');
  const home=await page.evaluate(()=>window.__workshopTest.enterHome());
@@ -89,7 +105,7 @@ try{
  await page.locator('[data-act="r10Mode:auto"]').click();
  await page.locator('[data-act="r10Experiment"]').click();
  await page.locator('.r11-scene').waitFor({state:'visible'});
- check(await page.locator('.r11-kira').evaluate(i=>i.complete&&i.naturalWidth>0),'Kira art failed');
+ await page.waitForFunction(()=>{const i=document.querySelector('.r11-kira');return i?.complete&&i.naturalWidth>0;},null,{timeout:15000});
  await page.screenshot({path:'dist/cauldron-scene-r10.png'});
  await page.locator('.r11-pot').click();
  await page.locator('[data-r11-recipe]').selectOption('P09');
