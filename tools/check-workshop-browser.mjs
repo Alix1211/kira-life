@@ -102,6 +102,8 @@ try{
  const fit=await root.evaluate(el=>{const r=el.getBoundingClientRect(),panes=[...el.children],btn=el.querySelector('.r10-actions .primary').getBoundingClientRect();return panes.length===3&&panes.every(e=>{const b=e.getBoundingClientRect();return b.width>100&&b.height>140&&b.left>=r.left-1&&b.right<=r.right+1})&&btn.bottom<=window.innerHeight&&btn.top>=0&&btn.height>=32});
  check(fit,'compact workshop layout overflow');
  await page.screenshot({path:'dist/workshop-compact-r10.png'});
+ const frameFit=()=>page.evaluate(()=>{const title=document.getElementById('life-title'),shell=title.closest('.life-shell'),r=title.getBoundingClientRect(),b=shell.getBoundingClientRect();return r.left-b.left>=30&&r.top-b.top>=25&&r.right<=b.right&&title.scrollWidth<=title.clientWidth+2;});
+ check(await frameFit(),'workshop title overlaps ornamental edge');
  await page.locator('[data-act="r10Mode:auto"]').click();
  await page.locator('[data-act="r10Experiment"]').click();
  await page.locator('.r11-scene').waitFor({state:'visible'});
@@ -132,6 +134,8 @@ try{
  check(await page.locator('.r11-scene.success').count()===1,'success pose missing');
  const post=await cauldron();
  check(post.result?.q===22&&post.bag.some(x=>x.id==='P09'&&x.q===22&&x.n===2),'cauldron actual production mismatch');
+ await page.waitForFunction(()=>{const card=document.querySelector('.r11-result'),pot=document.querySelector('.r11-pot');return card&&pot&&Number(getComputedStyle(card).opacity)>.99&&getComputedStyle(pot).filter==='none';});
+ check(await page.locator('.r11-result').evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.r11-scene').getBoundingClientRect();return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom}),'cauldron result card outside scene');
  await page.screenshot({path:'dist/cauldron-result-r10.png'});
  await page.locator('[data-act="cauDone"]').click();
  const ingredients=await page.evaluate(()=>window.__workshopTest.researchSetup());
@@ -147,6 +151,7 @@ try{
  await page.locator('[data-act="cauBrew"]').click();
  await page.locator('[data-act="cauDone"]').waitFor({state:'visible',timeout:10000});
  const found=await research();check(found.known&&found.result?.fresh&&found.result.id==='P18'&&found.book.discoveries.P18,'discovery not registered');
+ await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.r11-result')).opacity)>.99);
  await page.screenshot({path:'dist/research-discovery-r10.png'});
  await page.locator('[data-act="cauDone"]').click();
  await page.locator('[data-act="r12Notebook"]').click();
@@ -154,6 +159,7 @@ try{
  await page.locator('[data-act="r12NoteTab:attempts"]').click();
  check(await page.locator('.r12-note-row').filter({hasText:'피라미 소금구이'}).isVisible(),'experiment history missing');
  await page.screenshot({path:'dist/research-notebook-r10.png'});
+ check(await frameFit(),'notebook title overlaps ornamental edge');
  await page.locator('[data-act="r12NoteClose"]').click();
  await page.locator('[data-act="wsFacility"]').click();
  check(await page.locator('.r10-tabs').isVisible()&&await page.locator('[data-act="r12recycle"]').isVisible(),'facility navigation missing');
