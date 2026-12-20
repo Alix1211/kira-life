@@ -222,7 +222,8 @@ function cauBrew(){
  cauFit();
  const filled=cauSlots.filter(Boolean).length;
  if(cauRecipe?filled!==cauNeed():filled<1)return;
- const cost=cauCost();
+ const preview=r10CauPreview(),cost=preview.cost;
+ if(preview.blocked){coreToast(preview.msg);return;}
  if(cauOver(cost)){coreToast(core.fatigue+cost.f>coreStats().st?'오늘의 피로 한도':'오늘 작업 시간이 부족합니다.');return;}
  let res;
  try{res=cauCommit(cauJudge(),cost);}catch(e){coreToast(e.message);return;}
@@ -243,19 +244,19 @@ function cauRender(open){
  }else if(lifeView!=='cauldron')return;
  cauFit();
  const l=life(),r=cauRecipe?ITEM_DATA[cauRecipe]:null,filled=cauSlots.filter(Boolean).length,need=cauNeed();
- const tabs=`<nav class="k-tabs">${k14Tab('wsCraft','제조법',false,'craft')}${k14Tab('cauOpen','가마솥',true,'craft')}${k14Tab('wsFacility','시설',false,'facility')}${r07ChargeAvailable()?k14Tab('charge','마나 충전',false,'charge'):''}</nav>`;
+ const tabs=r10Tabs('experiment');
  const rec=`<button class="cau-rec" data-act="cauPickRecipe" ${cauPhase!=='idle'?'disabled':''}>${r?kit(r.id):kimg('craft')}<span><b>${r?htmlSafe(r.name):'제조법 없이'}</b><small>${r?`T${r.t} · ${filled}/${need}칸`:'빈 칸 허용 · 새 조합 탐색'}</small></span></button>`;
  let body='',cls='s-brew';
  if(cauPhase==='result'&&cauResult){
   const x=cauResult,i=ITEM_DATA[x.id],bad=x.kind==='fail';
   cls=bad?'s-fail':'s-ok';
   const tag=x.kind==='surprise'?'<span class="cau-tag">뜻밖의 결과</span>':x.fresh?'<span class="cau-tag">새 제조법 발견</span>':'';
-  body=`<img class="cau-banner" src="${KSB[bad?'tfail':'tok']}" alt="" draggable="false"><div class="cau-res"><div class="cau-rframe">${kit(x.id)}</div><h2>${htmlSafe(i.name)} ×${x.n}</h2><div class="k-chips"><span>Q${x.q}</span><span>T${i.t}</span><span>${htmlSafe(i.cat)}</span></div>${tag}<img class="cau-line" src="${KSB.line}" alt="" draggable="false"><button data-act="cauDone">확인</button></div>`;
+  body=`<img class="cau-banner" src="${KSB[bad?'tfail':'tok']}" alt="" draggable="false"><div class="cau-res"><div class="cau-rframe">${kit(x.id)}</div><h2>${htmlSafe(i.name)} ×${x.n}</h2><div class="k-chips"><span>Q${x.q}</span><span>T${i.t}</span><span>${htmlSafe(i.cat)}</span></div>${x.traits?.length?`<div class="r10-cau-note">${htmlSafe(wsNames(x.traits))}</div>`:''}${tag}<img class="cau-line" src="${KSB.line}" alt="" draggable="false"><button data-act="cauDone">확인</button></div>`;
  }else{
   const hints=r?Object.entries(r.inp).flatMap(([id,n])=>Array(n).fill(id)):[];
   const slots=cauSlots.map((s,idx)=>{const x=s&&cauStore(s.src)[s.k];return `<button class="cau-slot" data-act="cauSlot:${idx}" ${cauPhase!=='idle'?'disabled':''}>${x?kit(x.id)+`<em>Q${x.q}</em>`:(hints[idx]&&KB[hints[idx]]?`<span class="cau-hint" style="background-image:var(--ki-${hints[idx]})"></span>`:'<b>+</b>')}</button>`;}).join('');
-  const ready=r?filled===need:filled>=1,cost=cauCost(),over=ready&&cauOver(cost),idle=cauPhase==='idle';
-  body=`<div class="cau-slots">${slots}</div><div class="cau-foot">${ready?`<span class="cau-cost ${over?'over':''}">${kimg('fatigue')}${cost.f} · ${cost.m}분</span>`:''}${lifeBtn('자동 채움','cauAuto',!r||!idle)}${lifeBtn('비우기','cauClearAll',!filled||!idle)}<button class="primary" data-act="cauBrew" ${ready&&!over&&idle?'':'disabled'}>제작</button></div>`;
+  const ready=r?filled===need:filled>=1,preview=ready?r10CauPreview():null,cost=preview?.cost??cauCost(),over=ready&&(cauOver(cost)||preview?.blocked),idle=cauPhase==='idle';
+  body=`<div class="cau-slots">${slots}</div><div class="r10-cau-note ${preview?.blocked?'no':''}">${preview?htmlSafe(preview.msg):'재료를 골라 조합하세요. 배운 제조법은 일반 제작과 같은 기준으로 완성됩니다.'}</div><div class="cau-foot">${ready?`<span class="cau-cost ${over?'over':''}">${kimg('fatigue')}${cost.f} · ${cost.m}분</span>`:''}${lifeBtn('자동 채움','cauAuto',!r||!idle)}${lifeBtn('비우기','cauClearAll',!filled||!idle)}<button class="primary" data-act="cauBrew" ${ready&&!over&&idle?'':'disabled'}>제작</button></div>`;
  }
  let pick='';
  if(cauPicker==='slot'){
