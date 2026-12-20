@@ -1,0 +1,35 @@
+const fs=require('node:fs');const files={};for(const p of ["src/state.js","src/life.js","src/craft.js","src/progress.js","src/battle.js","data/items.json","data/orders.json","data/supplies.json","data/quests.json","data/daily.json","data/monsters.json","src/interface.js","src/workshop-ui.js","src/research-ui.js"])files[p]=fs.readFileSync(p,'utf8');
+const st=files["src/state.js"],li=files["src/life.js"],cr=files["src/craft.js"],pr=files["src/progress.js"],bt=files["src/battle.js"];
+const slice=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);if(i<0||j<0)throw Error("missing "+a+" / "+b);return s.slice(i,j)};const line=(s,a)=>{const v=s.split("\n").find(x=>x.startsWith(a));if(!v)throw Error("missing "+a);return v};
+const engine=[
+slice(st,"const KIRA_SCHEMA","let coreModal"),
+"let coreExhaust=false,coreClock=0,coreBusy=false,transitionTimer=null,activeRoom={id:'workshop'},activeField=null;",
+"function coreToast(){} function coreRender(){} function coreAutoSave(){} function lifeDailyReset(){} function lifeClose(){} function lifeReadDialogue(title,lines,after){if(after)after()} function r12Refresh(){} function r12Flyup(){} function r07Record(){} function lifeRefreshField(){}",
+slice(st,"function coreAdvance","function coreCombat"),
+slice(li,"const ITEM_DATA","// Game integration"),
+slice(li,"const mid=id","function npcInteract"),
+slice(cr,"const workshopTraits","const wsTime"),
+slice(cr,"const wsUpgradeRules","const oldValidateWorkshop"),
+slice(cr,"function wsBuyPrice","// Effects are stored"),
+slice(pr,"const r12OriginalItemIds","const r12Recycle"),
+line(pr,"function r12State("),slice(pr,"const r12Kinds","function r12KindFor"),line(pr,"function r12KindFor("),line(li,"function nodeAccess("),line(pr,"function r12Ready("),line(pr,"function r12CanGather("),line(pr,"const R13G="),slice(pr,"function r13Days","function r13Vein("),line(pr,"function r13Settle("),slice(pr,"function r12Gather(","const r12LifeGather"),
+line(li,"const nodeSpec="),line(li,"const fishSites="),line(li,"function fishRoll("),line(li,"function lifeFishEnd("),
+"let lifeFishing=null;function personalCaught(){} function renderFish(){} function clearInterval(){}",
+line(li,"const BATTLE_DATA="),line(bt,"function battleDropList("),
+"const simBattle={floors:{},loot:{},serial:0};const simFloor={id:'dungeon',enemies:[]};function ruinActive(){return simFloor}function battleState(){return simBattle}function r13Clear(){}function r13ExtraDrops(){return []}function battleSyncLoot(){}",
+line(bt,"function battleFloorRecord("),line(bt,"function battleDeath("),
+"function areaID(){return activeRoom?.id??activeField?.id??'village'};let lifeFieldAllowed="+line(li,"function lifeFieldAllowed(").replace("function lifeFieldAllowed","function")+";",
+"function r07Own(id){return countItem(core.inventory,id)>0||Object.values(core.equipment).some(x=>x.id===id)}function r07Grant(id,n,q,meta={}){return gainItem(id,n,q,meta)}",
+line(pr,"const r07Begin=mainBegin;"),line(pr,"const R13CHAIN="),line(pr,"const r13FieldPrev=lifeFieldAllowed;"),line(pr,"lifeFieldAllowed=function(id){const l=life();if(['g01'"),
+].join("\n").replace(/\/\*DATA:([a-z]+)\*\/null/g,(_,n)=>files["data/"+n+".json"]);
+// Extracts current source functions at runtime; missing anchors fail loudly. R01 recorded at 75edc25.
+
+
+const extra=[
+"function wsCheckpoint(){};function npcAfter(){};const npcName=n=>n===1?'스텔리오스':'이안테';function r09QuestQuality(){return 0}function r09QualityCheck(){};",
+slice(files["src/interface.js"],"let cauRecipe=null","function cauBrew(){"),
+slice(files["src/workshop-ui.js"],"function r10CauExact(){","const r10WorkshopStyle"),
+slice(files["src/research-ui.js"],"const r12ResearchDefs=","let r12BookOpen=")
+].join("\n");
+
+const result=Function(engine+'\n'+extra+'\n'+"\nconst assert=(x,m)=>{if(!x)throw Error(m)};\nconst checks=[],defs=Object.keys(r12ResearchDefs);\nfunction reset(lv=0){Object.assign(core,initialCore());delete core.life;r12State();life().main=1;life().workshop=1;core.skills.alchemy.level=lv;core.skills.craft.level=lv;core.fatigue=0;core.minute=360;life().orders=[];cauRecipe=null;cauSlots=[];}\nfunction stage(id){cauSlots=[];for(const [mat,n] of Object.entries(ITEM_DATA[id].inp)){assert(gainItem(mat,n,60),'fixture input '+mat);const k=core.inventory.findIndex(x=>x.id===mat);for(let j=0;j<n;j++)cauSlots.push({src:'i',k,id:mat});}}\nfor(const id of defs){\n reset(100);const i=ITEM_DATA[id];if(/^P\\d+$/.test(i.teacher))life().crafted[i.teacher]=1;\n assert(!recipeAllowed(i)&&r12ResearchBaseAllowed(i),'not hidden '+id);\n assert(!Object.values(ITEM_DATA).some(x=>x.inp?.[id]),'required by another recipe '+id);\n assert(!JSON.stringify(MAIN_DATA).includes('\"'+id+'\"'),'main recipe '+id);\n assert(Object.values(i.inp).reduce((a,b)=>a+b,0)<=4,'too many slots');\n stage(id);const before=JSON.stringify(core);assert(!r10CauPreview().blocked,'preview blocked '+id);assert(JSON.stringify(core)===before,'preview mutation '+id);\n const j=cauJudge();assert(j.kind==='exact'&&j.fresh&&j.item.id===id,'discovery mismatch '+id);\n const res=cauCommit(j,r10CauPreview().cost);assert(res.id===id&&res.fresh&&recipeAllowed(i),'not learned '+id);\n const book=r12ResearchState();assert(book.discoveries[id].quality===res.q&&Object.values(book.attempts)[0].exact===1,'record '+id);assert(countItem(core.inventory,id)===i.out,'output count '+id);\n checks.push(id+' '+i.name);\n}\nreset();stage('P18');assert(cauJudge().fresh,'early T1 discovery');const first=cauCommit(cauJudge(),r10CauPreview().cost);assert(first.fresh&&recipeAllowed(ITEM_DATA.P18),'first day discover');stage('P18');const second=cauCommit(cauJudge(),r10CauPreview().cost);assert(!second.fresh&&Object.values(r12ResearchState().attempts)[0].n===2,'repeat count');checks.push('day 1 and repeat registration');\nreset();stage('P39');assert(r10CauPreview().blocked,'tier lock');let blocked=false;try{cauJudge()}catch(e){blocked=true}assert(blocked,'tier bypass');checks.push('tier gate');\nreset(100);stage('P70');assert(r10CauPreview().blocked,'prerequisite gate');checks.push('prerequisite gate');\nreset();life().learned.P18=true;assert(recipeAllowed(ITEM_DATA.P18),'legacy learned');delete life().learned.P18;life().orders=[{item:'P18',n:1,due:5}];assert(recipeAllowed(ITEM_DATA.P18),'legacy accepted order');checks.push('legacy known and order');\nreset();npcAfter(1);assert(r12ResearchState().hints.P18?.npc==='스텔리오스','NPC hint');const saved=JSON.stringify(core);assert(saved.includes('researchR10'),'save state');checks.push('NPC hint saved');\nreset();assert(gainItem('A01',1,45),'raw');cauSlots=[{src:'i',k:0,id:'A01'}];const fail=cauCommit(cauJudge(),r10CauPreview().cost);assert(fail.kind==='fail'&&Object.values(r12ResearchState().attempts)[0].fail===1,'failure logged');checks.push('failure record');\nreset(100);const rare=Object.values(ITEM_DATA).find(i=>!i.inp&&i.t>=3&&!slotOf(i));assert(gainItem(rare.id,1,45),'rare');cauSlots=[{src:'i',k:0,id:rare.id}];assert(cauJudge().kind==='fail','one-item surprise exploit');checks.push('single input guard');\nreturn checks;\n")();console.log('Research checks:',result.length,result);
