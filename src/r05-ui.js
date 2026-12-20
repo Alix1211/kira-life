@@ -1,9 +1,9 @@
 // R05: graphical presentation only. No progression, inventory, combat, save or packed-asset rules change.
-const r05Panels=/*DATA:uiR05Panels*/null;
-const r05HudArt=/*DATA:uiR05Hud*/null;
-const r05Art={...r05Panels,...r05HudArt};
-for(const [k,v] of Object.entries(r05Art))document.documentElement.style.setProperty('--r05-'+k,'url("'+v+'")');
-const r05CSS=document.createElement('style');r05CSS.textContent=String.raw`
+const r05UiPanels=/*DATA:uiR05Panels*/null;
+const r05UiHudArt=/*DATA:uiR05Hud*/null;
+const r05UiArt={...r05UiPanels,...r05UiHudArt};
+for(const [k,v] of Object.entries(r05UiArt))document.documentElement.style.setProperty('--r05-'+k,'url("'+v+'")');
+const r05UiCSS=document.createElement('style');r05UiCSS.textContent=String.raw`
 #kira-panel:has(#kira-status-pane:not([hidden])) .kira-window,#life-window:has(.r05-skill-root) .life-shell{width:min(1500px,97vw)!important;height:96dvh!important;max-height:96dvh!important;padding:6px 12px 12px!important;background:none!important;border:0!important;box-shadow:none!important;overflow:hidden!important}
 #kira-panel:has(#kira-status-pane:not([hidden])) header,#life-window:has(.r05-skill-root) header{background:none!important;border:0!important;padding:2px 12px!important;margin:0 0 4px!important;min-height:32px!important;text-shadow:0 2px 4px #000}
 #kira-status-pane.r05-status-pane:not([hidden]){display:flex!important;flex:1;min-height:0;overflow:hidden;gap:0!important}
@@ -62,41 +62,41 @@ const r05CSS=document.createElement('style');r05CSS.textContent=String.raw`
 #combat-ui button:disabled,#battle-pet:disabled,#fieldKey:disabled{filter:grayscale(.8) brightness(.6)}
 @media(max-height:630px){#kira-hud{left:66px!important;padding:6px 10px!important;width:166px!important}#kira-hud .kira-bar{grid-template-columns:12px minmax(0,1fr) 44px!important}#kira-hud .kira-bar output{font-size:8px!important}.r05-combat-list button.r05-skill-choice{height:35px}.r05-mastery-text{gap:1px}.r05-mastery-text progress{height:3px}.r05-status-layout,.r05-skill-layout{gap:4px}#kira-panel nav button,.r05-skill-root .k-tabs button{min-height:27px!important;padding:2px 8px!important}}
 `;
-document.head.append(r05CSS);
-const r05Pct=(v,m)=>Math.min(100,Math.max(0,Number(v)/Math.max(1,Number(m))*100));
-const r05Pos=(x,y)=>'left:'+x+'%;top:'+y+'%';
-const r05MasterMarkup=()=>'<div class="r05-wrap"><div class="r05-board r05-mastery-board"><div class="r05-title">숙련도</div>'+SKILLS.map((k,i)=>{const a=core.skills[k],max=a.level===100?1:18+2*a.level;return '<div class="r05-mastery-row" data-skill="'+k+'" style="'+r05Pos(92/822*100+(i%2)*322/822*100,(185+Math.floor(i/2)*112)/900*100)+'">'+kimg('k_'+k)+'<div class="r05-mastery-text"><b>'+SKILL_LABELS[i]+'</b><small>Lv. '+a.level+(a.level===100?' · MAX':'')+'</small><progress max="'+max+'" value="'+(a.level===100?1:a.xp)+'"></progress></div></div>'}).join('')+'<div class="r05-caption">생활과 전투 숙련도</div></div></div>';
-const r05StatusMarkup=()=>{
+document.head.append(r05UiCSS);
+const r05UiPct=(v,m)=>Math.min(100,Math.max(0,Number(v)/Math.max(1,Number(m))*100));
+const r05UiPos=(x,y)=>'left:'+x+'%;top:'+y+'%';
+const r05UiMasterMarkup=()=>'<div class="r05-wrap"><div class="r05-board r05-mastery-board"><div class="r05-title">숙련도</div>'+SKILLS.map((k,i)=>{const a=core.skills[k],max=a.level===100?1:18+2*a.level;return '<div class="r05-mastery-row" data-skill="'+k+'" style="'+r05UiPos(92/822*100+(i%2)*322/822*100,(185+Math.floor(i/2)*112)/900*100)+'">'+kimg('k_'+k)+'<div class="r05-mastery-text"><b>'+SKILL_LABELS[i]+'</b><small>Lv. '+a.level+(a.level===100?' · MAX':'')+'</small><progress max="'+max+'" value="'+(a.level===100?1:a.xp)+'"></progress></div></div>'}).join('')+'<div class="r05-caption">생활과 전투 숙련도</div></div></div>';
+const r05UiStatusMarkup=()=>{
  const m=coreStats(),gs=gearStats(core),gauges=[['hp','HP',core.hp,m.hp],['mp','MP',core.mp,m.mp],['st','ST',core.st,m.st],['xp','EXP',core.level===90?1:core.xp,core.level===90?1:xpNext(core.level)]];
- return '<div class="r05-wrap"><div class="r05-board r05-status-board"><div class="r05-title">키라 · Lv. '+core.level+'</div><img class="r05-status-face" alt="키라" src="'+(vnArtPortraits['cg-Kira-normal']||'')+'">'+gauges.map(([key,label,v,max],i)=>'<div class="r05-stat-gauge" data-key="'+key+'" style="top:'+(21.3+i*6.83)+'%"><i style="width:'+r05Pct(v,max)+'%"></i><span>'+label+' '+(key==='xp'&&core.level===90?'MAX':Math.floor(v)+' / '+max)+'</span></div>').join('')+[['atk','공격력',m.atk,gs.a],['mag','마법력',m.magic,Math.floor(gs.a*.5)],['def','방어력',m.def,gs.d],['fatigue','피로',Math.floor(core.fatigue)+' / '+m.st,0]].map(([ic,label,val,bonus],i)=>'<div class="r05-stat-row" style="top:'+(53.1+i*8.03)+'%">'+kimg(ic)+'<span>'+label+(bonus?'<small> (장비 +'+bonus+')</small>':'')+'</span><b>'+val+'</b></div>').join('')+'<div class="r05-caption">능력치</div></div></div>';
+ return '<div class="r05-wrap"><div class="r05-board r05-status-board"><div class="r05-title">키라 · Lv. '+core.level+'</div><img class="r05-status-face" alt="키라" src="'+(vnArtPortraits['cg-Kira-normal']||'')+'">'+gauges.map(([key,label,v,max],i)=>'<div class="r05-stat-gauge" data-key="'+key+'" style="top:'+(21.3+i*6.83)+'%"><i style="width:'+r05UiPct(v,max)+'%"></i><span>'+label+' '+(key==='xp'&&core.level===90?'MAX':Math.floor(v)+' / '+max)+'</span></div>').join('')+[['atk','공격력',m.atk,gs.a],['mag','마법력',m.magic,Math.floor(gs.a*.5)],['def','방어력',m.def,gs.d],['fatigue','피로',Math.floor(core.fatigue)+' / '+m.st,0]].map(([ic,label,val,bonus],i)=>'<div class="r05-stat-row" style="top:'+(53.1+i*8.03)+'%">'+kimg(ic)+'<span>'+label+(bonus?'<small> (장비 +'+bonus+')</small>':'')+'</span><b>'+val+'</b></div>').join('')+'<div class="r05-caption">능력치</div></div></div>';
 };
-const r05Pane=$('kira-status-pane');r05Pane.classList.add('r05-status-pane');
-const r05StatusRoot=document.createElement('div');r05StatusRoot.className='r05-status-layout';r05Pane.replaceChildren(r05StatusRoot);
-let r05StatusKey='';
+const r05UiPane=$('kira-status-pane');r05UiPane.classList.add('r05-status-pane');
+const r05UiStatusRoot=document.createElement('div');r05UiStatusRoot.className='r05-status-layout';r05UiPane.replaceChildren(r05UiStatusRoot);
+let r05UiStatusKey='';
 coreRenderStats=function(){
- if(corePanel.hidden||r05Pane.hidden)return;
+ if(corePanel.hidden||r05UiPane.hidden)return;
  const key=JSON.stringify([core.level,core.xp,core.hp,core.mp,core.st,core.fatigue,core.equipment,core.skills,!!vnArtPortraits['cg-Kira-normal']]);
- if(key===r05StatusKey&&r05StatusRoot.children.length)return;
- r05StatusKey=key;r05StatusRoot.innerHTML=r05StatusMarkup()+r05MasterMarkup();
+ if(key===r05UiStatusKey&&r05UiStatusRoot.children.length)return;
+ r05UiStatusKey=key;r05UiStatusRoot.innerHTML=r05UiStatusMarkup()+r05UiMasterMarkup();
 };
-const r05Nav=$('kira-panel').querySelector('nav'),r05SkillTab=document.createElement('button');r05SkillTab.type='button';r05SkillTab.textContent='스킬';r05SkillTab.onclick=()=>{coreClose();battleSkillPanel()};r05Nav.insertBefore(r05SkillTab,$('kira-tab-save'));
-const r05SkillIcon=id=>KB['m_'+id]?'m_'+id:'k_magic';
-const r05ElName={fire:'불',ice:'얼음',wind:'바람',earth:'대지',bolt:'번개'};
-function r05LockText(d){if(d.id==='MG13')return '번개 인챈트 검 필요';return (r05ElName[d.el]||'속성')+' 인챈트 '+(d.lv||1)+'단계'+(d.lv>1?' · 마법 '+(d.lv===2?15:35):'') }
-let r05SkillScroll=0;
+const r05UiNav=$('kira-panel').querySelector('nav'),r05UiSkillTab=document.createElement('button');r05UiSkillTab.type='button';r05UiSkillTab.textContent='스킬';r05UiSkillTab.onclick=()=>{coreClose();battleSkillPanel()};r05UiNav.insertBefore(r05UiSkillTab,$('kira-tab-save'));
+const r05UiSkillIcon=id=>KB['m_'+id]?'m_'+id:'k_magic';
+const r05UiElName={fire:'불',ice:'얼음',wind:'바람',earth:'대지',bolt:'번개'};
+function r05UiLockText(d){if(d.id==='MG13')return '번개 인챈트 검 필요';return (r05UiElName[d.el]||'속성')+' 인챈트 '+(d.lv||1)+'단계'+(d.lv>1?' · 마법 '+(d.lv===2?15:35):'') }
+let r05UiSkillScroll=0;
 battleSkillPanel=function(){
- if(lifeView!=='battleSkills')r05SkillScroll=0;
+ if(lifeView!=='battleSkills')r05UiSkillScroll=0;
  if(!lifeOpen('battleSkills','스킬 장착'))return;
  r13SyncSpells();const b=battleState();
  const row=(icon,name,desc,act,on,locked=false)=>'<button class="r05-skill-choice'+(on?' r05-on':'')+(locked?' r05-locked':'')+'" data-act="'+act+'" '+(locked||on?'disabled':'')+'>'+kimg(icon)+'<span><b>'+htmlSafe(name)+'</b><small>'+htmlSafe(desc)+'</small></span><em>'+(locked?'미해금':on?'장착 중':'장착')+'</em></button>';
  const sword='<h3>검술 · 1개 장착</h3>'+row('k_sword','회전 베기','주변 전체','bladePick:spin',b.swordSkill==='spin')+row('attack','전방 참격','넓은 부채꼴','bladePick:cleave',b.swordSkill==='cleave');
- const magic='<h3>마법 · 1개 장착</h3>'+battleMagic.map(d=>{const ok=battleSpellAllowed(d);return row(r05SkillIcon(d.id),d.name,ok?'MP '+d.mp+' · 재사용 '+d.cd+'초':r05LockText(d),'magicPick:'+d.id,b.spells[0]===d.id, !ok)}).join('');
+ const magic='<h3>마법 · 1개 장착</h3>'+battleMagic.map(d=>{const ok=battleSpellAllowed(d);return row(r05UiSkillIcon(d.id),d.name,ok?'MP '+d.mp+' · 재사용 '+d.cd+'초':r05UiLockText(d),'magicPick:'+d.id,b.spells[0]===d.id, !ok)}).join('');
  const potions=core.inventory.filter(x=>['P69','P70'].includes(x.id)||/HP\s*\d+|MP\s*\d+/.test(ITEM_DATA[x.id].effect??''));
  const pot='<h3>소모품 · 1개 선택</h3>'+(potions.map(x=>row(x.id,itemLabel(x),'보유 '+x.n+'개','potionSlot:'+x.id,b.potion===x.id)).join('')||'<small>보유한 소모품이 없습니다.</small>');
  const quick=(i,icon,label)=>'<div class="r05-quick-slot" style="left:'+((235+i*125)/822*100)+'%">'+(icon?kimg(icon):'<em>—</em>')+'<small>'+label+'</small></div>';
- const equipped=battleMagic.find(d=>d.id===b.spells[0]);const qs=quick(0,b.swordSkill==='cleave'?'attack':'k_sword','검술')+quick(1,equipped?r05SkillIcon(equipped.id):'','마법')+quick(2,countItem(core.inventory,b.potion)?b.potion:'','소모품');
+ const equipped=battleMagic.find(d=>d.id===b.spells[0]);const qs=quick(0,b.swordSkill==='cleave'?'attack':'k_sword','검술')+quick(1,equipped?r05UiSkillIcon(equipped.id):'','마법')+quick(2,countItem(core.inventory,b.potion)?b.potion:'','소모품');
  const tabs='<nav class="k-tabs">'+k14Tab('bag','가방',false,'bag')+k14Tab('equipment','장비',false,'s_weapon')+k14Tab('battleSkills','스킬',true,'k_magic')+'<button type="button" class="r05-open-status">'+kimg('status')+'<span>능력치</span></button></nav>';
- lifeHTML('<div class="r05-skill-root">'+tabs+'<div class="r05-skill-layout"><div class="r05-wrap"><div class="r05-board r05-combat-board"><div class="r05-title">전투 기술</div><div class="r05-combat-list">'+sword+magic+pot+'</div>'+qs+'<div class="r05-caption">현재 장착</div></div></div>'+r05MasterMarkup()+'</div></div>');
- const list=lifeContent.querySelector('.r05-combat-list');if(list){list.scrollTop=r05SkillScroll;list.onscroll=()=>{r05SkillScroll=list.scrollTop}};
+ lifeHTML('<div class="r05-skill-root">'+tabs+'<div class="r05-skill-layout"><div class="r05-wrap"><div class="r05-board r05-combat-board"><div class="r05-title">전투 기술</div><div class="r05-combat-list">'+sword+magic+pot+'</div>'+qs+'<div class="r05-caption">현재 장착</div></div></div>'+r05UiMasterMarkup()+'</div></div>');
+ const list=lifeContent.querySelector('.r05-combat-list');if(list){list.scrollTop=r05UiSkillScroll;list.onscroll=()=>{r05UiSkillScroll=list.scrollTop}};
  const statusBtn=lifeContent.querySelector('.r05-open-status');if(statusBtn)statusBtn.onclick=()=>{lifeClose();coreOpen()};
 };
