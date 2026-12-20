@@ -1,8 +1,8 @@
-name: UI R08 systems regression
+name: UI R10 workshop and prior systems regression
 on:
   push:
     branches:
-      - chatgpt/ui-r08-systems
+      - chatgpt/ui-r10-workshop
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
           node tools/build.cjs
           node tools/build.cjs --offline
           node tools/check-assets.cjs
+          node tools/check-inventory-gestures.cjs
+          node tools/check-workshop-r10.cjs
           test -s dist/Kira-Play.html
           ls -lh dist/Kira-Play.html
       - name: Browser smoke test
@@ -204,7 +206,7 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R08
+          name: Kira-UI-R10
           path: |
             dist/Kira-Play.html
             dist/*r05.png
@@ -213,3 +215,29 @@ jobs:
             dist/*r08.png
             dist/smoke.png
           if-no-files-found: error
+
+  workshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build R10
+        run: |
+          node tools/build.cjs --offline
+          node tools/check-workshop-r10.cjs
+      - name: R10 workshop browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tools/check-workshop-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: R10-workshop-screens
+          path: dist/*r10.png
+          if-no-files-found: ignore
