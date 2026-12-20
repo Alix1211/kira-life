@@ -1,0 +1,1492 @@
+{
+  "opening": [
+    {
+      "m": 1,
+      "day": 1,
+      "minute": 360,
+      "main": 2,
+      "level": 1,
+      "gold": 0,
+      "rep": 0,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 0,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 2,
+      "day": 1,
+      "minute": 368,
+      "main": 3,
+      "level": 1,
+      "gold": 0,
+      "rep": 0,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 1,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 3,
+      "day": 1,
+      "minute": 386,
+      "main": 4,
+      "level": 3,
+      "gold": 0,
+      "rep": 0,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 3,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 4,
+      "day": 1,
+      "minute": 406,
+      "main": 5,
+      "level": 3,
+      "gold": 0,
+      "rep": 0,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 6,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 5,
+      "day": 1,
+      "minute": 406,
+      "main": 6,
+      "level": 3,
+      "gold": 0,
+      "rep": 0,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 6,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 6,
+      "day": 1,
+      "minute": 406,
+      "main": 7,
+      "level": 5,
+      "gold": 30,
+      "rep": 12,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 6,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 7,
+      "day": 1,
+      "minute": 411,
+      "main": 8,
+      "level": 5,
+      "gold": 30,
+      "rep": 12,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 7,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    },
+    {
+      "m": 8,
+      "day": 1,
+      "minute": 411,
+      "main": 9,
+      "level": 5,
+      "gold": 30,
+      "rep": 12,
+      "workshop": 1,
+      "bag": 24,
+      "slots": 7,
+      "skills": {
+        "gather": 0,
+        "mine": 0,
+        "wood": 0,
+        "farm": 0,
+        "fish": 0,
+        "hunt": 0,
+        "alchemy": 0,
+        "craft": 0,
+        "sword": 0,
+        "magic": 0
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "mode": "life",
+      "marks": [
+        {
+          "day": 1,
+          "minute": 496,
+          "main": 9,
+          "level": 6,
+          "gold": 79,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 48,
+          "slots": 0,
+          "skills": {
+            "gather": 5,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 149,
+          "activity": {
+            "gather": 17,
+            "craft": 0,
+            "fish": 0,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 7,
+          "minute": 500,
+          "main": 9,
+          "level": 10,
+          "gold": 426,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 72,
+          "slots": 0,
+          "skills": {
+            "gather": 23,
+            "mine": 1,
+            "wood": 0,
+            "farm": 0,
+            "fish": 7,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 746,
+          "activity": {
+            "gather": 131,
+            "craft": 0,
+            "fish": 25,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 30,
+          "minute": 477,
+          "main": 9,
+          "level": 20,
+          "gold": 1081,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 55,
+            "mine": 1,
+            "wood": 0,
+            "farm": 0,
+            "fish": 19,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 3201,
+          "activity": {
+            "gather": 571,
+            "craft": 0,
+            "fish": 122,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 90,
+          "minute": 487,
+          "main": 9,
+          "level": 35,
+          "gold": 7696,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 100,
+            "mine": 4,
+            "wood": 0,
+            "farm": 0,
+            "fish": 41,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 9816,
+          "activity": {
+            "gather": 1722,
+            "craft": 0,
+            "fish": 376,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 180,
+          "minute": 487,
+          "main": 9,
+          "level": 49,
+          "gold": 17817,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 100,
+            "mine": 7,
+            "wood": 0,
+            "farm": 0,
+            "fish": 63,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 19937,
+          "activity": {
+            "gather": 3447,
+            "craft": 0,
+            "fish": 756,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 365,
+          "minute": 492,
+          "main": 9,
+          "level": 69,
+          "gold": 38768,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 100,
+            "mine": 12,
+            "wood": 0,
+            "farm": 0,
+            "fish": 95,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 40888,
+          "activity": {
+            "gather": 6992,
+            "craft": 0,
+            "fish": 1536,
+            "sword": 0,
+            "orders": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "craft",
+      "marks": [
+        {
+          "day": 1,
+          "minute": 633,
+          "main": 9,
+          "level": 7,
+          "gold": 19,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 48,
+          "slots": 7,
+          "skills": {
+            "gather": 5,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 3,
+            "craft": 3,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 89,
+          "activity": {
+            "gather": 14,
+            "craft": 9,
+            "fish": 0,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 7,
+          "minute": 570,
+          "main": 9,
+          "level": 12,
+          "gold": 130,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 72,
+          "slots": 10,
+          "skills": {
+            "gather": 18,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 11,
+            "craft": 14,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 450,
+          "activity": {
+            "gather": 96,
+            "craft": 67,
+            "fish": 0,
+            "sword": 0,
+            "orders": 0
+          }
+        },
+        {
+          "day": 30,
+          "minute": 562,
+          "main": 9,
+          "level": 25,
+          "gold": 1143,
+          "rep": 24,
+          "workshop": 1,
+          "bag": 96,
+          "slots": 8,
+          "skills": {
+            "gather": 46,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 28,
+            "craft": 36,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 2063,
+          "activity": {
+            "gather": 417,
+            "craft": 295,
+            "fish": 0,
+            "sword": 0,
+            "orders": 1
+          }
+        },
+        {
+          "day": 90,
+          "minute": 562,
+          "main": 9,
+          "level": 44,
+          "gold": 2319,
+          "rep": 120,
+          "workshop": 3,
+          "bag": 144,
+          "slots": 9,
+          "skills": {
+            "gather": 85,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 53,
+            "craft": 67,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 6519,
+          "activity": {
+            "gather": 1253,
+            "craft": 889,
+            "fish": 0,
+            "sword": 0,
+            "orders": 9
+          }
+        },
+        {
+          "day": 180,
+          "minute": 570,
+          "main": 9,
+          "level": 62,
+          "gold": 4363,
+          "rep": 288,
+          "workshop": 4,
+          "bag": 144,
+          "slots": 9,
+          "skills": {
+            "gather": 100,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 78,
+            "craft": 99,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 13363,
+          "activity": {
+            "gather": 2508,
+            "craft": 1780,
+            "fish": 0,
+            "sword": 0,
+            "orders": 23
+          }
+        },
+        {
+          "day": 365,
+          "minute": 562,
+          "main": 9,
+          "level": 86,
+          "gold": 17602,
+          "rep": 456,
+          "workshop": 4,
+          "bag": 144,
+          "slots": 8,
+          "skills": {
+            "gather": 100,
+            "mine": 0,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 100,
+            "craft": 100,
+            "sword": 0,
+            "magic": 0
+          },
+          "earned": 26602,
+          "activity": {
+            "gather": 5086,
+            "craft": 3613,
+            "fish": 0,
+            "sword": 0,
+            "orders": 37
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combat",
+      "marks": [
+        {
+          "day": 1,
+          "minute": 595,
+          "main": 9,
+          "level": 7,
+          "gold": 110,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 48,
+          "slots": 0,
+          "skills": {
+            "gather": 1,
+            "mine": 2,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 4,
+            "magic": 0
+          },
+          "earned": 180,
+          "activity": {
+            "gather": 8,
+            "craft": 0,
+            "fish": 0,
+            "sword": 12,
+            "orders": 0
+          }
+        },
+        {
+          "day": 7,
+          "minute": 544,
+          "main": 9,
+          "level": 13,
+          "gold": 47,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 96,
+          "slots": 0,
+          "skills": {
+            "gather": 6,
+            "mine": 9,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 18,
+            "magic": 0
+          },
+          "earned": 967,
+          "activity": {
+            "gather": 56,
+            "craft": 0,
+            "fish": 0,
+            "sword": 84,
+            "orders": 0
+          }
+        },
+        {
+          "day": 30,
+          "minute": 544,
+          "main": 9,
+          "level": 26,
+          "gold": 2027,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 17,
+            "mine": 25,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 45,
+            "magic": 0
+          },
+          "earned": 4147,
+          "activity": {
+            "gather": 240,
+            "craft": 0,
+            "fish": 0,
+            "sword": 360,
+            "orders": 0
+          }
+        },
+        {
+          "day": 90,
+          "minute": 544,
+          "main": 9,
+          "level": 46,
+          "gold": 10088,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 34,
+            "mine": 49,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 84,
+            "magic": 0
+          },
+          "earned": 12208,
+          "activity": {
+            "gather": 720,
+            "craft": 0,
+            "fish": 0,
+            "sword": 1080,
+            "orders": 0
+          }
+        },
+        {
+          "day": 180,
+          "minute": 544,
+          "main": 9,
+          "level": 64,
+          "gold": 22539,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 52,
+            "mine": 72,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 100,
+            "magic": 0
+          },
+          "earned": 24659,
+          "activity": {
+            "gather": 1440,
+            "craft": 0,
+            "fish": 0,
+            "sword": 2160,
+            "orders": 0
+          }
+        },
+        {
+          "day": 365,
+          "minute": 544,
+          "main": 9,
+          "level": 88,
+          "gold": 47960,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 0,
+          "skills": {
+            "gather": 77,
+            "mine": 100,
+            "wood": 0,
+            "farm": 0,
+            "fish": 0,
+            "hunt": 0,
+            "alchemy": 0,
+            "craft": 0,
+            "sword": 100,
+            "magic": 0
+          },
+          "earned": 50080,
+          "activity": {
+            "gather": 2920,
+            "craft": 0,
+            "fish": 0,
+            "sword": 4380,
+            "orders": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "mixed",
+      "marks": [
+        {
+          "day": 1,
+          "minute": 619,
+          "main": 9,
+          "level": 7,
+          "gold": 67,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 48,
+          "slots": 5,
+          "skills": {
+            "gather": 4,
+            "mine": 1,
+            "wood": 0,
+            "farm": 0,
+            "fish": 1,
+            "hunt": 0,
+            "alchemy": 2,
+            "craft": 1,
+            "sword": 1,
+            "magic": 0
+          },
+          "earned": 137,
+          "activity": {
+            "gather": 12,
+            "craft": 4,
+            "fish": 2,
+            "sword": 4,
+            "orders": 0
+          }
+        },
+        {
+          "day": 7,
+          "minute": 556,
+          "main": 9,
+          "level": 12,
+          "gold": 467,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 72,
+          "slots": 10,
+          "skills": {
+            "gather": 16,
+            "mine": 5,
+            "wood": 0,
+            "farm": 0,
+            "fish": 4,
+            "hunt": 0,
+            "alchemy": 8,
+            "craft": 8,
+            "sword": 8,
+            "magic": 0
+          },
+          "earned": 787,
+          "activity": {
+            "gather": 84,
+            "craft": 28,
+            "fish": 14,
+            "sword": 28,
+            "orders": 0
+          }
+        },
+        {
+          "day": 30,
+          "minute": 556,
+          "main": 9,
+          "level": 25,
+          "gold": 1385,
+          "rep": 12,
+          "workshop": 1,
+          "bag": 120,
+          "slots": 10,
+          "skills": {
+            "gather": 39,
+            "mine": 16,
+            "wood": 0,
+            "farm": 0,
+            "fish": 12,
+            "hunt": 0,
+            "alchemy": 22,
+            "craft": 21,
+            "sword": 23,
+            "magic": 0
+          },
+          "earned": 3505,
+          "activity": {
+            "gather": 360,
+            "craft": 120,
+            "fish": 60,
+            "sword": 120,
+            "orders": 0
+          }
+        },
+        {
+          "day": 90,
+          "minute": 556,
+          "main": 9,
+          "level": 45,
+          "gold": 8150,
+          "rep": 60,
+          "workshop": 2,
+          "bag": 132,
+          "slots": 9,
+          "skills": {
+            "gather": 73,
+            "mine": 32,
+            "wood": 0,
+            "farm": 0,
+            "fish": 27,
+            "hunt": 0,
+            "alchemy": 42,
+            "craft": 42,
+            "sword": 45,
+            "magic": 0
+          },
+          "earned": 10750,
+          "activity": {
+            "gather": 1080,
+            "craft": 360,
+            "fish": 180,
+            "sword": 360,
+            "orders": 4
+          }
+        },
+        {
+          "day": 180,
+          "minute": 556,
+          "main": 9,
+          "level": 63,
+          "gold": 17929,
+          "rep": 192,
+          "workshop": 3,
+          "bag": 144,
+          "slots": 10,
+          "skills": {
+            "gather": 100,
+            "mine": 49,
+            "wood": 0,
+            "farm": 0,
+            "fish": 41,
+            "hunt": 0,
+            "alchemy": 63,
+            "craft": 63,
+            "sword": 67,
+            "magic": 0
+          },
+          "earned": 22129,
+          "activity": {
+            "gather": 2160,
+            "craft": 720,
+            "fish": 360,
+            "sword": 720,
+            "orders": 15
+          }
+        },
+        {
+          "day": 365,
+          "minute": 556,
+          "main": 9,
+          "level": 87,
+          "gold": 36395,
+          "rep": 432,
+          "workshop": 4,
+          "bag": 144,
+          "slots": 8,
+          "skills": {
+            "gather": 100,
+            "mine": 73,
+            "wood": 0,
+            "farm": 0,
+            "fish": 63,
+            "hunt": 0,
+            "alchemy": 93,
+            "craft": 92,
+            "sword": 99,
+            "magic": 0
+          },
+          "earned": 45395,
+          "activity": {
+            "gather": 4380,
+            "craft": 1460,
+            "fish": 730,
+            "sword": 1460,
+            "orders": 35
+          }
+        }
+      ]
+    }
+  ],
+  "recipeCount": 136,
+  "itemCount": 200,
+  "marginTop": [
+    {
+      "id": "P17",
+      "name": "열매 잼",
+      "t": 1,
+      "margin": 3,
+      "input": 31,
+      "sale": 19,
+      "raw": 16,
+      "out": 1
+    },
+    {
+      "id": "P28",
+      "name": "가죽 작업복",
+      "t": 1,
+      "margin": 3,
+      "input": 45,
+      "sale": 28,
+      "raw": 25,
+      "out": 1
+    },
+    {
+      "id": "P60",
+      "name": "광산 안전등",
+      "t": 3,
+      "margin": 3,
+      "input": 233,
+      "sale": 145,
+      "raw": 142,
+      "out": 1
+    },
+    {
+      "id": "P94",
+      "name": "수정 갑옷",
+      "t": 4,
+      "margin": 3,
+      "input": 481,
+      "sale": 300,
+      "raw": 297,
+      "out": 1
+    },
+    {
+      "id": "P04",
+      "name": "약초 추출액",
+      "t": 1,
+      "margin": 2,
+      "input": 20,
+      "sale": 12,
+      "raw": 10,
+      "out": 2
+    },
+    {
+      "id": "P07",
+      "name": "식물 접착제",
+      "t": 1,
+      "margin": 2,
+      "input": 20,
+      "sale": 12,
+      "raw": 10,
+      "out": 2
+    },
+    {
+      "id": "P10",
+      "name": "박하 활력액",
+      "t": 1,
+      "margin": 2,
+      "input": 26,
+      "sale": 16,
+      "raw": 14,
+      "out": 1
+    },
+    {
+      "id": "P13",
+      "name": "나무 보호유",
+      "t": 1,
+      "margin": 2,
+      "input": 30,
+      "sale": 18,
+      "raw": 16,
+      "out": 1
+    }
+  ],
+  "marginNegative": 7,
+  "marginZero": 31,
+  "conditions": [
+    {
+      "id": "M01",
+      "title": "새 열쇠 (마을/공방)",
+      "goal": "아스게르와 공방을 방문해 실제 거주·작업 공간을 확인. 완료 시 공방 기본 사용 가능.",
+      "recipes": []
+    },
+    {
+      "id": "M02",
+      "title": "가마 옆의 빈 선반 (잡화점/공방)",
+      "goal": "시그네와 기본 제작 용기·재료 확보, 첫 기초 중간재 제작. 기본 연금술 레시피 등록.",
+      "recipes": [
+        {
+          "id": "P01",
+          "t": 1,
+          "teacher": "시그네",
+          "inputs": {
+            "A02": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "title": "첫 간판 (공방/마을)",
+      "goal": "라스무스와 작업대·간판 확인, 기초 제작품 하나를 완성하여 전시. 공방 영업 상태 활성화.",
+      "recipes": [
+        {
+          "id": "P03",
+          "t": 1,
+          "teacher": "시그네",
+          "inputs": {
+            "A05": 2,
+            "A03": 1
+          }
+        },
+        {
+          "id": "P05",
+          "t": 1,
+          "teacher": "시그네",
+          "inputs": {
+            "A18": 2,
+            "A03": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "title": "병 하나의 값 (진료소)",
+      "goal": "이안테에게 기존 기초 회복제 시제품 보여주기. 실제 주문의 요구 성능 확인.",
+      "recipes": [
+        {
+          "id": "P09",
+          "t": 1,
+          "teacher": "이안테",
+          "inputs": {
+            "P04": 1,
+            "P05": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "title": "재료를 고르는 눈 (약초 상점/공방)",
+      "goal": "아네모네의 조언으로 품질이 적절한 재료 선택 후 주문품 제작. 기존 재료 허용.",
+      "recipes": [
+        {
+          "id": "P09",
+          "t": 1,
+          "teacher": "이안테",
+          "inputs": {
+            "P04": 1,
+            "P05": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "title": "돈을 받고 만든 물건 (진료소/공방)",
+      "goal": "주문품 검사 및 납품. 공방 반복 제작 주문 시작.",
+      "recipes": [
+        {
+          "id": "P09",
+          "t": 1,
+          "teacher": "이안테",
+          "inputs": {
+            "P04": 1,
+            "P05": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "title": "돌가루 묻은 아침 (광산)",
+      "goal": "토르킬과 광산 작업 구역 확인, 합법 접근 가능한 첫 채광 지점에서 직접 도구 사용. 광산 기초 구역 개방.",
+      "recipes": []
+    },
+    {
+      "id": "M08",
+      "title": "펍의 빈 의자 (펍/길드)",
+      "goal": "티라와 던전의 실제 상황 및 용병 계약 확인. 프레야에게 탐사 등록. 용병 고용 가능, 의무 아님.",
+      "recipes": []
+    },
+    {
+      "id": "M09",
+      "title": "첫 던전의 냄새 (던전 상층)",
+      "goal": "최초 던전 상층의 지정 지점에 도달하고 표본을 확보해 귀환. 기본 던전 진행 기록 활성화.",
+      "recipes": []
+    },
+    {
+      "id": "M10",
+      "title": "대장간의 온도 (대장간)",
+      "goal": "스벤과 기초 금속 가공품 연구, 실용적인 가공용 연금품 제작. 금속 제작 연동.",
+      "recipes": [
+        {
+          "id": "P22",
+          "t": 1,
+          "teacher": "스벤",
+          "inputs": {
+            "A06": 2,
+            "P01": 1,
+            "P03": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "title": "공방에서 만든 하루 (공방/마을)",
+      "goal": "키라가 선택한 생활용 제작품 하나의 주문을 해결. 미확정 생활 분류 중 가능한 제품을 선택, 기존 주문 완료 기록 인정.",
+      "recipes": [
+        {
+          "id": "P11",
+          "t": 1,
+          "teacher": "이안테",
+          "inputs": {
+            "A09": 1,
+            "P01": 2,
+            "P03": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "title": "영감의 품평회 (테오프라스토스 연구실)",
+      "goal": "기존 제작 성과와 대표 제품을 비교 검토. 중급 연금술 연구 경로 열림. 개인 서사와 독립.",
+      "recipes": []
+    },
+    {
+      "id": "M13",
+      "title": "쓸모없는 암석 (광산/길드)",
+      "goal": "일반 광석의 유통과 다른 던전 채집 지점을 탐사 대상으로 확인. 던전 중간 접근 조건은 시스템에 연동.",
+      "recipes": []
+    },
+    {
+      "id": "M14",
+      "title": "반짝이지 않는 보물 (던전 중층 경계)",
+      "goal": "지정 탐사 지점에서 고정 표본 확보. 보스 강제 여부는 전투 설계에 따름. 희귀 드롭만 기다리는 방식 금지.",
+      "recipes": []
+    },
+    {
+      "id": "M15",
+      "title": "영감이 의자를 당겼다 (연구실)",
+      "goal": "첫 결정 식별 및 확보 확정. 2막 진입. 아직 가공 기능은 잠금.",
+      "recipes": []
+    },
+    {
+      "id": "M16",
+      "title": "비어 있는 것 (연구실)",
+      "goal": "동일 표본의 충전 전·후 관찰. 마정석이 마나 자체를 생성하지 않음을 확인.",
+      "recipes": []
+    },
+    {
+      "id": "M17",
+      "title": "톱밥처럼 (대장간/연구실)",
+      "goal": "마정석 절단·분말 시료 실험. 초기 가공법 등록. 필수 표본 소실 방지.",
+      "recipes": [
+        {
+          "id": "P55",
+          "t": 3,
+          "teacher": "테오프라스토스",
+          "inputs": {
+            "A38": 1
+          }
+        },
+        {
+          "id": "P56",
+          "t": 3,
+          "teacher": "스벤",
+          "inputs": {
+            "A38": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M18",
+      "title": "돌아오는 빛 (공방)",
+      "goal": "실제 마나 충전·방출 장치의 반복 시험. 충전 규칙과 기초 마정석 레시피 활성화.",
+      "recipes": []
+    },
+    {
+      "id": "M19",
+      "title": "양손이 필요 없는 불빛 (광산/공방)",
+      "goal": "실제 작업자의 조명 요구 확인, 기초 마도구 설계. 수요 확인이 퀘스트이며 재료 개수 의뢰 아님.",
+      "recipes": []
+    },
+    {
+      "id": "M20",
+      "title": "작게 만든 것의 문제 (공방/목공방)",
+      "goal": "조명 장치 시제품 제작 및 장착 안정성 확인. 라스무스와 외형 개선.",
+      "recipes": [
+        {
+          "id": "P59",
+          "t": 3,
+          "teacher": "라스무스",
+          "inputs": {
+            "P55": 1,
+            "P36": 1,
+            "P57": 1,
+            "P05": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M21",
+      "title": "첫 번째 사용자 (광산)",
+      "goal": "감독이 허용한 안전 구역에서 첫 마도구 시험 및 완성품 인도. 실용 마도구 제작 해금.",
+      "recipes": []
+    },
+    {
+      "id": "M22",
+      "title": "검날에 남은 흔적 (대장간)",
+      "goal": "스벤과 마정석 가공 소재를 기존 장비에 적용하는 연구. 인챈트 후보 조건 확인.",
+      "recipes": [
+        {
+          "id": "P62",
+          "t": 3,
+          "teacher": "스벤",
+          "inputs": {
+            "P55": 1,
+            "P43": 1,
+            "P61": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M23",
+      "title": "실전에서 알아낸 것 (훈련장/던전)",
+      "goal": "안전한 시험 전투 또는 접근 가능한 실제 교전에서 인챈트 성능 검증. 기존 전투 빌드에 맞게 판정.",
+      "recipes": []
+    },
+    {
+      "id": "M24",
+      "title": "몸을 지키는 마법 (공방/대장간)",
+      "goal": "방어구용 인챈트 완성, 시험 결과 검토. 일반 장비 강화와 마정석 인챈트를 연결.",
+      "recipes": [
+        {
+          "id": "P63",
+          "t": 3,
+          "teacher": "스벤",
+          "inputs": {
+            "P35": 1,
+            "P56": 1,
+            "P61": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M25",
+      "title": "밭에 가는 길 (농장)",
+      "goal": "빌마와 농업의 반복 노동을 관찰, 실용 농업 마도구 연구 선택.",
+      "recipes": []
+    },
+    {
+      "id": "M26",
+      "title": "기계가 아닌 도구 (공방/목공방)",
+      "goal": "생활 마도구를 제작하여 실제 작업에 적용. 구체 기능은 시스템 확정에 따라 선정. 시험 구역 실패 시 복구 가능.",
+      "recipes": [
+        {
+          "id": "P79",
+          "t": 3,
+          "teacher": "빌마",
+          "inputs": {
+            "P55": 1,
+            "P36": 1,
+            "P57": 1,
+            "P56": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M27",
+      "title": "주문서가 쌓이는 날 (공방/잡화점)",
+      "goal": "실제 제작 역량에 맞는 중급 주문 하나 납품. 생활용 마도구 주문 풀 개방. 앞선 일반 주문 전체 수행 불필요.",
+      "recipes": [
+        {
+          "id": "P124",
+          "t": 2,
+          "teacher": "다프니",
+          "inputs": {
+            "P32": 1,
+            "P12": 1,
+            "P02": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M28",
+      "title": "광맥이 끝나는 자리 (광산/길드)",
+      "goal": "토르킬의 광산 기록과 프레야의 던전 탐사 기록 비교. 심층 진입 경로 확인.",
+      "recipes": []
+    },
+    {
+      "id": "M29",
+      "title": "한 발 더 아래로 (던전 심층)",
+      "goal": "심층 지정 지점 도달. 장비 준비/용병은 선택; 실패 시 재도전 가능. 마정석 표본 및 인공 가공 흔적 발견.",
+      "recipes": []
+    },
+    {
+      "id": "M30",
+      "title": "돌에 새겨진 줄 (도서관)",
+      "goal": "유물 표본과 기록 제출, 동일 표식의 위치 정보 확인. 3막 진입.",
+      "recipes": []
+    },
+    {
+      "id": "M31",
+      "title": "같은 모양의 벽 (도서관/던전)",
+      "goal": "기존 유물 기록과 현장 이음매를 대조. 인공 구조물 구역 찾기.",
+      "recipes": []
+    },
+    {
+      "id": "M32",
+      "title": "닫혀 있던 장치 (시설 입구)",
+      "goal": "마정석 충전과 장치의 반응을 안전하게 비교. 장치를 열 수 있는 상태 확인. 새 조작 기믹은 시스템과 조율.",
+      "recipes": []
+    },
+    {
+      "id": "M33",
+      "title": "손이 닿지 않은 방 (지하 시설)",
+      "goal": "시설 내부 지정 안전 지점 확보, 출입 경로 기록 및 귀환 가능화.",
+      "recipes": []
+    },
+    {
+      "id": "M34",
+      "title": "글자가 아닌 그림 (시설/도서관)",
+      "goal": "인공 구조물의 기록 매체를 관찰하고 사본 확보. 당시 주민 관점에서만 설명.",
+      "recipes": []
+    },
+    {
+      "id": "M35",
+      "title": "서로 다른 기록 (시설)",
+      "goal": "남아 있는 자료와 장치 상태 대조. 파손된 기록은 일부 복원 가능한 경로 확보.",
+      "recipes": []
+    },
+    {
+      "id": "M36",
+      "title": "작동하는 기록 장치 (시설)",
+      "goal": "남은 마나 경로를 점검하여 기록 재생 조건 충족. 메인 진행에 필요한 재료는 재확보 가능.",
+      "recipes": []
+    },
+    {
+      "id": "M37",
+      "title": "옛 사람들의 모습 (기록실)",
+      "goal": "첫 기록 재생. 플레이어에게 구인류의 과학과 상온·상압 초전도체, 에너지 저장의 기원을 전달. 키라의 이해와 구분.",
+      "recipes": []
+    },
+    {
+      "id": "M38",
+      "title": "남겨진 세상 (기록실)",
+      "goal": "두 번째 기록 재생. 에너지 기술 경쟁, 전쟁과 구인류 멸망. 공격 상세나 구체 전쟁 시퀀스 없이 기록의 시대 전환 묘사.",
+      "recipes": []
+    },
+    {
+      "id": "M39",
+      "title": "마지막 기록 (기록실)",
+      "goal": "낙뢰로 데이터센터 AI가 재가동, 자기 발전, 신인류 창조, 자발적 로그아웃의 사실을 전달. 죄책감은 확정 동기 아님. 살아 있는 AI의 부활이 아니라 보존된 기록.",
+      "recipes": []
+    },
+    {
+      "id": "M40",
+      "title": "배치도 (시설)",
+      "goal": "배치도의 출입 경로와 현장 대조. 창고 접근로 확인.",
+      "recipes": []
+    },
+    {
+      "id": "M41",
+      "title": "오래 닫힌 문 (창고 입구)",
+      "goal": "시설의 기존 장치 활용해 창고 개방. 소모성 필수품 부족 시 재확보 루트 유지.",
+      "recipes": []
+    },
+    {
+      "id": "M42",
+      "title": "끝이 보이지 않는 선반 (창고)",
+      "goal": "거대한 저장고 발견 확정, 안전한 반출 및 기록 경로 마련. 무한 판매 버튼으로 구현하지 말고 대량 실물 자원과 운반/가공 능력의 실제 연결 검토.",
+      "recipes": []
+    },
+    {
+      "id": "M43",
+      "title": "다시 만난 영감 (공방/연구실)",
+      "goal": "발견 기록과 표본의 공유, 연구 성과를 정리. 사용자 설정에 따라 키라는 역사의 의미보다 실용성을 중시.",
+      "recipes": []
+    },
+    {
+      "id": "M44",
+      "title": "먼 마을에서 온 주문 (공방/장터)",
+      "goal": "다프니와 외부 공급 계약, 최고급 마도구 제작품 납품. 품목과 보상은 시스템 연결. 외지 지역 추가 맵 강제하지 않음.",
+      "recipes": [
+        {
+          "id": "P116",
+          "t": 5,
+          "teacher": "다프니",
+          "inputs": {
+            "P103": 1,
+            "P101": 1,
+            "P57": 1,
+            "P05": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M45",
+      "title": "공방주 키라의 라이프 (공방/마을)",
+      "goal": "외부 계약 성과 확인, 대륙 최고의 마도구 개발자로서의 위상 확립. 엔딩 후 공방·NPC·던전·일상 계속. 엔딩 보상은 시스템 결정.",
+      "recipes": []
+    }
+  ],
+  "xp": {
+    "level90": 73290,
+    "skill100": 11700,
+    "quality55Min": 25
+  },
+  "assumptions": "Fixed M09 start after real M01-M08 economic checks; location/guild flags represent observed-world events, no 3D movement; legacy nodeSpec counts, actual R12 gather formulas, no generated extra woodland nodes; gathering +5 game min, combat +4 fatigue/+12 game min per assumed successful kill, 12 kills/day, base drops only; fishing 80% assumed success; all orders only when stock already qualifies; no full quest simulation or victory prediction."
+}
