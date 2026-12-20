@@ -1,8 +1,8 @@
-name: UI R03 offline build
+name: UI R04 offline build
 on:
   push:
     branches:
-      - chatgpt/ui-r03
+      - chatgpt/ui-r04
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,9 @@ jobs:
           node-version: '22'
       - name: Build standalone HTML
         run: |
+          node tools/build.cjs
           node tools/build.cjs --offline
+          node tools/check-assets.cjs
           test -s dist/Kira-Play.html
           ls -lh dist/Kira-Play.html
       - name: Browser smoke test
@@ -48,7 +50,7 @@ jobs:
             if(await page.locator('#world-map-button').count())throw Error('World map button remains');
             await page.locator('#kira-menu').click({timeout:15000});
             await page.locator('#kira-status-pane .r02-hero').waitFor({state:'visible',timeout:15000});
-            await page.screenshot({path:'dist/status-r03.png'});
+            await page.screenshot({path:'dist/status-r04.png'});
             await page.locator('#kira-panel nav button').filter({hasText:'소지품'}).click({timeout:15000});
             await page.locator('.r03-board').waitFor({state:'visible',timeout:15000});
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Expected 24 drawn inventory cells');
@@ -56,24 +58,28 @@ jobs:
             if(!fit)throw Error('Inventory slot alignment out of bounds');
             await page.locator('.r03-footer button').filter({hasText:'티어'}).click();
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Inventory sorting failed');
-            await page.screenshot({path:'dist/inventory-r03.png'});
+            await page.screenshot({path:'dist/inventory-r04.png'});
             await page.locator('.k-tabs button').filter({hasText:'장비'}).click({timeout:15000});
-            await page.locator('.r02-equip .r02-hero').waitFor({state:'visible',timeout:15000});
+            await page.locator('.r04-equip-board').waitFor({state:'visible',timeout:15000});
+            if(await page.locator('.r04-gear').count()!==11)throw Error('Expected 11 equipment slots');
+            const gearFit=await page.locator('.r04-equip-board').evaluate(b=>{const r=b.getBoundingClientRect();return r.width>200&&r.height>200&&[...b.querySelectorAll('.r04-gear')].every(c=>{const q=c.getBoundingClientRect();return q.width>20&&q.height>20&&q.left>=r.left&&q.right<=r.right&&q.top>=r.top&&q.bottom<=r.bottom})});
+            if(!gearFit)throw Error('Equipment slots outside board');
+            if(!await page.locator('.r04-character').evaluate(i=>i.complete&&i.naturalWidth>0))throw Error('Equipment portrait missing');
             await page.locator('.r03-board').waitFor({state:'visible'});
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Equipment inventory missing');
-            await page.screenshot({path:'dist/equipment-r03.png'});
+            await page.screenshot({path:'dist/equipment-r04.png'});
             await Promise.race([page.locator('.k-tabs button').filter({hasText:'스킬'}).click(),errorPromise]);
             await page.waitForFunction(()=>document.getElementById('life-title')?.textContent==='스킬 장착');
-            await page.screenshot({path:'dist/skills-r03.png'});
+            await page.screenshot({path:'dist/skills-r04.png'});
             console.log('R03 SKILL ENTRY PASS');
-            console.log('R03 INVENTORY AND EQUIPMENT PASS');
+            console.log('R04 ILLUSTRATED EQUIPMENT AND INVENTORY PASS');
           } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R03
+          name: Kira-UI-R04
           path: |
             dist/Kira-Play.html
-            dist/*r03.png
+            dist/*r04.png
             dist/smoke.png
           if-no-files-found: error
