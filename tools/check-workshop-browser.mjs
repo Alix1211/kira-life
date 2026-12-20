@@ -8,6 +8,10 @@ const source=readFileSync('dist/Kira-Play.html','utf8'),boot='main().catch(error
 check(source.includes(boot),'missing test boot anchor');
 const bridge=String.raw`
 window.__workshopTest={
+ async enterShop(){lifeClose();await changeRoom(portals.get('shop'));vnSync();return {id:activeRoom?.id,overlay:document.body.dataset.vnRoom,hidden:vnRoom.hidden};},
+ async enterHome(){lifeClose();if(activeRoom)await changeRoom(null);await changeRoom(portals.get('workshop'));vnSync();coreRender(true);return this.homeState();},
+ homeState(){return {id:activeRoom?.id,overlay:document.body.dataset.vnRoom??null,hidden:vnRoom.hidden,world:getComputedStyle(document.getElementById('world')).visibility,interior:interiorRoot.visible&&activeRoom?.group.visible,home:!!activeRoom?.group.getObjectByName('키라의 공방과 침실'),props:activeRoom?.propCount??0,avatar:playerRig.group.visible,stick:getComputedStyle(document.getElementById('stick')).display,modal:coreModal,x:player.x,z:player.z};},
+ async nearFurniture(kind){lifeClose();const r=activeRoom;if(r?.id!=='workshop')throw Error('home required');const test=kind==='bed'?p=>Math.hypot(p.x-3.69,p.z+1.22)<1.9:p=>Math.hypot(p.x-4.46,p.z-1.6)<1.3||Math.hypot(p.x+3.72,p.z+2.22)<1.15;const p=[...r.navigation.values()].find(v=>test(v)&&!blocked(v.x,v.z,.26,r));if(!p)throw Error('No reachable '+kind);await corePlace({id:'workshop',x:p.x,z:p.z,heading:Math.PI});coreRender(true);return {action:chooseFieldAction(null)?.type,bed:coreAtBed()};},
  async setup(){
   lifeClose();await corePlace({id:'workshop',x:0,z:2.32,heading:Math.PI});
   const candidates=[];for(let x=-4.6;x<=-2.15;x+=.12)for(let z=-2.5;z<=1.55;z+=.12)if(Math.hypot(x+4.22,z+.47)<=2.0&&!blocked(x,z,.26,activeRoom))candidates.push({x,z});
@@ -17,7 +21,7 @@ window.__workshopTest={
   core.inventory=[];core.storage=[];core.fatigue=0;core.minute=360;core.skills.alchemy.level=80;core.skills.craft.level=80;
   for(const i of Object.values(ITEM_DATA))if(i.inp)life().learned[i.id]=true;
   gainItem('P04',2,20);gainItem('P04',2,80);gainItem('P05',2,20);gainItem('P05',2,80);
-  lifeTarget='P09';wsBatch=1;wsMode='auto';wsFilter='전체';wsSearch='';r10Chain=true;r10ResetChoices();r10RecipeScreen();
+  lifeTarget='P09';wsBatch=1;wsMode='auto';wsFilter='전체';wsSearch='';r10Chain=true;r10ResetChoices();lifeView='';
  },
  state(){return {bag:structuredClone(core.inventory),target:lifeTarget,batch:wsBatch,mode:wsMode,picks:structuredClone(r10Picks),plan:wsCurrentPlan(ITEM_DATA[lifeTarget]).rootOutputs[0].q}},
  cauldron(){return {preview:r11Filled()?r10CauPreview():null,recipe:cauRecipe,result:cauResult,filled:r11Filled(),bag:structuredClone(core.inventory),chest:structuredClone(core.storage),phase:cauPhase}},
@@ -37,7 +41,23 @@ try{
  await page.waitForTimeout(3000);
  const intro=page.locator('.cg-speech').filter({hasText:'아스게르 촌장님'});
  if(await intro.isVisible())for(let n=0;n<3;n++)await page.locator('[data-act="dialogNext"]').click();
+ const shop=await page.evaluate(()=>window.__workshopTest.enterShop());
+ check(shop.id==='shop'&&shop.overlay==='shop'&&!shop.hidden,'Other buildings lost illustrated presentation');
+ const home=await page.evaluate(()=>window.__workshopTest.enterHome());
+ check(home.id==='workshop'&&home.overlay===null&&home.hidden&&home.world==='visible'&&home.interior&&home.home&&home.props>=12&&home.avatar&&home.stick!=='none'&&!home.modal,'3D home covered or unloaded '+JSON.stringify(home));
+ await page.screenshot({path:'dist/home-3d-r10.png'});
+ const bed=await page.evaluate(()=>window.__workshopTest.nearFurniture('bed'));
+ check(bed.action==='bed'&&bed.bed,'Bed interaction missing');
+ const chest=await page.evaluate(()=>window.__workshopTest.nearFurniture('chest'));
+ check(chest.action==='chest','Chest interaction missing');
+ await page.locator('#fieldHint').filter({hasText:'보관함'}).waitFor({state:'visible'});
+ await page.locator('#fieldKey').click();
+ await page.locator('.r09-storage-root').waitFor({state:'visible'});
+ await page.locator('#life-close').click();
+ check((await page.evaluate(()=>window.__workshopTest.homeState())).overlay===null,'Storage closed into illustrated home');
  await page.evaluate(()=>window.__workshopTest.setup());
+ await page.locator('#fieldHint').filter({hasText:'제작'}).waitFor({state:'visible'});
+ await page.locator('#fieldKey').click();
  const root=page.locator('.r10-workshop');
  await root.waitFor({state:'visible'});
  const state=()=>page.evaluate(()=>window.__workshopTest.state());
@@ -123,6 +143,8 @@ try{
  check(await page.locator('.r10-tabs').isVisible()&&await page.locator('[data-act="r12recycle"]').isVisible(),'facility navigation missing');
  await page.locator('[data-act="wsRefinePanel"]').click();
  check(await page.locator('.r10-tabs').isVisible(),'refine navigation missing');
+ await page.locator('#life-close').click();
+ const backHome=await page.evaluate(()=>window.__workshopTest.homeState());check(backHome.home&&backHome.interior&&backHome.hidden&&backHome.overlay===null&&backHome.world==='visible'&&!backHome.modal,'Craft close did not return to 3D home');
  check(errors.length===0,'browser errors '+errors.join(';'));
  console.log('R10 workshop: 136 visible recipes, icons, expandable tree, parent navigation, search, precise selection, compact layout, cauldron art, 24-slot bag, delayed drag, double tap, non-consuming staging, returns, commit, facility/refine PASS');
 }finally{await browser.close();unlinkSync(testFile)}
