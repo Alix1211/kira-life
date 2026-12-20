@@ -26,7 +26,7 @@ function r11CauBagTap(mode,index){
  if(x&&r11LastTap?.mode===mode&&r11LastTap.index===index&&r11LastTap.item===x&&now-r11LastTap.at<=500){r11LastTap=null;return r11CauPut(mode,index);}
  r11LastTap=x?{mode,index,item:x,at:now}:null;
  for(const b of lifeContent.querySelectorAll('[data-r11-bag] .r03-slot'))b.classList.toggle('r03-selected',!!x&&+b.dataset.index===index);
- const detail=lifeContent.querySelector('.r11-bag-detail');if(detail)detail.textContent=x?ITEM_DATA[x.id].name+' · Q'+x.q+' · 투입 가능 '+r11Remaining(r11Src(mode),index)+'개':'';
+ const detail=lifeContent.querySelector('.r11-bag-detail');if(detail)detail.textContent=x?ITEM_DATA[x.id].name+' · '+ITEM_DATA[x.id].el+' 속성 · Q'+x.q+' · 투입 가능 '+r11Remaining(r11Src(mode),index)+'개'+(ITEM_DATA[x.id].effect?' · '+ITEM_DATA[x.id].effect:''):'';
 }
 function r11CauLock(mode,index){
  if(!r11Idle()||!r11Pane)return;const x=r03Data(mode)[index];if(!x)return;
