@@ -145,7 +145,10 @@ jobs:
             const slot0=page.locator('.r03-slot[data-index="0"]');
             const hold=await slot0.boundingBox();
             await page.mouse.move(hold.x+hold.width/2,hold.y+hold.height/2);
-            await page.mouse.down();await page.waitForTimeout(660);await page.mouse.up();
+            await page.mouse.down();await page.waitForTimeout(900);
+            check(!(await getState()).bag[0].protected,'Lock committed before release');
+            check(await slot0.evaluate(el=>el.classList.contains('r03-hold-ready')),'Hold preview missing');
+            await page.mouse.up();
             check((await getState()).bag[0].protected===true,'Long press did not lock');
             check(await slot0.locator('.r07-lock').count()===1,'Lock indicator missing');
             await page.waitForTimeout(700);
@@ -158,12 +161,12 @@ jobs:
             const good=page.locator('.r07-good[data-merchant-index="0"]');
             a=await getState();await doubleTap(good);b=await getState();
             check(b.gold<a.gold,'Double tap purchase failed');
-            const drag=async(source,target)=>{const p=await source.boundingBox(),q=await target.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);await page.mouse.down();await page.mouse.move(q.x+q.width/2,q.y+q.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(150)};
+            const drag=async(source,target,holdMs=0)=>{const p=await source.boundingBox(),q=await target.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);await page.mouse.down();if(holdMs)await page.waitForTimeout(holdMs);await page.mouse.move(q.x+q.width/2,q.y+q.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(150)};
             a=await getState();await drag(good,page.locator('.r03-slot[data-index="10"]'));b=await getState();
             check(b.gold<a.gold,'Merchant-to-bag drag purchase failed');
             const i=b.bag.findIndex(x=>x.id==='A05'&&!x.protected);
             check(i>=0,'Drag sale fixture missing');
-            a=await getState();await drag(page.locator('.r03-slot[data-index="'+i+'"]'),page.locator('.r07-merchant-top'));b=await getState();
+            a=await getState();await drag(page.locator('.r03-slot[data-index="'+i+'"]'),page.locator('.r07-merchant-top'),1200);b=await getState();
             check(b.gold>a.gold&&!b.bag.some(x=>x.id==='A05'),'Bag-to-merchant drag sale failed '+JSON.stringify({a,b}));
             await page.waitForTimeout(450);
             a=await getState();check(a.bulk>0,'Bulk sale fixture missing');
@@ -183,14 +186,19 @@ jobs:
             check(await chest.locator('.r03-slot').count()===24&&await bag.locator('.r03-slot').count()===24,'Dual storage missing');
             await page.screenshot({path:'dist/storage-r08.png'});
             await page.waitForTimeout(750);
-            await drag(bag.locator('[data-index="0"]'),chest.locator('[data-index="0"]'));
+            await drag(bag.locator('[data-index="0"]'),chest.locator('[data-index="0"]'),1200);
             let stores=await page.evaluate(()=>window.__tradeTest.stores());
             check(stores.chest.some(x=>x.id==='A01'&&x.n===3&&x.protected)&&!stores.bag.some(x=>x.id==='A01'),'Storage drag did not preserve protected stack');
             await page.waitForTimeout(500);
             await doubleTap(chest.locator('[data-index="0"]'));
             stores=await page.evaluate(()=>window.__tradeTest.stores());
             check(!stores.chest.length&&stores.bag.some(x=>x.id==='A01'&&x.n===3&&x.protected),'Storage double tap return failed');
-            console.log('R08 two-pane storage PASS');
+            console.log('R08 two-pane storage and delayed drag PASS');
+            const cancelSlot=bag.locator('[data-index="0"]');const cancelRect=await cancelSlot.boundingBox();const preCancel=await page.evaluate(()=>window.__tradeTest.stores());
+            await page.mouse.move(cancelRect.x+cancelRect.width/2,cancelRect.y+cancelRect.height/2);await page.mouse.down();await page.waitForTimeout(900);
+            await cancelSlot.evaluate(el=>el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true})));await page.mouse.up();
+            const postCancel=await page.evaluate(()=>window.__tradeTest.stores());check(JSON.stringify(preCancel)===JSON.stringify(postCancel),'Canceled hold changed inventory');
+            console.log('R09 hold-release and delayed drag cancellation PASS');
             unlinkSync(testFile);
           } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
           JS
