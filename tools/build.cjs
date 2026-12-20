@@ -23,6 +23,7 @@ html=html.replace(/<script id="([^"]+)" type="application\/octet-stream" data-n=
 })
 if(count!==277)throw Error('asset count '+count)
 for(const [id,file] of Object.entries(json('data/interiors.json'))){if(!/^assets\/interiors\/[\w-]+\.png$/.test(file)||!fs.statSync(file).size)throw Error(file);if(offline)html=html.replace('</body>',()=>'<script id="vn-bg-'+id+'" type="application/octet-stream">'+fs.readFileSync(file).toString('base64')+'</script></body>');}
+for(const name of ["vn-portraits-1","vn-portraits-2","vn-portraits-3","vn-rooms-1","vn-rooms-2","vn-rooms-3"]){const data=read('data/'+name+'.json');JSON.parse(data);if(offline)html=html.replace('</body>',()=>'<script id="'+name+'" type="application/json">'+data.replaceAll('<','\\u003c')+'</script></body>');}
 if(offline)js=js.replace(/async function assetBytes\(el\)\{[^\n]+/,"async function assetBytes(el){const s=el.textContent.trim();return Uint8Array.fromBase64?Uint8Array.fromBase64(s).buffer:Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}")
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'kira-build-'))
 try{const file=path.join(tmp,'game.mjs');fs.writeFileSync(file,js);cp.execFileSync(process.execPath,['--check',file],{stdio:'inherit'})}finally{fs.rmSync(tmp,{recursive:true,force:true})}

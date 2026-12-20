@@ -1,5 +1,22 @@
 // UI R01: illustrated room presentation, existing NPC/quest logic.
 const vnRoomFiles=/*DATA:interiors*/null;
+const vnPackNames=["vn-portraits-1","vn-portraits-2","vn-portraits-3","vn-rooms-1","vn-rooms-2","vn-rooms-3"];
+const vnArtPortraits=Object.create(null),vnArtRooms=Object.create(null);
+const vnIllustratedRooms=new Set(['shop','forge','pub','wood','clinic','study','library','restaurant','guild','workshop']);
+async function vnLoadArt(){
+ const results=await Promise.allSettled(vnPackNames.map(async name=>{
+  const embedded=document.getElementById(name);
+  const obj=embedded?JSON.parse(embedded.textContent):await fetch('data/'+name+'.json').then(r=>{if(!r.ok)throw Error(name);return r.json();});
+  Object.assign(name.startsWith('vn-portraits-')?vnArtPortraits:vnArtRooms,obj);
+ }));
+ if(results.some(r=>r.status==='rejected'))console.warn('UI art: some files unavailable',results.filter(r=>r.status==='rejected'));
+}
+const vnOldFace=cgFace;
+cgFace=function(name,speaker,text){
+ const row=cgPortraits[String(name).trim()],src=row&&vnArtPortraits[row.normal];
+ if(!src)return vnOldFace(name,speaker,text);
+ return '<figure class="cg-face'+(name===speaker?'':' cg-listening')+'"><img src="'+src+'" alt="'+htmlSafe(name)+'" decoding="async"></figure>';
+};
 const vnStyle=document.createElement('style');
 vnStyle.textContent=`
 #vn-room{position:fixed;inset:0;z-index:8;isolation:isolate;overflow:hidden;background:#221c22;color:#fff2d8}
@@ -8,7 +25,7 @@ vnStyle.textContent=`
 #vn-room:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#160f1b80,transparent 26%,transparent 68%,#160f1bb5);z-index:-1}
 .vn-top{position:absolute;inset:14px 18px auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .vn-title{font:600 clamp(17px,2.3vw,28px) system-ui;color:#fff0d0;text-shadow:0 2px 6px #000}
-.vn-top nav,.vn-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vn-meta{display:block;font:500 12px system-ui;color:#fff2d8;text-shadow:0 2px 4px #000;margin-top:3px}.vn-top nav,.vn-actions{display:flex;gap:8px;flex-wrap:wrap}
 .vn-actions{position:absolute;bottom:16px;left:18px;right:18px;justify-content:center;max-height:40vh;overflow:auto}
 #vn-room button,#life-window:has(.cg-with-face) button{background:linear-gradient(#4b3b38,#251e29)!important;border:1px solid #d6b279!important;border-radius:6px!important;color:#fff2d5!important;font:600 clamp(13px,1.6vw,18px) system-ui!important;min-height:42px!important;padding:9px 18px!important;box-shadow:0 2px 6px #0005!important}
 #vn-room button:disabled{opacity:.5}
@@ -41,19 +58,22 @@ body:has(#life-window:not([hidden]) .cg-with-face) #vn-room :is(.vn-top,.vn-acti
 `;
 document.head.append(vnStyle);
 const vnRoom=document.createElement('section');vnRoom.id='vn-room';vnRoom.hidden=true;
-vnRoom.innerHTML='<img id="vn-room-bg" alt="" draggable="false"><div class="vn-top"><span class="vn-title"></span><nav><button data-vn="bag">가방</button><button data-vn="journal">의뢰</button><button data-vn="exit">나가기</button></nav></div><div class="vn-actions"></div>';
+vnRoom.innerHTML='<img id="vn-room-bg" alt="" draggable="false"><div class="vn-top"><div><span class="vn-title"></span><small class="vn-meta"></small></div><nav><button data-vn="bag">가방</button><button data-vn="journal">의뢰</button><button data-vn="exit">나가기</button></nav></div><div class="vn-actions"></div>';
 document.body.append(vnRoom);
 const vnBg=vnRoom.querySelector('img'),vnTitle=vnRoom.querySelector('.vn-title'),vnActions=vnRoom.querySelector('.vn-actions');
 let vnId='',vnSig='',vnFailed=new Set();
-function vnSrc(id){const e=document.getElementById('vn-bg-'+id);return e?.textContent.trim()?'data:image/png;base64,'+e.textContent.trim():vnRoomFiles[id];}
+function vnSrc(id){if(vnArtRooms[id])return vnArtRooms[id];const e=document.getElementById('vn-bg-'+id);return e?.textContent.trim()?'data:image/png;base64,'+e.textContent.trim():vnRoomFiles[id];}
 vnBg.addEventListener('error',()=>{if(vnId){vnFailed.add(vnId);vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}});
 function vnPresent(room){return npc.filter(n=>npcScheduleRoom(n.id)===room.id&&(n.id===room.staff||r08Guests.some(g=>g.n===n.id))).map(n=>n.id);}
-function vnSync(){const room=activeRoom,id=room?.id??'';if(!ready||!vnRoomFiles[id]||vnFailed.has(id)){if(vnId){vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}return;}
+function vnSync(){const room=activeRoom,id=room?.id??'';if(!ready||!vnIllustratedRooms.has(id)||!vnSrc(id)||vnFailed.has(id)){if(vnId){vnId='';vnSig='';vnRoom.hidden=true;delete document.body.dataset.vnRoom;}return;}
  if(vnId!==id){vnId=id;vnSig='';vnBg.src=vnSrc(id);vnTitle.textContent=room.label;vnRoom.hidden=false;document.body.dataset.vnRoom=id;coreStop();}
- const busy=!!(coreBusy||coreModal||transitionTimer||lifeAnimation),people=vnPresent(room),sig=[id,busy,core.rest,people.join(',')].join('|');
- if(sig!==vnSig){vnSig=sig;vnActions.replaceChildren();const add=(label,act,disabled=busy)=>{const b=document.createElement('button');b.textContent=label;b.dataset.vn=act;b.disabled=disabled;vnActions.append(b);};for(const n of people)add(npcName(n),'talk:'+n);if(id==='workshop'){add('제작','craft');add('창고','storage');add('휴식','rest',busy||core.rest>=2);add('취침','sleep');}if(!vnActions.children.length)vnActions.textContent='지금은 아무도 없습니다.';for(const b of vnRoom.querySelectorAll('nav button'))b.disabled=busy;}
+ vnRoom.querySelector('.vn-meta').textContent=core.day+'일차 · '+String(Math.floor(core.minute/60)%24).padStart(2,'0')+':'+String(Math.floor(core.minute%60)).padStart(2,'0')+' · '+core.gold.toLocaleString('ko-KR')+' G';
+ const busy=!!(coreBusy||coreModal||transitionTimer||lifeAnimation),people=vnPresent(room),inspects=Object.entries(personalState().active).map(([k,v])=>k+':'+!!v.areas?.[id]).join(','),sig=[id,busy,core.rest,people.join(','),inspects].join('|');
+ if(sig!==vnSig){vnSig=sig;vnActions.replaceChildren();const add=(label,act,disabled=busy)=>{const b=document.createElement('button');b.textContent=label;b.dataset.vn=act;b.disabled=disabled;vnActions.append(b);};for(const n of people)add(npcName(n),'talk:'+n);if(personalInspectPoint())add('조사','inspect');if(id==='workshop'){add('제작','craft');add('창고','storage');add('휴식','rest',busy||core.rest>=2);add('취침','sleep');}if(!vnActions.children.length)vnActions.textContent='지금은 아무도 없습니다.';for(const b of vnRoom.querySelectorAll('nav button'))b.disabled=busy;}
 }
 function vnApproach(x,z,range){const room=activeRoom;if(!room)return false;const p=[...room.navigation.values()].filter(v=>Math.hypot(v.x-x,v.z-z)<range&&!blocked(v.x,v.z,.26,room)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(!p)return false;coreStop();player.x=p.x;player.z=p.z;return true;}
-vnRoom.addEventListener('click',e=>{const b=e.target.closest('button[data-vn]');if(!b||b.disabled||!activeRoom||coreModal||coreBusy||transitionTimer||lifeAnimation)return;const a=b.dataset.vn;if(a==='exit'){changeRoom(null);vnSync();return;}if(a==='bag'||a==='storage')return renderBag(a);if(a==='journal')return renderJournal();if(a==='craft'&&vnApproach(-4.22,-.47,2))return lifeInteract({type:'craft'});if(a==='rest'||a==='sleep'){if(vnApproach(3.69,-1.22,1.9))return a==='rest'?coreRecover():coreSleep();return;}if(a.startsWith('talk:')){const n=Number(a.split(':')[1]);if(vnPresent(activeRoom).includes(n))return npcInteract(n);}});
+vnRoom.addEventListener('click',e=>{const b=e.target.closest('button[data-vn]');if(!b||b.disabled||!activeRoom||coreModal||coreBusy||transitionTimer||lifeAnimation)return;const a=b.dataset.vn;if(a==='exit'){changeRoom(null);vnSync();return;}if(a==='bag'||a==='storage')return renderBag(a);if(a==='journal')return renderJournal();if(a==='inspect'){const p=personalInspectPoint();if(p&&vnApproach(p.x,p.z,.8))return lifeInteract({type:'personalInspect',point:p});return;}if(a==='craft'&&vnApproach(-4.22,-.47,2))return lifeInteract({type:'craft'});if(a==='rest'||a==='sleep'){if(vnApproach(3.69,-1.22,1.9))return a==='rest'?coreRecover():coreSleep();return;}if(a.startsWith('talk:')){const n=Number(a.split(':')[1]);if(vnPresent(activeRoom).includes(n))return npcInteract(n);}});
 document.addEventListener('keydown',e=>{if(document.body.dataset.vnRoom&&!coreModal&&/^(Arrow|[wasdWASD]$)/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();}},true);
 const vnDraw=draw;draw=function(){vnSync();vnDraw();vnSync();};
+
+const vnMain=main;main=async function(){await vnLoadArt();return vnMain();};
