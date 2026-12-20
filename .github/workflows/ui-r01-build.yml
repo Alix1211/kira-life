@@ -139,6 +139,8 @@ jobs:
             await page.locator('.r07-trade-root').waitFor({state:'visible'});
             let a=await getState();
             check(a.cap===24&&a.bag.length===3&&a.rows>0,'Trade fixtures missing');
+            const merchantFit=await page.locator('.r07-merchant').evaluate(e=>{const r=e.getBoundingClientRect(),h=e.querySelector('.r07-merchant-top').getBoundingClientRect(),f=e.querySelector('.r07-trade-info').getBoundingClientRect();return h.top-r.top>=26&&h.left-r.left>=24&&f.bottom<=r.bottom-20;});
+            check(merchantFit,'Merchant text overlaps illustrated frame');
             await page.screenshot({path:'dist/trade-r06.png'});
             await page.locator('.r07-upgrade').click();
             await page.locator('.r07-trade-actions button').filter({hasText:'확장 ·'}).click();
