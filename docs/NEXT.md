@@ -64,3 +64,12 @@
 - 별도 `chatgpt/ui-r02` 브랜치에서 `src/atelier-ui.js`, `data/uiR02Art.json`, `src/order.json` 변경. 생성 이미지 프레임 1280×720 WebP 약 64KB. 기존 아이템 아이콘과 데이터-act 거래/제작/저장 로직 유지.
 - R02: 소지품 분류 필터, 캐릭터 초상 중심 장비·상태창, 상태 메뉴에서 소지품·장비·의뢰 접근, 구매/판매 탭과 상품 카드, 패널/제작/HUD 재배치. 세계지도 버튼 제거, 내부 퀘스트 안내 및 미니맵 유지. 3D 및 전투 소스는 변경하지 않음.
 - 빌드/검수 기준 커밋 `d3a0549`, [R02 Actions](https://github.com/Alix1211/kira-life/actions/runs/50611635788). HTML 빌드 통과; 브라우저 자동 실행/메뉴/장비 검수 결과는 해당 실행 기록 확인. 상점/제작 실제 조작, 태블릿 플레이, 미술 완성도는 별도 검수 필요. 기존 용량 최적화는 미적용.
+
+## 2026-12-20 · ARPG 참조 구현 학습 (케인님 지정)
+참조 저장소: https://github.com/Alix1211/ARPG (main). ARPG 자체는 수정하지 않는다. 키라의 게임 규칙과 기존 3D를 유지하고, 검증된 UI·앱 운용 구조를 참조한다.
+- UI: `src/town/ui.js` (render, EQS/INV, inventoryDrop, sortInventory, renderQsPanel), `src/town/shell.html`, `src/town/town.js` (openDlg, openShop, renderShop), `assets/ui/kit_c/kit_c_01.png`·`kit_c_02.png`·`kit_c_02b.png` 원본 확인. 공용 장식판 하나를 반복하는 R02 방식 대신 용도별 실물 에셋과 기준 좌표계, 좌측 장비/상태/상점/창고·우측 인벤 연동, 스킬과 퀵슬롯 연동, 탭/드래그/더블탭/잠금/정렬을 참조. 스킬 포인트·무기 개수 등 ARPG 고유 규칙은 이식하지 않는다.
+- 저장: `docs/standards/drive_save_sync.md`는 케인 공통 표준. SAF로 동일 Drive 파일 연결, 기기 내부 저장 우선, 마지막 동기화 기준(baseT)으로 변경 판단, 양쪽 변경/기준 불명은 진행 비교 후 사용자 선택. 기기간 최신 시각 경쟁 금지. 충돌/복원 중 자동 저장과 파일 쓰기 금지, 읽기 실패시 원격 파일 보존. 동일 기기 웹/네이티브 저장 복구와 기기간 동기화는 구분. 참조 `src/town/save_sync.js`, `src/town/backup.js`, Android MainActivity의 decide/requestSync/resolveConflict.
+- 진동/음향: `src/town/sound.js` HAP과 Android MainActivity 네이티브 브리지. 네이티브 우선·웹 진동 폴백, 일반 명중 22ms·치명타 40ms·피격 65ms 등 이벤트별 패턴, 피격>스킬>명중 우선순위 및 연타 중 패턴 덮어쓰기 제한. 숨김/백그라운드/설정 OFF에서 정지. 실제 스킬 버튼 경로까지 연결하는 `tools/check_haptics.js` 참고. 수치는 참조값이며 키라용 확정값 아님.
+- 업데이트/배포: Android WebView가 시작 시 GitHub Pages 최신 HTML을 불러오고 네트워크/메인 문서 실패시 APK 내장 예비판 사용. 같은 기기의 온라인/오프라인 저장 공유. `src/town/build.py`의 WebP 변환 캐시, 해시가 붙은 art_*.js 분리, BGM 필요 시 로딩을 참조. 게임 코드 수정은 HTML 배포, 네이티브 수정만 APK 재빌드. 앱 서명·패키지·저장 호환성 유지. 키라의 경우 신뢰된 출처 제한과 자산 로딩 실패/버전 일치 검사도 필요.
+- 검수: `.github/workflows/town-build-check.yml`, `.github/workflows/android-apk.yml`, check_ui/check_equipcmp/check_stash/check_save/check_backup/check_skills 등 기능별 검사 구조 참고. ARPG 현행 CI는 빠른 배포와 비차단 전체 회귀 검사가 분리되어 있음. 키라 배포는 핵심 실행/저장 검사 통과 우선.
+- 상태: 소스/원본 에셋 참조 학습 및 인계 기록만 완료. 키라의 R03 UI, 앱 저장·진동·자동 업데이트 적용/실기 검증은 미실시. 기존 R02 빌드의 성능과 용량 최적화는 별도.
