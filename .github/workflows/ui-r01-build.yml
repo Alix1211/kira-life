@@ -24,6 +24,7 @@ jobs:
           node tools/check-assets.cjs
           node tools/check-inventory-gestures.cjs
           node tools/check-cauldron-staging.cjs
+          node tools/check-research-r10.cjs
           node tools/check-workshop-r10.cjs
           test -s dist/Kira-Play.html
           ls -lh dist/Kira-Play.html
