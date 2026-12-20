@@ -1,0 +1,366 @@
+{
+  "scope": "45 independent stage fixtures, exact final mainCheck/mainBegin/mainFinish, actual crafting/delivery for economic cases, physical events assumed and prior skills set 75; no continuous play or region path verification",
+  "rows": [
+    {
+      "id": "M01",
+      "title": "새 열쇠 (마을/공방)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M02",
+      "title": "가마 옆의 빈 선반 (잡화점/공방)",
+      "status": "PASS",
+      "fixture": "real craft using initial supply",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M03",
+      "title": "첫 간판 (공방/마을)",
+      "status": "PASS",
+      "fixture": "material fixture then real craft",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M04",
+      "title": "병 하나의 값 (진료소)",
+      "status": "PASS",
+      "fixture": "real craft, material fixture except M04",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M05",
+      "title": "재료를 고르는 눈 (약초 상점/공방)",
+      "status": "PASS",
+      "fixture": "real craft, material fixture except M04",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M06",
+      "title": "돈을 받고 만든 물건 (진료소/공방)",
+      "status": "PASS",
+      "fixture": "real craft, material fixture except M04",
+      "gold": 31,
+      "initial": false
+    },
+    {
+      "id": "M07",
+      "title": "돌가루 묻은 아침 (광산)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M08",
+      "title": "펍의 빈 의자 (펍/길드)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M09",
+      "title": "첫 던전의 냄새 (던전 상층)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M10",
+      "title": "대장간의 온도 (대장간)",
+      "status": "PASS",
+      "fixture": "material fixture then real craft",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M11",
+      "title": "공방에서 만든 하루 (공방/마을)",
+      "status": "PASS",
+      "fixture": "material fixture then real craft and payment",
+      "gold": 66,
+      "initial": false
+    },
+    {
+      "id": "M12",
+      "title": "영감의 품평회 (테오프라스토스 연구실)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M13",
+      "title": "쓸모없는 암석 (광산/길드)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M14",
+      "title": "반짝이지 않는 보물 (던전 중층 경계)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M15",
+      "title": "영감이 의자를 당겼다 (연구실)",
+      "status": "PASS",
+      "fixture": "actual begin grant",
+      "gold": 0,
+      "initial": true
+    },
+    {
+      "id": "M16",
+      "title": "비어 있는 것 (연구실)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M17",
+      "title": "톱밥처럼 (대장간/연구실)",
+      "status": "PASS",
+      "fixture": "actual initial supply and real craft",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M18",
+      "title": "돌아오는 빛 (공방)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M19",
+      "title": "양손이 필요 없는 불빛 (광산/공방)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M20",
+      "title": "작게 만든 것의 문제 (공방/목공방)",
+      "status": "PASS",
+      "fixture": "actual supply, craft, equip",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M21",
+      "title": "첫 번째 사용자 (광산)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M22",
+      "title": "검날에 남은 흔적 (대장간)",
+      "status": "PASS",
+      "fixture": "actual supply, craft, equip",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M23",
+      "title": "실전에서 알아낸 것 (훈련장/던전)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M24",
+      "title": "몸을 지키는 마법 (공방/대장간)",
+      "status": "PASS",
+      "fixture": "actual supply and craft",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M25",
+      "title": "밭에 가는 길 (농장)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M26",
+      "title": "기계가 아닌 도구 (공방/목공방)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M27",
+      "title": "주문서가 쌓이는 날 (공방/잡화점)",
+      "status": "PASS",
+      "fixture": "material fixture, real story order accept/craft/deliver",
+      "gold": 245,
+      "initial": false
+    },
+    {
+      "id": "M28",
+      "title": "광맥이 끝나는 자리 (광산/길드)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M29",
+      "title": "한 발 더 아래로 (던전 심층)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M30",
+      "title": "돌에 새겨진 줄 (도서관)",
+      "status": "PASS",
+      "fixture": "prior discovery flag",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M31",
+      "title": "같은 모양의 벽 (도서관/던전)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M32",
+      "title": "닫혀 있던 장치 (시설 입구)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M33",
+      "title": "손이 닿지 않은 방 (지하 시설)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M34",
+      "title": "글자가 아닌 그림 (시설/도서관)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M35",
+      "title": "서로 다른 기록 (시설)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M36",
+      "title": "작동하는 기록 장치 (시설)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M37",
+      "title": "옛 사람들의 모습 (기록실)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M38",
+      "title": "남겨진 세상 (기록실)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M39",
+      "title": "마지막 기록 (기록실)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M40",
+      "title": "배치도 (시설)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M41",
+      "title": "오래 닫힌 문 (창고 입구)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M42",
+      "title": "끝이 보이지 않는 선반 (창고)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M43",
+      "title": "다시 만난 영감 (공방/연구실)",
+      "status": "PASS",
+      "fixture": "prior discovery flag",
+      "gold": 0,
+      "initial": false
+    },
+    {
+      "id": "M44",
+      "title": "먼 마을에서 온 주문 (공방/장터)",
+      "status": "PASS",
+      "fixture": "actual supplied materials then real craft and payment",
+      "gold": 1429,
+      "initial": false
+    },
+    {
+      "id": "M45",
+      "title": "공방주 키라의 라이프 (공방/마을)",
+      "status": "PASS",
+      "fixture": "physical/story event flags (not played)",
+      "gold": 0,
+      "initial": false
+    }
+  ],
+  "passed": 45
+}
