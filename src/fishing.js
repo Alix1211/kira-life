@@ -7,9 +7,19 @@ fishPanel.innerHTML=`<style>
 #angler{position:fixed;inset:0;pointer-events:none;z-index:100000;color:#fff9df;font:600 clamp(13px,2.1vmin,18px) system-ui;text-shadow:0 2px 5px #092322}
 #angler button{position:absolute;pointer-events:auto;touch-action:none;user-select:none;color:inherit;background:#123b39ee;border:1px solid #ebd599;border-radius:24px;font:inherit;padding:10px 18px}
 #angler .leave{right:3%;top:4%}
-#angler .cast{right:6%;bottom:10%;border-radius:50%;width:clamp(82px,17vmin,132px);aspect-ratio:1;box-shadow:0 0 0 4px #123b3977,inset 0 0 18px #86cdb540;font-size:1.12em}
-#angler .cast:active{background:#286e61}
-#angler .cast.warn{background:#8c4132}
+#angler .cast{right:max(5%,env(safe-area-inset-right));bottom:max(9%,34px);width:clamp(94px,21vmin,148px);aspect-ratio:1;border:0;border-radius:50%;padding:0;background:transparent;overflow:visible;box-shadow:none;--signal:#9ff9e6;-webkit-tap-highlight-color:transparent}
+#angler .cast>*{pointer-events:none}
+#angler .cast svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px #041719aa)}
+#angler .cast:active svg{transform:scale(.96)}
+#angler .cast b{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:linear-gradient(#204944,#0c2526);padding:3px 14px;border-radius:14px;border:1px solid #efd295;white-space:nowrap;line-height:1.3;font-size:clamp(13px,2.45vmin,18px);box-shadow:0 3px 6px #06151660}
+#angler .cast.warn{--signal:#ff754b}
+#angler .cast.warn b{background:#992f1b;color:white}
+#angler .cast.bite{--signal:#fff798}
+#angler .cast.bite b{background:#ffe38a;color:#402218;text-shadow:none}
+#angler .cast.bite svg{animation:fishBitePulse .42s ease-in-out infinite alternate}
+@keyframes fishBitePulse{to{filter:drop-shadow(0 0 8px #ffdc54);transform:scale(1.06)}}
+@media(max-width:560px){#angler .hint{left:34%;max-width:46%;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){#angler .cast.bite svg{animation:none}}
 #angler .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:9%;text-align:center;background:#082526c9;padding:10px 18px;border-radius:18px;max-width:50%;line-height:1.45}
 #angler .meter{height:5px;background:#779897;border-radius:6px;margin-top:6px;overflow:hidden}
 #angler i{display:block;height:100%;background:#fae29c}
@@ -18,9 +28,50 @@ body.angling #kira-hud,body.angling #stick,body.angling #fieldKey,body.angling #
 </style><span class="where"></span><button class="leave">그만하기</button><div class="hint"><span></span><div class="meter" hidden><i></i></div></div><button class="cast">던지기</button>`
 document.body.append(fishPanel)
 const fishUI=s=>fishPanel.querySelector(s),fishButton=fishUI('.cast')
+// The handle drives the drum while winding. The drag lets only the drum pay out.
+const reelHoles=Array.from({length:10},(_,i)=>'<g transform="rotate('+36*i+' 64 64)"><circle cx="64" cy="32" r="7.8" fill="#081e21" stroke="#eccb89" stroke-width="1.2"/><path d="M58 34Q64 28 70 34M60 37Q64 33 68 37" stroke="#4b9b94" fill="none" stroke-width="1.5"/></g>').join('')
+const reelArt=`<svg viewBox="0 0 128 128" aria-hidden="true">
+<defs>
+<linearGradient id="fishGold" x2=".35" y2="1"><stop stop-color="#fff4c2"/><stop offset=".25" stop-color="#e8b66a"/><stop offset=".46" stop-color="#906037"/><stop offset=".7" stop-color="#ffe5a0"/><stop offset="1" stop-color="#a3652e"/></linearGradient>
+<radialGradient id="fishEnamel" cx=".3" cy=".22" r=".8"><stop stop-color="#4b9389"/><stop offset=".48" stop-color="#195354"/><stop offset="1" stop-color="#081e29"/></radialGradient>
+<radialGradient id="fishWood" cx=".32" cy=".22" r=".78"><stop stop-color="#ffcc8f"/><stop offset=".32" stop-color="#bc6631"/><stop offset=".78" stop-color="#743618"/><stop offset="1" stop-color="#321a13"/></radialGradient>
+</defs>
+<circle cx="64" cy="64" r="61" fill="#12232a" stroke="#5a4028" stroke-width="2"/>
+<circle cx="64" cy="64" r="58" fill="none" stroke="url(#fishGold)" stroke-width="5"/>
+<circle cx="64" cy="64" r="52" fill="#06202a" stroke="#071621" stroke-width="5"/>
+<circle class="drag-ring" cx="64" cy="64" r="52" fill="none" stroke="var(--signal)" stroke-width="4" pathLength="100" stroke-dasharray="100 100" stroke-linecap="round" transform="rotate(-90 64 64)"/>
+<circle cx="64" cy="64" r="46" fill="url(#fishEnamel)" stroke="url(#fishGold)" stroke-width="4"/>
+<g class="drum">${reelHoles}<path d="M51 22Q64 18 77 22" stroke="#fff5c5" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="64" cy="64" r="21" fill="#0d353b" stroke="#b8894b" stroke-width="2"/>
+<circle cx="64" cy="64" r="17" fill="none" stroke="#489387" stroke-width="4" stroke-dasharray="1.6 3.7"/></g>
+<g class="crank">
+<path d="M43 84L89 38" stroke="#071516" stroke-opacity=".7" stroke-width="16" stroke-linecap="round"/>
+<path d="M43 81L88 36" stroke="url(#fishGold)" stroke-width="13" stroke-linecap="round"/>
+<circle cx="43" cy="81" r="6" fill="#183e40" stroke="#ffe2a1" stroke-width="2"/>
+<circle cx="89" cy="37" r="12" fill="#351e13" stroke="#f3c67a" stroke-width="2"/>
+<circle cx="89" cy="34" r="11" fill="url(#fishWood)" stroke="#512a13"/>
+<path d="M82 31Q85 25 92 27" stroke="#ffdc9a" fill="none" stroke-linecap="round" stroke-width="2"/></g>
+<circle cx="64" cy="64" r="12" fill="url(#fishGold)" stroke="#432d1a" stroke-width="1.5"/>
+<circle cx="64" cy="64" r="8" fill="url(#fishEnamel)" stroke="#65481f"/>
+<path d="M64 57L66 62L71 64L66 66L64 71L62 66L57 64L62 62Z" fill="#ffebaa"/>
+</svg>`
+fishButton.innerHTML=reelArt.replaceAll('\n','')+'<b>던지기</b>'
+const reelParts={drum:fishUI('.drum'),crank:fishUI('.crank'),ring:fishUI('.drag-ring'),label:fishUI('.cast b')}
+function reelTick(a,f,dt){
+ const winding=a.phase==='reel'&&f?.held
+ const payout=a.phase==='reel'&&!winding&&a.run
+ const casting=a.phase==='wait'&&a.t<.78
+ const speed=casting?-520:payout?-305:winding?(a.run?125:260):0
+ a.crankAngle=((a.crankAngle||0)+(winding?speed*dt:0))%360
+ a.drumAngle=((a.drumAngle||0)+speed*dt)%360
+ reelParts.drum.setAttribute('transform','rotate('+a.drumAngle+' 64 64)')
+ reelParts.crank.setAttribute('transform','rotate('+a.crankAngle+' 64 64)')
+ reelParts.ring.setAttribute('stroke-dasharray',(a.phase==='reel'?Math.max(1,f.tension):100)+' 100')
+ fishButton.classList.toggle('bite',a.phase==='bite')
+}
 function fishHint(label,button,progress=null,warn=false){
  fishUI('.hint span').textContent=label
- fishButton.textContent=button
+ if(reelParts.label.textContent!==button)reelParts.label.textContent=button
  fishButton.classList.toggle('warn',warn)
  fishUI('.meter').hidden=progress===null
  fishUI('i').style.width=Math.max(0,Math.min(100,progress))+'%'
@@ -169,6 +220,7 @@ function fishFrame(delta){
    else if(a.progress>=100)fishResult(a,true)
   }
  }
+ reelTick(a,lifeFishing,dt)
  const {base,side,dir,spot,cork,ring,shaft,line,time:t}=a
  const target=base.clone().lerp(spot,.53);target.y+=.34
  const zoom=Math.max(1,1.24/camera.aspect)
