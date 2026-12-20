@@ -80,6 +80,7 @@ cauRender=function(open){
  const counts=r12ResearchCounts();if(!Object.keys(counts).length)return;
  const prev=life().flags.researchR10?.attempts?.[r12ResearchKey(counts)];
  const panel=lifeContent.querySelector('.r11-preview');if(!panel)return;
+ if(!cauRecipe&&!r12ResearchExact(counts)&&Object.values(counts).reduce((n,v)=>n+v,0)>=2){const near=Object.keys(r12ResearchDefs).map(id=>ITEM_DATA[id]).some(i=>r12ResearchHidden(i)&&r12ResearchBaseAllowed(i)&&Object.entries(counts).every(([id,n])=>(i.inp[id]??0)>=n));if(near){const n=document.createElement('small');n.className='r12-repeat';n.textContent='재료가 서로 반응합니다.';panel.append(n);}}
  if(prev){const n=document.createElement('small');n.className='r12-repeat';n.textContent='이전 실험 '+prev.n+'회 · 마지막 '+(prev.last.kind==='fail'?'실패':prev.last.kind==='surprise'?'뜻밖의 결과':'성공');panel.append(n);}
 };
 const r12ResearchActBase=lifeAction;
