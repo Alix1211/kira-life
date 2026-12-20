@@ -1,4 +1,4 @@
-name: UI R05 offline build
+name: UI R05.1 layout polish
 on:
   push:
     branches:
@@ -46,7 +46,11 @@ jobs:
             await Promise.race([page.waitForFunction(()=>document.body.dataset.ready==='yes',null,{timeout:120000}),errorPromise]);
             await page.waitForTimeout(3000);
             console.log('READY',await page.evaluate(()=>document.body.dataset.ready));
+            const hudFit=await page.evaluate(()=>{const h=document.getElementById('kira-hud'),r=h.getBoundingClientRect(),p=document.getElementById('kira-menu').getBoundingClientRect(),m=document.getElementById('district');return h.contains(document.getElementById('kira-menu'))&&h.contains(m)&&p.left>=r.left&&p.right<=r.right&&p.top>=r.top&&p.bottom<=r.bottom&&getComputedStyle(m).backgroundImage==='none'&&r.left<30;});
+            if(!hudFit)throw Error('HUD portrait or field metadata not integrated');
             await page.screenshot({path:'dist/smoke.png'});
+            const navRects=async()=>page.locator('.r06-nav:visible [data-r06-tab]').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {id:b.dataset.r06Tab,x:r.x,y:r.y,w:r.width,h:r.height}}));
+            const checkNav=(a,b)=>{if(a.length!==7||b.length!==7||a.some((r,i)=>r.id!==b[i].id||Math.abs(r.x-b[i].x)>1||Math.abs(r.y-b[i].y)>1||Math.abs(r.w-b[i].w)>1||Math.abs(r.h-b[i].h)>1))throw Error('Character tab geometry differs: '+JSON.stringify({a,b}));};
             if(await page.locator('#world-map-button').count())throw Error('World map button remains');
             await page.locator('#kira-menu').click({timeout:15000});
             await page.locator('#kira-status-pane .r05-status-board').waitFor({state:'visible',timeout:15000});
@@ -54,16 +58,18 @@ jobs:
             const statusFit=await page.locator('.r05-status-board').evaluate(b=>{const r=b.getBoundingClientRect();return r.width>200&&r.height>200&&b.querySelector('img').complete&&b.querySelector('img').naturalWidth>0});
             if(!statusFit)throw Error('Status board or portrait failed');
             if(!await page.locator('#stick').evaluate(e=>getComputedStyle(e).backgroundImage.includes('data:image/webp')))throw Error('Joystick art not applied');
+            const navRef=await navRects();
             await page.screenshot({path:'dist/status-r05.png'});
-            await page.locator('#kira-panel nav button').filter({hasText:'소지품'}).click({timeout:15000});
+            await page.locator('#kira-panel [data-r06-tab="bag"]').click({timeout:15000});
             await page.locator('.r03-board').waitFor({state:'visible',timeout:15000});
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Expected 24 drawn inventory cells');
             const fit=await page.locator('.r03-board').evaluate(b=>{const r=b.getBoundingClientRect(),s=[...b.querySelectorAll('.r03-slot')];return r.width>200&&r.height>200&&s.every(c=>{const q=c.getBoundingClientRect();return q.width>20&&q.height>20&&q.left>=r.left&&q.right<=r.right&&q.top>=r.top&&q.bottom<=r.bottom})});
             if(!fit)throw Error('Inventory slot alignment out of bounds');
             await page.locator('.r03-footer button').filter({hasText:'티어'}).click();
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Inventory sorting failed');
+            checkNav(navRef,await navRects());
             await page.screenshot({path:'dist/inventory-r05.png'});
-            await page.locator('.k-tabs button').filter({hasText:'장비'}).click({timeout:15000});
+            await page.locator('#life-window [data-r06-tab="equipment"]').click({timeout:15000});
             await page.locator('.r04-equip-board').waitFor({state:'visible',timeout:15000});
             if(await page.locator('.r04-gear').count()!==11)throw Error('Expected 11 equipment slots');
             const gearFit=await page.locator('.r04-equip-board').evaluate(b=>{const r=b.getBoundingClientRect();return r.width>200&&r.height>200&&[...b.querySelectorAll('.r04-gear')].every(c=>{const q=c.getBoundingClientRect();return q.width>20&&q.height>20&&q.left>=r.left&&q.right<=r.right&&q.top>=r.top&&q.bottom<=r.bottom})});
@@ -71,22 +77,47 @@ jobs:
             if(!await page.locator('.r04-character').evaluate(i=>i.complete&&i.naturalWidth>0))throw Error('Equipment portrait missing');
             await page.locator('.r03-board').waitFor({state:'visible'});
             if(await page.locator('.r03-board .r03-slot').count()!==24)throw Error('Equipment inventory missing');
+            checkNav(navRef,await navRects());
             await page.screenshot({path:'dist/equipment-r05.png'});
-            await Promise.race([page.locator('.k-tabs button').filter({hasText:'스킬'}).click(),errorPromise]);
+            await Promise.race([page.locator('#life-window [data-r06-tab="battleSkills"]').click(),errorPromise]);
             await page.locator('.r05-combat-board').waitFor({state:'visible',timeout:15000});
             if(await page.locator('.r05-quick-slot').count()!==3||await page.locator('.r05-mastery-row:visible').count()!==10)throw Error('Skill layout missing');
             const before=await page.locator('.r05-skill-choice[data-act="bladePick:cleave"]').isDisabled();
             if(!before)await page.locator('.r05-skill-choice[data-act="bladePick:cleave"]').click();
             if(!await page.locator('.r05-skill-choice[data-act="bladePick:cleave"]').isDisabled())throw Error('Sword selection did not persist');
             console.log('R05 status, mastery, skill selection and HUD pass');
+            checkNav(navRef,await navRects());
+            const rowFit=await page.locator('.r05-skill-choice').evaluateAll(bs=>bs.every(b=>{const t=b.querySelector('b').getBoundingClientRect(),s=b.querySelector('small').getBoundingClientRect(),e=b.querySelector('em').getBoundingClientRect();return t.right<=s.left+1&&s.right<=e.left+1&&Math.abs((t.top+t.bottom-s.top-s.bottom)/2)<3;}));
+            if(!rowFit)throw Error('Skill text not aligned in one row');
             await page.screenshot({path:'dist/skills-r05.png'});
+            await page.locator('#life-window [data-r06-tab="status"]').click();
+            await page.locator('#kira-panel .r05-status-board').waitFor({state:'visible'});
+            checkNav(navRef,await navRects());
+            await page.locator('#kira-panel [data-r06-tab="save"]').click();
+            await page.locator('#kira-save-pane').waitFor({state:'visible'});
+            checkNav(navRef,await navRects());
+            await page.locator('#kira-panel [data-r06-tab="status"]').click();
+            await page.locator('#kira-panel [data-r06-tab="battleSkills"]').click();
+            await page.locator('.r05-combat-board').waitFor({state:'visible'});
+            await page.setViewportSize({width:1000,height:600});
+            await page.waitForTimeout(300);
+            const compactNav=await navRects();
+            if(compactNav.length!==7||compactNav.some(r=>r.x<0||r.x+r.w>1000||r.h<28))throw Error('Compact tab layout invalid');
+            await page.screenshot({path:'dist/skills-compact-r05.png'});
+            await page.locator('#life-window [data-r06-tab="status"]').click();
+            await page.locator('#kira-panel .r05-status-board').waitFor({state:'visible'});
+            checkNav(compactNav,await navRects());
+            await page.screenshot({path:'dist/status-compact-r05.png'});
+            await page.locator('#kira-close').click();
+            await page.screenshot({path:'dist/hud-compact-r05.png'});
+            console.log('R05.1 fixed navigation and integrated HUD PASS');
             console.log('R03 SKILL ENTRY PASS');
             console.log('R05 ILLUSTRATED EQUIPMENT AND INVENTORY PASS');
           } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: Kira-UI-R05
+          name: Kira-UI-R05.1
           path: |
             dist/Kira-Play.html
             dist/*r05.png
