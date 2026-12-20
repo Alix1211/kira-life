@@ -19,6 +19,7 @@
   "atelier-ui",
   "inventory-ui",
   "equipment-ui",
+  "r05-ui",
   "preview",
   "boot"
 ]
