@@ -25,6 +25,23 @@ fishPanel.innerHTML=`<style>
 #angler i{display:block;height:100%;background:#fae29c}
 #angler .where{position:absolute;left:4%;top:5%;padding:8px 15px;background:#10312da8;border-radius:15px}
 body.angling #kira-hud,body.angling #stick,body.angling #fieldKey,body.angling #fieldHint,body.angling #nav-box,body.angling #kira-actions,body.angling #mapZoomKey,body.angling #kira-clock,body.angling #district,body.angling #room-action{display:none!important}
+#angler .duel{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);width:clamp(185px,32vw,340px);background:linear-gradient(#102e32ed,#071e26de);border:1px solid #c6aa73;border-radius:24px;padding:7px 18px 10px;box-sizing:border-box;box-shadow:0 3px 12px #041b255c;--pull:#ffda87}
+#angler .duel.good{--pull:#82f4d4}
+#angler .duel.rush{--pull:#ff8856}
+#angler .rail{height:30px;position:relative;display:flex;align-items:center;justify-content:space-between;color:#a5c7bc;font-size:20px}
+#angler .rail .lit{color:var(--pull);text-shadow:0 0 6px currentColor}
+#angler .rail svg{position:absolute;width:38px;height:28px;color:var(--pull);transition:left .22s ease-out;filter:drop-shadow(0 2px 2px #031519)}
+#angler .force{height:7px;position:relative;background:#05171c;border-radius:10px;box-shadow:0 1px #487076}
+#angler .force em{position:absolute;height:100%;background:var(--pull);border-radius:10px;transition:width .1s}
+#angler .force:after{content:"";position:absolute;left:50%;top:-3px;height:13px;width:2px;background:#fff3c5}
+#angler .steer{position:absolute;left:4%;bottom:11%;pointer-events:auto;touch-action:none;display:flex;gap:6px;user-select:none}
+#angler .steer[hidden]{display:none}
+#angler .steer button{position:relative;display:grid;place-items:center;border-radius:50%;width:clamp(52px,12vmin,82px);aspect-ratio:1;padding:0;font-size:24px;color:#ffe3a6;background:radial-gradient(at 35% 25%,#386763,#0c282b 74%);box-shadow:0 3px 6px #05202388,inset 0 0 0 4px #102825,inset 0 0 0 5px #b6945d}
+#angler .steer button.aim{color:#92ffe5;border-color:#86ffdf;box-shadow:0 0 9px #68efd5,inset 0 0 0 3px #133332}
+#angler .steer button.pressed{background:#237e6b;color:white;transform:translateY(3px)}
+#angler .steer button.wrong{background:#933f32}
+@media(max-width:670px){#angler .hint{left:50%;bottom:3%;max-width:35%;font-size:12px}#angler .steer{left:2%;bottom:16%}#angler .cast{right:3%;bottom:15%}}
+@media(max-width:460px){#angler .steer,#angler .cast{bottom:18%}#angler .hint{max-width:80%;width:max-content}}
 </style><span class="where"></span><button class="leave">그만하기</button><div class="hint"><span></span><div class="meter" hidden><i></i></div></div><button class="cast">던지기</button>`
 document.body.append(fishPanel)
 const fishUI=s=>fishPanel.querySelector(s),fishButton=fishUI('.cast')
@@ -146,7 +163,7 @@ lifeClose=function(){
  const a=angling
  if(a){
   for(const m of a.markers??[])m.visible=true
-  a.group?.removeFromParent();angling=null;fishPanel.hidden=true
+  resetSteering();a.group?.removeFromParent();angling=null;fishPanel.hidden=true
   document.body.classList.remove('angling')
   player.heading=a.heading;playerRig.group.rotation.y=a.heading
   animateActor(playerRig,false,0)
@@ -156,6 +173,86 @@ lifeClose=function(){
  fishClose()
 }
 fishUI('.leave').onclick=()=>lifeClose()
+fishPanel.insertAdjacentHTML('beforeend',`
+<div class="duel" hidden>
+ <div class="rail"><span>‹‹</span><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 4L14 11Q20 5 25 6L20 1Q30 0 35 7Q42 9 47 15Q41 24 29 24L23 29L24 23Q17 22 14 18L2 26L5 15Z"/><path stroke="#15383b" stroke-width="1.7" fill="none" d="M34 9Q28 15 34 21M16 15L24 12L22 17"/><circle cx="38" cy="13" r="2.3" fill="#11313b"/></svg><span>››</span></div>
+ <div class="force"><em></em></div>
+</div>
+<div class="steer" hidden><button aria-label="왼쪽으로 당기기">◀</button><button aria-label="오른쪽으로 당기기">▶</button></div>`)
+const duel=fishUI('.duel'),steer=fishUI('.steer'),forceBar=fishUI('.force em'),fishIcon=fishUI('.rail svg')
+const fishKeys=new Set()
+let steerPointer=null,reelPointer=null,padDirection=0
+function resetSteering(){
+ steerPointer=reelPointer=null;padDirection=0;fishKeys.clear()
+ duel.hidden=steer.hidden=true
+}
+function fishDirection(){
+ const left=fishKeys.has('arrowleft')||fishKeys.has('a')
+ const right=fishKeys.has('arrowright')||fishKeys.has('d')
+ return padDirection||Number(right)-Number(left)
+}
+for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+ const key=e.key.toLowerCase()
+ if(!angling||!['arrowleft','arrowright','a','d'].includes(key))return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(type==='keyup')fishKeys.delete(key)
+ else fishKeys.add(key)
+},true)
+function setPad(e){
+ const rect=steer.getBoundingClientRect()
+ padDirection=e.clientX<rect.left+rect.width/2?-1:1
+}
+steer.onpointerdown=e=>{
+ if(steerPointer!==null||e.button!==0)return
+ e.preventDefault();steerPointer=e.pointerId;steer.setPointerCapture(e.pointerId);setPad(e)
+}
+steer.onpointermove=e=>{if(steerPointer===e.pointerId)setPad(e)}
+steer.onpointerup=steer.onpointercancel=steer.onlostpointercapture=e=>{
+ if(steerPointer===e.pointerId){steerPointer=null;padDirection=0}
+}
+function fightFish(a,f,dt){
+ duel.hidden=steer.hidden=false
+ // A burst ends with a turn. Use a separate clock so the loot roll is unaffected.
+ if(a.t>=a.turnAt){
+  a.pull*=-1
+  a.turnStart=a.t
+  a.turnAt=a.t+(a.big?3.55:2.95)+.72*lifeHash(a.site.id+'turn'+a.round+':'+a.turnAt)
+ }
+ const remaining=a.turnAt-a.t,burst=a.big?1.24:.82
+ a.run=remaining<burst
+ const signal=remaining<burst+.38
+ const power=a.run?.96:.46+.13*Math.sin(a.t*4)+.11*Math.sin(a.t*2)
+ const steerDir=fishDirection(),good=steerDir===-a.pull,wrong=steerDir===a.pull
+ const ease=1-Math.exp(-dt*6)
+ a.drift+=((a.pull*power*(good?.66:wrong?1.18:1))-a.drift)*ease
+ a.lean+=(steerDir-a.lean)*ease
+ const grace=a.t-a.turnStart<.42
+ const winding=f.held&&!a.run
+ const strain=good||grace?0:wrong?17:8
+ f.tension=T.MathUtils.clamp(f.tension+dt*(a.run?(f.held?58:-10):(f.held?6+strain:-26)),0,100)
+ const release=signal||f.tension>78
+ const speed=(a.big?13:20)*(good?1:grace?.5:wrong?-.32:.15)
+ a.progress=Math.max(0,a.progress+dt*(winding?speed:a.run?(f.held?-9:-2):-1))
+ f.bad=Math.max(0,f.bad+dt*(f.tension>=96||f.tension<3?1:-1))
+ if(a.t>.36)fishPose(a,a.run?'Struggling':f.held?'Reeling':'Idle')
+ fishIcon.style.left=(50+a.pull*power*31)+'%'
+ fishIcon.style.transform='translateX(-50%) scaleX('+a.pull+')'
+ forceBar.style.left=a.pull>0?'50%':'auto';forceBar.style.right=a.pull<0?'50%':'auto'
+ forceBar.style.width=(power*50)+'%'
+ duel.classList.toggle('rush',release);duel.classList.toggle('good',good)
+ for(let i=0;i<2;i++){
+  const sign=i*2-1,button=steer.children[i]
+  fishUI('.rail').children[i*2].classList.toggle('lit',sign===a.pull)
+  button.classList.toggle('aim',!release&&sign===-a.pull)
+  button.classList.toggle('pressed',steerDir===sign)
+  button.classList.toggle('wrong',wrong&&!release&&steerDir===sign)
+ }
+ const hint=release?'릴에서 손을 떼세요':(a.pull>0?'◀ 왼쪽':'오른쪽 ▶')+(good?' · 감으세요':'으로 당기세요')
+ fishHint(hint,release?'놓기':'감기',a.progress,release)
+ if(f.bad>=1.1+.25*Math.max(0,toolTier('rod')-1))fishResult(a,false)
+ else if(a.progress>=100)fishResult(a,true)
+}
+
 function fishPress(){
  const a=angling
  if(!a||a.phase==='loading')return
@@ -177,17 +274,17 @@ function fishPress(){
   a.big=['A27','A40','A48'].includes(f.reward)
   fishPose(a,'Cast');fishHint('찌가 잠기면 길게 누르세요','입질 대기')
  }else if(a.phase==='bite'){
-  a.phase='reel';a.t=0;lifeFishing.held=true;fishPose(a,'Tug')
+  Object.assign(a,{pull:a.round%2?1:-1,turnAt:a.big?3.8:3.1,turnStart:0,lean:0,drift:0});a.phase='reel';a.t=0;lifeFishing.held=true;fishPose(a,'Tug')
  }else if(a.phase==='reel')lifeFishing.held=true
 }
-fishButton.onpointerdown=e=>{if(!e.isPrimary)return;e.preventDefault();fishButton.setPointerCapture(e.pointerId);fishPress()}
-function releaseFish(){if(angling&&lifeFishing)lifeFishing.held=false}
+fishButton.onpointerdown=e=>{if(reelPointer!==null||e.button!==0)return;e.preventDefault();reelPointer=e.pointerId;fishButton.setPointerCapture(e.pointerId);fishPress()}
+function releaseFish(e){if(e?.pointerId!=null&&e.pointerId!==reelPointer)return;reelPointer=null;if(e?.pointerId==null){fishKeys.clear();steerPointer=null;padDirection=0}if(angling&&lifeFishing)lifeFishing.held=false}
 fishButton.onpointerup=fishButton.onpointercancel=fishButton.onlostpointercapture=releaseFish
 window.addEventListener('blur',releaseFish)
 document.addEventListener('visibilitychange',releaseFish)
 function fishResult(a,win){
  const f=lifeFishing
- a.phase='result';a.win=win;a.t=0
+ resetSteering();a.phase='result';a.win=win;a.t=0
  if(fishPractice)lifeFishing=null
  else lifeFishEnd(win)
  fishPose(a,win?'Catch':'Idle')
@@ -208,16 +305,7 @@ function fishFrame(delta){
   }else if(a.phase==='bite'){
    if(a.t>1.65)fishResult(a,false)
   }else if(a.phase==='reel'){
-   const cycle=a.big?4.4:3.2,phase=a.t%cycle
-   a.run=phase>cycle-(a.big?1.45:.82)
-   const warn=phase>cycle-(a.big?1.92:1.24)
-   if(a.t>.36)fishPose(a,a.run?'Struggling':f.held?'Reeling':'Idle')
-   f.tension=T.MathUtils.clamp(f.tension+dt*((f.held?10:-32)+(a.run?23:-4)),0,100)
-   a.progress=Math.max(0,a.progress+dt*(f.held?(a.run?1:a.big?12:19):a.run?-5:-1))
-   f.bad=Math.max(0,f.bad+dt*(f.tension>=95||f.tension<4?1:-1))
-   fishHint(f.tension<18?'줄이 느슨합니다 · 감으세요':(warn&&f.tension>32)||f.tension>78?'손을 떼고 줄을 푸세요':'길게 눌러 감으세요',(warn&&f.tension>32)||f.tension>78?'놓기':'감기',a.progress,(warn&&f.tension>32)||f.tension>78)
-   if(f.bad>=1.25+.25*Math.max(0,toolTier('rod')-1))fishResult(a,false)
-   else if(a.progress>=100)fishResult(a,true)
+   fightFish(a,f,dt)
   }
  }
  reelTick(a,lifeFishing,dt)
@@ -232,17 +320,18 @@ function fishFrame(delta){
  const reel=a.phase==='reel',bite=a.phase==='bite',cast=a.phase==='wait',caught=a.phase==='result'&&a.win
  const tilt=cast&&a.t<.75?1.5-1.16*a.t/.75:caught?1.12:reel?.72-.36*f.tension/100+.055*Math.sin(12*t):.34
  const axis=dir.clone().multiplyScalar(Math.cos(tilt)).setY(Math.sin(tilt))
+ if(reel)axis.addScaledVector(side,-a.lean*.43).normalize()
  shaft.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis)
  const tip=shaft.position.clone().addScaledVector(axis,1.93)
  cork.visible=cast||reel||bite
  const landing=caught&&!a.bycatch&&a.t<1.45
  line.visible=cork.visible||landing
- cork.position.copy(spot).addScaledVector(side,reel?Math.sin(t*3.1)*.46:0)
+ cork.position.copy(spot).addScaledVector(side,reel?-a.drift*.94:0)
  if(cast&&a.t<.76){
   const u=Math.max(0,(a.t-.24)/.52)
   cork.position.lerp(tip,1-u);cork.position.y+=Math.sin(u*Math.PI)*1.2
  }else cork.position.y+=bite?-.24:.035*Math.sin(t*6)
- if(reel)cork.position.addScaledVector(dir,-a.progress*.009)
+ if(reel)cork.position.addScaledVector(dir,-a.progress*.009+.24*a.drift)
  const end=cork.position.clone()
  if(landing){
   const u=Math.min(1,a.t/.75)
