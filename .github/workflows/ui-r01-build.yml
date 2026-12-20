@@ -22,6 +22,27 @@ jobs:
           node tools/build.cjs --offline
           test -s dist/Kira-Play.html
           ls -lh dist/Kira-Play.html
+      - name: Browser smoke test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { pathToFileURL } from 'node:url';
+          import { resolve } from 'node:path';
+          const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          try {
+            const page=await browser.newPage({viewport:{width:1280,height:768}});
+            page.on('pageerror',e=>console.error('PAGEERROR:',e.stack));
+            page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('BROWSER',m.type(),m.text().slice(0,1000));});
+            page.on('requestfailed',r=>console.log('REQUESTFAILED',r.url().slice(0,200),r.failure()));
+            await page.goto(pathToFileURL(resolve('dist/Kira-Play.html')).href,{waitUntil:'load',timeout:120000});
+            await page.waitForFunction(()=>document.body.dataset.ready==='yes',null,{timeout:120000});
+            await page.waitForTimeout(3000);
+            console.log('READY',await page.evaluate(()=>document.body.dataset.ready));
+            await page.screenshot({path:'dist/smoke.png'});
+          } catch(e) { console.error(e); process.exitCode=1; } finally { await browser.close(); }
+          JS
       - uses: actions/upload-artifact@v4
         with:
           name: Kira-UI-R01
