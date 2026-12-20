@@ -9,7 +9,9 @@ check(source.includes(boot),'missing test boot anchor');
 const bridge=String.raw`
 window.__workshopTest={
  async setup(){
-  lifeClose();await corePlace({id:'workshop',x:-4.22,z:-.47,heading:Math.PI});
+  lifeClose();await corePlace({id:'workshop',x:0,z:2.32,heading:Math.PI});
+  const candidates=[];for(let x=-4.6;x<=-2.15;x+=.12)for(let z=-2.5;z<=1.55;z+=.12)if(Math.hypot(x+4.22,z+.47)<=2.0&&!blocked(x,z,.26,activeRoom))candidates.push({x,z});
+  candidates.sort((a,b)=>Math.hypot(a.x+4.22,a.z+.47)-Math.hypot(b.x+4.22,b.z+.47));if(!candidates.length)throw Error('No walkable bench approach');await corePlace({id:'workshop',...candidates[0],heading:Math.PI});
   if(!wsAtBench())throw Error('fixture cannot reach bench');
   life().main=12;life().started=false;life().quest={};life().workshop=2;life().orders=[];
   core.inventory=[];core.storage=[];core.fatigue=0;core.minute=360;core.skills.alchemy.level=80;core.skills.craft.level=80;
@@ -18,7 +20,7 @@ window.__workshopTest={
   lifeTarget='P09';wsBatch=1;wsMode='auto';wsFilter='전체';wsSearch='';r10Chain=true;r10ResetChoices();r10RecipeScreen();
  },
  state(){return {bag:structuredClone(core.inventory),target:lifeTarget,batch:wsBatch,mode:wsMode,picks:structuredClone(r10Picks),plan:wsCurrentPlan(ITEM_DATA[lifeTarget]).rootOutputs[0].q}},
- cauldron(){return {preview:r10CauPreview(),recipe:cauRecipe,result:cauResult,bag:structuredClone(core.inventory)}},
+ cauldron(){return {preview:r11Filled()?r10CauPreview():null,recipe:cauRecipe,result:cauResult,filled:r11Filled(),bag:structuredClone(core.inventory),chest:structuredClone(core.storage),phase:cauPhase}},
  icons(){return Object.keys(ITEM_DATA).every(id=>!!KI[id])}
 };
 `;
@@ -64,15 +66,32 @@ try{
  await page.screenshot({path:'dist/workshop-compact-r10.png'});
  await page.locator('[data-act="r10Mode:auto"]').click();
  await page.locator('[data-act="r10Experiment"]').click();
- await page.locator('[data-act="cauPickRecipe"]').click();
- await page.locator('[data-act="cauRecipe:P09"]').click();
- await page.locator('[data-act="cauAuto"]').click();
+ await page.locator('.r11-scene').waitFor({state:'visible'});
+ check(await page.locator('.r11-kira').evaluate(i=>i.complete&&i.naturalWidth>0),'Kira art failed');
+ await page.screenshot({path:'dist/cauldron-scene-r10.png'});
+ await page.locator('.r11-pot').click();
+ await page.locator('[data-r11-recipe]').selectOption('P09');
  const cauldron=()=>page.evaluate(()=>window.__workshopTest.cauldron());
+ const before=await cauldron();const dbl=async loc=>{const p=await loc.boundingBox();await page.mouse.dblclick(p.x+p.width/2,p.y+p.height/2,{delay:40});};
+ const drag=async (a,b,ms=0)=>{const p=await a.boundingBox(),q=await b.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);await page.mouse.down();if(ms)await page.waitForTimeout(ms);await page.mouse.move(q.x+q.width/2,q.y+q.height/2,{steps:10});await page.mouse.up();await page.waitForTimeout(400)};
+ check(await page.locator('[data-r11-bag] .r03-slot').count()===24,'illustrated bag missing');
+ await dbl(page.locator('[data-r11-bag] [data-index="0"]'));await page.waitForTimeout(400);
+ check((await cauldron()).filled===1,'double tap staging failed');
+ await drag(page.locator('[data-r11-bag] [data-index="2"]'),page.locator('[data-r11-slot="1"]'),1200);
+ check((await cauldron()).filled===2,'slow drag staging failed');
+ check(JSON.stringify((await cauldron()).bag)===JSON.stringify(before.bag),'staging consumed material');
+ await drag(page.locator('[data-r11-slot="1"]'),page.locator('.r11-board-host'));
+ check((await cauldron()).filled===1,'return drag failed');
+ await page.waitForTimeout(400);await dbl(page.locator('[data-r11-slot="0"]'));
+ check((await cauldron()).filled===0,'return double tap failed');
+ check(JSON.stringify((await cauldron()).bag)===JSON.stringify(before.bag),'return changed inventory');
+ await page.locator('[data-act="cauAuto"]').click();
  const pre=await cauldron();
  check(!pre.preview.blocked&&pre.preview.msg.includes('Q22')&&pre.preview.cost.f===6&&pre.preview.cost.m===20,'cauldron preview differs from bench');
  await page.screenshot({path:'dist/cauldron-r10.png'});
  await page.locator('[data-act="cauBrew"]').click();
  await page.locator('[data-act="cauDone"]').waitFor({state:'visible',timeout:10000});
+ check(await page.locator('.r11-scene.success').count()===1,'success pose missing');
  const post=await cauldron();
  check(post.result?.q===22&&post.bag.some(x=>x.id==='P09'&&x.q===22&&x.n===2),'cauldron actual production mismatch');
  await page.screenshot({path:'dist/cauldron-result-r10.png'});
@@ -82,5 +101,5 @@ try{
  await page.locator('[data-act="wsRefinePanel"]').click();
  check(await page.locator('.r10-tabs').isVisible(),'refine navigation missing');
  check(errors.length===0,'browser errors '+errors.join(';'));
- console.log('R10 workshop: 136 visible recipes, icons, expandable tree, parent navigation, search, precise selection, compact layout, cauldron commit, facility/refine PASS');
+ console.log('R10 workshop: 136 visible recipes, icons, expandable tree, parent navigation, search, precise selection, compact layout, cauldron art, 24-slot bag, delayed drag, double tap, non-consuming staging, returns, commit, facility/refine PASS');
 }finally{await browser.close();unlinkSync(testFile)}
