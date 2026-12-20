@@ -155,13 +155,20 @@ cauCommit=function(j,cost){
  return r10CauCommitBase(j,cost);
 };
 const r10WorkshopStyle=document.createElement('style');r10WorkshopStyle.textContent=`
-#life-window:has(.r10-workshop) .life-shell{width:min(1500px,98vw)!important;height:96dvh!important;max-height:96dvh!important;padding:clamp(15px,2.6vh,30px) clamp(20px,3vw,46px) clamp(14px,2.5vh,30px)!important}
+#life-window:has(.r10-workshop) .life-shell{width:min(1500px,98vw)!important;height:96dvh!important;max-height:96dvh!important;padding:clamp(30px,6vh,46px) clamp(34px,4.6vw,64px) clamp(21px,3.8vh,32px)!important}
 #life-content:has(.r10-workshop){overflow:hidden!important;display:flex!important;flex-direction:column!important;min-height:0!important}
 #life-content:has(.r10-workshop)>.k-root{flex:1;min-height:0;height:auto!important;display:flex;flex-direction:column;gap:6px!important}
 .r10-tabs{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;padding:0 0 5px!important;flex:none;min-height:34px}
 .r10-tabs button{min-width:0!important;min-height:34px!important;height:clamp(34px,6vh,44px)!important;padding:3px 12px!important;white-space:nowrap;font:700 clamp(12px,1.35vw,17px)/1.1 system-ui,sans-serif!important}
 .r10-tabs button.sel{background:var(--r05-tab) center/100% 100% no-repeat,#82623d!important;color:#fff3cf!important}
-.r10-tabs button .ki{width:24px;height:24px}
+.r10-tabs button .ki{width:22px;height:22px;flex:none}
+.r10-tabs button{min-width:0!important;flex-shrink:1;box-sizing:border-box}
+#life-window:has(.r10-workshop) #life-title,#life-window:has(.r11-root) #life-title{font-size:clamp(17px,2vw,25px)!important;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+#life-window:has(.r10-workshop) .life-shell>header,#life-window:has(.r11-root) .life-shell>header{padding-bottom:5px!important;margin-bottom:5px!important;min-height:32px!important}
+.r10-heading{min-width:0;gap:4px;flex-wrap:wrap}
+.r10-qty span,.r10-mini-row span,.r10-select-row span{min-width:0;overflow-wrap:anywhere}
+.r10-tabs button:has(.ki){gap:3px!important}
+@media(max-width:850px){.r10-tabs button .ki{width:16px;height:16px}.r10-tabs{gap:2px!important}}
 .r10-workshop{display:grid;grid-template-columns:minmax(155px,29fr) minmax(0,40fr) minmax(175px,31fr);flex:1;min-height:0;gap:8px;color:#f0e3cc;font:500 clamp(12px,1.35vw,17px)/1.3 system-ui,sans-serif}
 .r10-workshop *{box-sizing:border-box}
 .r10-workshop button{touch-action:manipulation;font:600 clamp(12px,1.25vw,16px)/1.2 system-ui,sans-serif!important}
