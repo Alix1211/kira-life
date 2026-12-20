@@ -91,3 +91,7 @@
 - R05: `data/uiR05Panels.json` + `data/uiR05Hud.json` (합계 1,036,711 bytes JSON), `src/r05-ui.js` + `src/order.json`. 독립 생성 능력치판과 생성된 장식 부품을 조립한 숙련도판·전투 기술판·HUD·조이스틱·버튼·탭/미니맵 장식. 콜라주 시안의 가짜 얼굴/글자/수치는 배제하고 기존 KI 아이콘/키라 초상/실제 계산값 사용. 원본 인벤·장비 그림은 보존.
 - 능력치: HP/MP/ST/EXP, 레벨, 공격/마법/방어/피로, 장비 보정. 기존 10종 숙련도와 전투 스킬(검 2종, 마법 13종 및 소모품 선택)을 시각화. 기존 battleSpellAllowed/r13SyncSpells/lifeAction을 사용하며 포인트·성장·해금 규칙 추가 없음. 세계지도 없음, 미니맵 유지. 승인 대화창/실내 그림 유지.
 - UI 자산 묶음: [Drive Kira-UI-R05-design.zip](https://drive.google.com/file/d/1rAF9F_I5XNDp780iHTwSkku4nWEC7HwM/view). R05 빌드·검수: [Actions 50619064832](https://github.com/Alix1211/kira-life/actions/runs/50619064832), 기준 44a7555. 결과는 실행 기록 확인. 상점/창고 동시 가방 전면 재설계와 실기 화면·조작 검수, APK 저장 동기화/진동/업데이트는 별도 남음.
+
+## R06 본편 낚시·숲·물가 통합 저장
+다음 작업은 codex/r06-waters 브랜치 b698f7f 기준. chatgpt/ui-r06-trade 244dd0b 위에 일반 릴과 특수 10% 좌우 낚시, 숲 4곳·은물내·달그림자 호수 식생과 야생화 적용. 연습 전용 규칙 제외. 호수 낚시는 두 선착장 끝으로 이전. Kira-R06-Waters.html 63,395,540 bytes.
+Chrome 테스트에서 4곳 미끼·어획, 특수 낚시, 들꽃 채집, 저장 복원 확인. 가방 확장·잠금 통과 후 상점 더블탭 판매 자동 검사 2회 실패. 다음에 R06 원본과 대조하고 거래 검사 재개. main 변경 없음.
