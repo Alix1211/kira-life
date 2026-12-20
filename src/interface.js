@@ -3,6 +3,8 @@
 /*KS*/
 
 // ==== R14 UI: 아이콘 기반 화면 (KI = 내장 아이콘 데이터) ====
+const itemIconsR09=/*DATA:itemIconsR09*/null;
+Object.assign(KI,itemIconsR09);
 const KB={};
 (()=>{for(const k in KI){const b=atob(KI[k].split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);KB[k]=URL.createObjectURL(new Blob([u],{type:'image/webp'}));document.documentElement.style.setProperty('--ki-'+k,'url('+KB[k]+')');}})();
 const kimg=(k,c='')=>KB[k]?`<img class="ki ${c}" src="${KB[k]}" alt="" draggable="false">`:`<i class="ki ki-none ${c}"></i>`;
