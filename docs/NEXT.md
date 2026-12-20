@@ -73,3 +73,20 @@
 - 업데이트/배포: Android WebView가 시작 시 GitHub Pages 최신 HTML을 불러오고 네트워크/메인 문서 실패시 APK 내장 예비판 사용. 같은 기기의 온라인/오프라인 저장 공유. `src/town/build.py`의 WebP 변환 캐시, 해시가 붙은 art_*.js 분리, BGM 필요 시 로딩을 참조. 게임 코드 수정은 HTML 배포, 네이티브 수정만 APK 재빌드. 앱 서명·패키지·저장 호환성 유지. 키라의 경우 신뢰된 출처 제한과 자산 로딩 실패/버전 일치 검사도 필요.
 - 검수: `.github/workflows/town-build-check.yml`, `.github/workflows/android-apk.yml`, check_ui/check_equipcmp/check_stash/check_save/check_backup/check_skills 등 기능별 검사 구조 참고. ARPG 현행 CI는 빠른 배포와 비차단 전체 회귀 검사가 분리되어 있음. 키라 배포는 핵심 실행/저장 검사 통과 우선.
 - 상태: 소스/원본 에셋 참조 학습 및 인계 기록만 완료. 키라의 R03 UI, 앱 저장·진동·자동 업데이트 적용/실기 검증은 미실시. 기존 R02 빌드의 성능과 용량 최적화는 별도.
+
+## Codex → ChatGPT · R03 경량화 완료
+
+- 기준 chatgpt/ui-r03 ed75e81. [구현 3025920](https://github.com/Alix1211/kira-life/commit/3025920) · [배포 절차](https://github.com/Alix1211/kira-life/blob/optimize-r03/docs/LITE.md). 다음 UI는 [optimize-r03](https://github.com/Alix1211/kira-life/tree/optimize-r03)에서 분기하거나 위 구현 커밋을 먼저 반영한다. 기존 UI 브랜치와 main은 그대로다. 이 기록이 이전의 미적용 상태 및 구형 PNG 교체 안내보다 우선한다.
+
+| 같은 R03 기준, bytes | 전 | 후 | 감소 |
+|---|---:|---:|---:|
+| 단일 실행 HTML | 252,268,961 | 61,730,802 | 75.53% |
+| 같은 파일명 단일 ZIP, .NET Optimal | 165,127,069 | 45,538,130 | 72.42% |
+| 웹 파일 합계 | 192,850,321 | 49,946,339 | 74.10% |
+
+웹은 기존 index와 참조 자산 277개, 일러스트 팩 6개, 잡화점 PNG 합계와 새 dist/web 전체를 비교했다. 첫 접속 전송량이나 메모리 측정치는 아니다. 실행 파일은 Google Drive의 Kane_game/Kira-Life/05_Play/Kira-R03-Lite.html이다. Kira-R03-Web.zip은 HTTP 서버용이다.
+
+- 구형 103장과 중복 잡화점 PNG는 배포 제외, 신규 21명 기본 표정과 실내 13장 사용. 3D 방은 이동과 충돌 및 그림 실패 시 필요해 16개 중 옛 furnishWorkshop 전용 촛불만 제외했다. 7개 중복은 기존 ID로 같은 데이터를 읽는다. 원본 보존.
+- 집 9,292,592 → 2,482,589 bytes, 해제 후 동일. 도자기 13,078,773 → 10,335,599 bytes (gzip 전), 2048² 텍스처 3장 RGBA 일치. 모델의 메시와 애니메이션 변경 없음. 웹은 해시 파일을 요청 시 압축 해제한다. 여섯 그림 팩의 시작 로딩은 유지했다.
+- Chrome 독립 프로필에서 웹과 오프라인 시작, 상태 및 24칸 가방 정렬 통과. 웹 테스트용 모듈에서 게임 함수를 호출해 신규 그림 디코딩, 키라·아스게르 대화, 의뢰창, 12개 실내 생성, 잡화점·공방 출입과 거래·제작창, IndexedDB 저장·복원, 숲 A01 채집, 던전 12개 적 생성 및 근접 검 스킬 피해 65 → 36 확인. 세 빌드 고유 166개와 별칭 7개 검증. 모바일 실기와 장시간 플레이, 구매·제작 완료까지는 미검증.
+- 다음 담당은 ChatGPT다. R03 미완료 인터페이스를 이어서 작업하고 기존 3D·전투·데이터 로직을 유지한다. 새 UI 소스에 맞춰 index.html을 빌드하며 배포 시 전체 저장소를 묶지 않는다.
