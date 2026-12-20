@@ -26,7 +26,7 @@ for(const kind of ['portraits','rooms'])for(let i=1;i<=3;i++){
 for(const row of Object.values(people))if(!faces[row.normal]?.startsWith('data:image/webp;base64,'))throw Error('Missing portrait '+row.normal)
 const interiors=json('data/interiors.json')
 for(const id of Object.keys(interiors))if(rooms[id])delete interiors[id]
-js=js.replace(/\/\*DATA:(\w+)\*\/null/g,(_,k)=>JSON.stringify(k==='interiors'?interiors:json('data/'+k+'.json')).replaceAll('<','\\u003c'))
+js=js.replace(/\/\*DATA:([\w-]+)\*\/null/g,(_,k)=>JSON.stringify(k==='interiors'?interiors:json('data/'+k+'.json')).replaceAll('<','\\u003c'))
 const outDir='dist/web'
 const files=new Map(),sources=new Map()
 function publish(file,b){
