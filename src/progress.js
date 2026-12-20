@@ -563,6 +563,6 @@ const r13HR=hitRuinEnemy;hitRuinEnemy=function(e,amount){const before=e.hp;r13HR
 let r13PetAt=0,r13UiAt=0;
 function r13PetFight(dt){const f=ruinActive();if(!f||!battlePet?.group.visible)return;r13PetAt-=dt;if(r13PetAt>0)return;const e=f.enemies.filter(x=>x.hp>0&&Math.hypot(x.x-battlePet.x,x.z-battlePet.z)<2.2).sort((a,b)=>Math.hypot(a.x-battlePet.x,a.z-battlePet.z)-Math.hypot(b.x-battlePet.x,b.z-battlePet.z))[0];if(!e)return;r13PetAt=1.3;battleDamage(e,Math.max(2,Math.round(coreStats().atk*.35*100/(100+e.type.def))),'sword');battleFlash(e.x,e.z,.6,'#ffb3d9',.18,.4);}
 
- lightningKey.textContent='연쇄 번개';lightningKey.className='magic-key k-sp3';lightningKey.hidden=true;
+// MG13 is selected through the existing battleSpellKeys slot; no separate lightning button.
 
 const r13BT=battleTick;battleTick=function(dt){r13BT(dt);if(coreModal||coreBusy||transitionTimer)return;r13PetFight(dt);r13UiAt+=dt;if(r13UiAt<.15)return;r13UiAt=0;r13SyncSpells();const f=ruinActive();r13SwapKey.hidden=!f;r13SwapKey.disabled=r13OtherSword()<0||r13SwapAt>battleClock;};
