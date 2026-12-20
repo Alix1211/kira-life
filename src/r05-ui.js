@@ -168,7 +168,7 @@ r06UiStyle.textContent=`
 #kira-clock{top:0!important;height:0!important;gap:0!important}
 #kira-clock[hidden]{display:none!important}
 /* Shared navigation: same left anchor, dimensions and order on every character panel. */
-#life-window.r06-character-panel .life-shell,#kira-panel .kira-window{width:min(1500px,97vw)!important;height:96dvh!important;max-height:96dvh!important;padding:8px 12px 12px!important;box-sizing:border-box!important;overflow:hidden!important;background:none!important;border:0!important;box-shadow:none!important}
+#life-window.r06-character-panel .life-shell,#kira-panel .kira-window,#kira-panel:has(#kira-status-pane:not([hidden])) .kira-window{width:min(1500px,97vw)!important;height:96dvh!important;max-height:96dvh!important;padding:8px 12px 12px!important;box-sizing:border-box!important;overflow:hidden!important;background:none!important;border:0!important;box-shadow:none!important}
 #life-window.r06-character-panel .life-shell>header,#kira-panel .kira-window>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex:0 0 44px!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:0!important;margin:0 0 7px!important;border:0!important;background:none!important}
 #life-window.r06-character-panel .life-shell>header>strong,#kira-panel .kira-window>header>strong{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
 #life-window.r06-character-panel #life-close,#kira-panel #kira-close{flex:0 0 40px!important;width:40px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;background:var(--r05-tab) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff0d1!important;font:700 14px/1 system-ui,sans-serif!important}
@@ -185,8 +185,8 @@ r06UiStyle.textContent=`
 .r05-status-layout,.r05-skill-layout{gap:10px!important}
 /* Horizontal reading line: icon | name | meaning/condition | state. */
 #life-content .r05-combat-list button.r05-skill-choice{grid-template-columns:17% minmax(0,1fr) 15%!important;gap:2%!important;padding:1px 5% 1px 3%!important;height:9.25cqw!important;align-items:center!important}
-#life-content .r05-skill-choice>span{display:grid!important;grid-template-columns:minmax(0,39%) minmax(0,1fr)!important;gap:3%!important;align-items:center!important;min-width:0!important;min-height:0!important;padding:0!important}
-#life-content .r05-skill-choice b{font-size:clamp(9px,2.5cqw,15px)!important;line-height:1.1!important;white-space:nowrap!important}
+#life-content .r05-skill-choice>span{display:grid!important;grid-template-columns:fit-content(46%) minmax(0,1fr)!important;gap:7px!important;align-items:center!important;min-width:0!important;min-height:0!important;padding:0!important}
+#life-content .r05-skill-choice b{font-size:clamp(9px,2.5cqw,15px)!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 #life-content .r05-skill-choice small{display:block!important;font-size:clamp(8px,2.05cqw,12px)!important;line-height:1.1!important;white-space:nowrap!important;color:#67412c!important;overflow:hidden;text-overflow:ellipsis}
 #life-content .r05-skill-choice em{font-size:clamp(8px,2cqw,12px)!important;text-align:right!important;white-space:nowrap!important}
 #life-content .r05-skill-choice.r05-on:disabled{opacity:1!important;outline:0!important;filter:brightness(1.04)!important}
