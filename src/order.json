@@ -20,6 +20,7 @@
   "inventory-ui",
   "equipment-ui",
   "r05-ui",
+  "trade-ui",
   "preview",
   "boot"
 ]
