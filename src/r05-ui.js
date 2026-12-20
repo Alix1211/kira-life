@@ -142,3 +142,105 @@ battleSkillPanel=function(){
  const list=lifeContent.querySelector('.r05-combat-list');if(list){list.scrollTop=r05UiSkillScroll;list.onscroll=()=>{r05UiSkillScroll=list.scrollTop}};
  const statusBtn=lifeContent.querySelector('.r05-open-status');if(statusBtn)statusBtn.onclick=()=>{lifeClose();coreOpen()};
 };
+
+
+// R05.1: art-directed layout correction. One fixed navigation pattern; one player HUD.
+const r06UiStyle=document.createElement('style');
+r06UiStyle.textContent=`
+/* Keep the scene center completely free of metadata badges. */
+#kira-hud{left:12px!important;top:12px!important;width:clamp(252px,25vw,340px)!important;min-height:94px!important;box-sizing:border-box!important;padding:10px 15px 10px 84px!important;gap:3px!important;overflow:visible!important;opacity:1!important;z-index:5!important;pointer-events:none!important;isolation:isolate}
+#kira-hud[hidden]{display:none!important}
+#kira-hud #kira-menu,#kira-hud #kira-menu.r02-portrait-ready{position:absolute!important;left:13px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:60px!important;height:60px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background-image:var(--r05-portraitRing),var(--r02-hud-kira,var(--ki-status))!important;background-size:100% 100%,225% auto!important;background-position:center,center 8%!important;background-repeat:no-repeat!important;background-color:#442d40!important;box-shadow:none!important;opacity:1!important;pointer-events:auto!important}
+#kira-hud .kira-name{font:700 12px/14px system-ui,sans-serif!important;letter-spacing:0!important;align-items:center!important;margin:0!important;height:auto!important}
+#kira-hud .kira-name b{font:700 11px/14px system-ui,sans-serif!important;white-space:nowrap}
+#kira-hud .kira-bar{grid-template-columns:14px minmax(0,1fr) 53px!important;gap:4px!important;margin:0!important;height:13px!important}
+#kira-hud .kira-bar span{width:13px!important;height:13px!important}
+#kira-hud .kira-bar output{font:700 10px/13px system-ui,sans-serif!important;letter-spacing:0!important;text-align:right!important;white-space:nowrap!important}
+#kira-hud .kira-bar progress{height:7px!important}
+#kira-hud #kira-fatigue{font:600 9px/11px system-ui,sans-serif!important;height:11px!important;margin:0!important}
+#kira-hud .kira-xp-line{height:3px!important;margin:0!important}
+.r06-nav[hidden]{display:none!important}
+.r06-field-meta{position:absolute;left:4px;top:calc(100% + 6px);width:max-content;max-width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;text-shadow:0 1px 3px #151017,0 0 5px #151017}
+.r06-field-meta>div{display:flex;gap:9px;align-items:baseline;white-space:nowrap}
+#kira-hud .r06-field-meta #district,#kira-hud .r06-field-meta #kira-date,#kira-hud .r06-field-meta #kira-time,#kira-hud .r06-field-meta #kira-gold{position:static!important;transform:none!important;inset:auto!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;color:#fff0d0!important;text-align:left!important;font:600 12px/15px system-ui,sans-serif!important;letter-spacing:0!important;opacity:1!important;text-shadow:0 1px 3px #111,0 0 4px #111!important}
+#kira-hud .r06-field-meta #district{font-weight:800!important;font-size:13px!important}
+#kira-hud .r06-field-meta #kira-gold::before{width:12px;height:12px;margin-right:3px;vertical-align:-2px}
+#kira-clock{top:0!important;height:0!important;gap:0!important}
+#kira-clock[hidden]{display:none!important}
+/* Shared navigation: same left anchor, dimensions and order on every character panel. */
+#life-window.r06-character-panel .life-shell,#kira-panel .kira-window{width:min(1500px,97vw)!important;height:96dvh!important;max-height:96dvh!important;padding:8px 12px 12px!important;box-sizing:border-box!important;overflow:hidden!important;background:none!important;border:0!important;box-shadow:none!important}
+#life-window.r06-character-panel .life-shell>header,#kira-panel .kira-window>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex:0 0 44px!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:0!important;margin:0 0 7px!important;border:0!important;background:none!important}
+#life-window.r06-character-panel .life-shell>header>strong,#kira-panel .kira-window>header>strong{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
+#life-window.r06-character-panel #life-close,#kira-panel #kira-close{flex:0 0 40px!important;width:40px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;background:var(--r05-tab) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff0d1!important;font:700 14px/1 system-ui,sans-serif!important}
+#life-window.r06-character-panel header .r06-nav,#kira-panel header .r06-nav{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;padding:0!important;margin:0!important;border:0!important;overflow:visible!important}
+#life-window.r06-character-panel header .r06-nav button,#kira-panel header .r06-nav button{display:flex!important;flex:0 1 102px!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:0!important;height:38px!important;min-height:38px!important;box-sizing:border-box!important;padding:4px 7px!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--r05-tab) center/100% 100% no-repeat!important;box-shadow:none!important;color:#fff0d1!important;text-shadow:0 1px 2px #271721!important;font:600 clamp(11px,1.13vw,15px)/1.05 system-ui,sans-serif!important;white-space:nowrap!important;opacity:.88!important}
+#life-window.r06-character-panel header .r06-nav button .ki,#kira-panel header .r06-nav button .ki{width:20px!important;height:20px!important;flex:none!important;object-fit:contain}
+#life-window.r06-character-panel header .r06-nav button.sel,#kira-panel header .r06-nav button.sel{opacity:1!important;filter:brightness(1.36) saturate(1.1)!important}
+#life-window.r06-character-panel header .r06-nav button:disabled,#kira-panel header .r06-nav button:disabled{opacity:.43!important;filter:saturate(.4)!important}
+#life-window.r06-character-panel #life-content{flex:1!important;min-height:0!important;padding:0!important;overflow:hidden!important}
+#life-window.r06-character-panel #life-content:has(.r03-root),#life-window.r06-character-panel #life-content:has(.r05-skill-root){display:flex!important;flex-direction:column!important}
+.r03-root,.r05-skill-root{flex:1!important;min-height:0!important;height:100%!important}
+#life-window.r06-character-panel #life-content:not(:has(.r03-root,.r05-skill-root)),#kira-save-pane:not([hidden]){padding:16px 20px!important;background:#291e29e8!important;border:1px solid #b7916466!important;border-radius:8px!important;overflow:auto!important}
+#kira-status-pane.r05-status-pane:not([hidden]){flex:1!important;min-height:0!important}
+.r05-status-layout,.r05-skill-layout{gap:10px!important}
+/* Horizontal reading line: icon | name | meaning/condition | state. */
+#life-content .r05-combat-list button.r05-skill-choice{grid-template-columns:17% minmax(0,1fr) 15%!important;gap:2%!important;padding:1px 5% 1px 3%!important;height:9.25cqw!important;align-items:center!important}
+#life-content .r05-skill-choice>span{display:grid!important;grid-template-columns:minmax(0,39%) minmax(0,1fr)!important;gap:3%!important;align-items:center!important;min-width:0!important;min-height:0!important;padding:0!important}
+#life-content .r05-skill-choice b{font-size:clamp(9px,2.5cqw,15px)!important;line-height:1.1!important;white-space:nowrap!important}
+#life-content .r05-skill-choice small{display:block!important;font-size:clamp(8px,2.05cqw,12px)!important;line-height:1.1!important;white-space:nowrap!important;color:#67412c!important;overflow:hidden;text-overflow:ellipsis}
+#life-content .r05-skill-choice em{font-size:clamp(8px,2cqw,12px)!important;text-align:right!important;white-space:nowrap!important}
+#life-content .r05-skill-choice.r05-on:disabled{opacity:1!important;outline:0!important;filter:brightness(1.04)!important}
+#life-content .r05-skill-choice.r05-on em{color:#762d70!important}
+#life-content .r05-skill-choice.r05-locked:disabled{opacity:.8!important;filter:saturate(.48)!important}
+.r05-mastery-text{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:3px 4px!important;padding:0 11% 0 0!important}
+.r05-mastery-text b{font-size:clamp(9px,2.5cqw,15px)!important;white-space:nowrap!important;line-height:1.1!important}
+.r05-mastery-text small{font-size:clamp(8px,2.1cqw,12px)!important;white-space:nowrap!important;line-height:1.1!important;text-align:right!important}
+.r05-mastery-text progress{grid-column:1/-1!important;width:100%!important;height:clamp(3px,.75cqw,5px)!important}
+.r05-mastery-row{height:8.8%!important}
+.r05-combat-board .r05-caption{display:none!important}
+.r05-quick-slot{height:10.7%!important}
+@media(max-height:600px){#kira-hud{width:248px!important;min-height:83px!important;padding:7px 12px 7px 72px!important;gap:2px!important}#kira-hud #kira-menu,#kira-hud #kira-menu.r02-portrait-ready{left:11px!important;width:51px!important;height:51px!important}#kira-hud .kira-bar{height:11px!important;grid-template-columns:12px minmax(0,1fr) 44px!important}#kira-hud .kira-bar output{font-size:9px!important;line-height:11px!important}#kira-hud .kira-bar span{width:11px!important;height:11px!important}#life-window.r06-character-panel .life-shell>header,#kira-panel .kira-window>header{height:36px!important;min-height:36px!important;flex-basis:36px!important;margin-bottom:4px!important}#life-window.r06-character-panel header .r06-nav button,#kira-panel header .r06-nav button,#life-window.r06-character-panel #life-close,#kira-panel #kira-close{height:32px!important;min-height:32px!important}#life-window.r06-character-panel header .r06-nav button .ki,#kira-panel header .r06-nav button .ki{width:15px!important;height:15px!important}}
+@media(max-width:800px){#life-window.r06-character-panel header .r06-nav button,#kira-panel header .r06-nav button{padding:2px 4px!important;gap:2px!important;font-size:11px!important}#life-window.r06-character-panel header .r06-nav,#kira-panel header .r06-nav{gap:2px!important}}
+`;
+document.head.append(r06UiStyle);
+// Reparent only existing DOM elements; keep all state updates and handlers.
+const r06Hud=$('kira-hud'),r06Menu=$('kira-menu'),r06Meta=document.createElement('div'),r06MetaLine=document.createElement('div');
+r06Meta.className='r06-field-meta';r06MetaLine.append($('kira-date'),$('kira-time'),$('kira-gold'));r06Meta.append($('district'),r06MetaLine);r06Hud.prepend(r06Menu);r06Hud.append(r06Meta);
+r06Hud.querySelector('.kira-name').firstChild.textContent='키라 ';
+const r06Tabs=[['bag','가방','bag'],['equipment','장비','s_weapon'],['status','능력치','status'],['battleSkills','스킬','k_magic'],['storage','창고','facility'],['journal','의뢰','quest'],['save','저장','status']];
+const r06LifeHeader=lifeWindow.querySelector('header'),r06CoreHeader=corePanel.querySelector('header');
+const r06LifeNav=document.createElement('nav'),r06CoreNav=corePanel.querySelector('nav');
+r06LifeNav.className='r06-nav k-tabs';r06CoreNav.className='r06-nav k-tabs';
+r06LifeHeader.insertBefore(r06LifeNav,$('life-close'));r06CoreHeader.insertBefore(r06CoreNav,$('kira-close'));
+r06LifeNav.hidden=true;
+const r06StatusButton=$('kira-tab-status'),r06SaveButton=$('kira-tab-save');
+function r06Select(tab,current){
+ if(tab===current)return;
+ if(tab==='storage'&&activeRoom?.id!=='workshop')return;
+ if(tab==='status'||tab==='save'){
+  if(!lifeWindow.hidden)lifeClose();
+  if(corePanel.hidden)coreOpen();
+  if(!corePanel.hidden)coreTab(tab);
+ }else{
+  if(!corePanel.hidden)coreClose();
+  if(tab==='battleSkills')battleSkillPanel();
+  else if(tab==='journal')renderJournal();
+  else{lifeSelected=-1;renderBag(tab);}
+ }
+}
+function r06NavFill(nav,current){
+ const nodes=r06Tabs.map(([id,label,icon])=>{
+  const b=nav===r06CoreNav&&id==='status'?r06StatusButton:nav===r06CoreNav&&id==='save'?r06SaveButton:document.createElement('button');
+  b.type='button';b.className=id===current?'sel':'';b.dataset.r06Tab=id;b.setAttribute('aria-selected',String(id===current));b.disabled=id==='storage'&&activeRoom?.id!=='workshop';b.innerHTML=kimg(icon)+'<span>'+label+'</span>';b.onclick=()=>r06Select(id,current);return b;
+ });nav.replaceChildren(...nodes);
+}
+const r06CoreTabBase=coreTab;coreTab=function(t){r06CoreTabBase(t);r06NavFill(r06CoreNav,t)};
+const r06LifeOpenBase=lifeOpen;lifeOpen=function(view,title){
+ const ok=r06LifeOpenBase(view,title);if(!ok)return ok;
+ const manage=['bag','equipment','storage','battleSkills','journal'].includes(view);
+ lifeWindow.classList.toggle('r06-character-panel',manage);r06LifeNav.hidden=!manage;
+ if(manage)r06NavFill(r06LifeNav,view);
+ return ok;
+};
+const r06BagBase=renderBag;renderBag=function(mode='bag'){r06BagBase(mode);if(lifeView===mode&&!lifeWindow.hidden){lifeContent.querySelector('.r03-root>.k-tabs')?.remove();}};
+const r06SkillBase=battleSkillPanel;battleSkillPanel=function(){r06SkillBase();if(lifeView==='battleSkills'&&!lifeWindow.hidden){lifeContent.querySelector('.r05-skill-root>.k-tabs')?.remove();for(const row of lifeContent.querySelectorAll('.r05-skill-choice'))row.title=[row.querySelector('b')?.textContent,row.querySelector('small')?.textContent].filter(Boolean).join(' · ');}};
