@@ -1,7 +1,7 @@
 // R10 · unified workshop interface. Existing recipes, quality and transaction costs remain authoritative.
 let r10Chain=true,r10ShowLocked=false,r10Expanded=new Set(),r10History=[],r10Picks={},r10LastRecipe='',r10Section='recipe';
 const r10Esc=v=>htmlSafe(String(v??''));
-const r10RecipeList=()=>Object.values(ITEM_DATA).filter(i=>i.inp);
+const r10RecipeList=()=>Object.values(ITEM_DATA).filter(i=>i.inp&&!r12ResearchHidden(i));
 function r10ResetChoices(){r10Picks={};r10Expanded.clear();wsCatalysts=[];wsTraits=[];}
 function r10Sources(id){
  const areas=ITEM_DATA[id]?.src?[ITEM_DATA[id].src]:[];const label=k=>typeof trailLabel!=='undefined'&&trailLabel[k]?trailLabel[k]:({outer:'마을 외곽',shadePath:'그늘 숲길',shadeDepth:'깊은 숲',river:'은물내',lake:'달그림자 호수',farm:'농장',g01:'초급 광산',g02:'중급 광산',g03:'마정석 광산'}[k]??k);
@@ -65,7 +65,7 @@ function r10RecipeScreen(){
  r10Section='recipe';const l=life();
  if(opening&&l.started&&[2,3,4,5,6].includes(l.main)&&!mainCheck(l.main)&&!r10History.length){lifeTarget=earlyRecipe();wsBatch=1;wsMode='auto';wsFilter='전체';wsSearch='';r10Chain=true;r10ResetChoices();}
  const all=r10RecipeList(),known=all.filter(i=>recipeAllowed(i));
- if(!ITEM_DATA[lifeTarget]?.inp)lifeTarget=known[0]?.id??all[0]?.id;
+ if(!ITEM_DATA[lifeTarget]?.inp||r12ResearchHidden(ITEM_DATA[lifeTarget]))lifeTarget=known[0]?.id??all[0]?.id;
  if(lifeTarget!==r10LastRecipe){r10LastRecipe=lifeTarget;r10ResetChoices();}
  if(wsOrder?.item!==lifeTarget||!l.orders.some(o=>o.id===wsOrder?.id))wsOrder=l.orders.find(o=>o.item===lifeTarget)??null;
  const i=ITEM_DATA[lifeTarget],allowed=recipeAllowed(i),precise=l.main>=5||core.skills.alchemy.level>=15;
@@ -86,7 +86,7 @@ function r10RecipeScreen(){
  const root=lifeContent.querySelector('.k-root');if(root)root.classList.add('r10-root');
  const a=lifeContent.querySelector('.r10-list'),b=lifeContent.querySelector('.r10-tree'),c=lifeContent.querySelector('.r10-settings-scroll');if(a)a.scrollTop=prevList;if(b)b.scrollTop=prevTree;if(c)c.scrollTop=prevSettings;
 }
-function r10Choose(id,back=false){if(!ITEM_DATA[id]?.inp)return;if(back&&lifeTarget!==id)r10History.push({id:lifeTarget,batch:wsBatch});else if(!back)r10History=[];lifeTarget=id;wsBatch=1;wsMode='auto';wsHigh=false;wsMerge=false;wsOrder=null;r10ResetChoices();r10LastRecipe=id;r10RecipeScreen();}
+function r10Choose(id,back=false){if(!ITEM_DATA[id]?.inp||r12ResearchHidden(ITEM_DATA[id]))return;if(back&&lifeTarget!==id)r10History.push({id:lifeTarget,batch:wsBatch});else if(!back)r10History=[];lifeTarget=id;wsBatch=1;wsMode='auto';wsHigh=false;wsMerge=false;wsOrder=null;r10ResetChoices();r10LastRecipe=id;r10RecipeScreen();}
 wsRenderCraft=renderCraft=r10RecipeScreen;
 const r10ActBase=lifeAction;
 lifeAction=function(a,k){
