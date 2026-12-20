@@ -21,6 +21,8 @@ window.__workshopTest={
  },
  state(){return {bag:structuredClone(core.inventory),target:lifeTarget,batch:wsBatch,mode:wsMode,picks:structuredClone(r10Picks),plan:wsCurrentPlan(ITEM_DATA[lifeTarget]).rootOutputs[0].q}},
  cauldron(){return {preview:r11Filled()?r10CauPreview():null,recipe:cauRecipe,result:cauResult,filled:r11Filled(),bag:structuredClone(core.inventory),chest:structuredClone(core.storage),phase:cauPhase}},
+ researchSetup(){delete life().learned.P18;delete life().crafted.P18;life().orders=[];core.inventory=[];core.storage=[];core.fatigue=0;core.minute=360;for(const [id,n] of Object.entries(ITEM_DATA.P18.inp))gainItem(id,n,45);cauRecipe=null;cauSlots=[];r12BookOpen=false;r11Pane=false;cauRender();return core.inventory.map((x,k)=>({k,n:x.n}));},
+ researchState(){return {known:recipeAllowed(ITEM_DATA.P18),book:structuredClone(r12ResearchState()),inventory:structuredClone(core.inventory),result:cauResult}},
  icons(){return Object.keys(ITEM_DATA).every(id=>!!KI[id])}
 };
 `;
@@ -96,6 +98,27 @@ try{
  check(post.result?.q===22&&post.bag.some(x=>x.id==='P09'&&x.q===22&&x.n===2),'cauldron actual production mismatch');
  await page.screenshot({path:'dist/cauldron-result-r10.png'});
  await page.locator('[data-act="cauDone"]').click();
+ const ingredients=await page.evaluate(()=>window.__workshopTest.researchSetup());
+ const research=()=>page.evaluate(()=>window.__workshopTest.researchState());
+ check(!(await research()).known,'undiscovered recipe exposed');
+ await page.locator('[data-act="r12Notebook"]').click();
+ check(await page.locator('.r12-notebook').isVisible(),'research notebook missing');
+ await page.locator('[data-act="r12NoteClose"]').click();
+ await page.locator('.r11-pot').click();
+ check(await page.locator('[data-r11-recipe] option[value="P18"]').count()===0,'unknown recipe available in select');
+ for(const {k,n} of ingredients)for(let i=0;i<n;i++){await dbl(page.locator('[data-r11-bag] [data-index="'+k+'"]'));await page.waitForTimeout(400);}
+ check(await page.locator('.r11-preview-icon').textContent()==='?','unknown result leaked');
+ await page.locator('[data-act="cauBrew"]').click();
+ await page.locator('[data-act="cauDone"]').waitFor({state:'visible',timeout:10000});
+ const found=await research();check(found.known&&found.result?.fresh&&found.result.id==='P18'&&found.book.discoveries.P18,'discovery not registered');
+ await page.screenshot({path:'dist/research-discovery-r10.png'});
+ await page.locator('[data-act="cauDone"]').click();
+ await page.locator('[data-act="r12Notebook"]').click();
+ check(await page.locator('.r12-note-row').filter({hasText:'피라미 소금구이'}).isVisible(),'discovered recipe missing from notebook');
+ await page.locator('[data-act="r12NoteTab:attempts"]').click();
+ check(await page.locator('.r12-note-row').filter({hasText:'피라미 소금구이'}).isVisible(),'experiment history missing');
+ await page.screenshot({path:'dist/research-notebook-r10.png'});
+ await page.locator('[data-act="r12NoteClose"]').click();
  await page.locator('[data-act="wsFacility"]').click();
  check(await page.locator('.r10-tabs').isVisible()&&await page.locator('[data-act="r12recycle"]').isVisible(),'facility navigation missing');
  await page.locator('[data-act="wsRefinePanel"]').click();
