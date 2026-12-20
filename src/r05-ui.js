@@ -1,0 +1,102 @@
+// R05: graphical presentation only. No progression, inventory, combat, save or packed-asset rules change.
+const r05Panels=/*DATA:uiR05Panels*/null;
+const r05HudArt=/*DATA:uiR05Hud*/null;
+const r05Art={...r05Panels,...r05HudArt};
+for(const [k,v] of Object.entries(r05Art))document.documentElement.style.setProperty('--r05-'+k,'url("'+v+'")');
+const r05CSS=document.createElement('style');r05CSS.textContent=String.raw`
+#kira-panel:has(#kira-status-pane:not([hidden])) .kira-window,#life-window:has(.r05-skill-root) .life-shell{width:min(1500px,97vw)!important;height:96dvh!important;max-height:96dvh!important;padding:6px 12px 12px!important;background:none!important;border:0!important;box-shadow:none!important;overflow:hidden!important}
+#kira-panel:has(#kira-status-pane:not([hidden])) header,#life-window:has(.r05-skill-root) header{background:none!important;border:0!important;padding:2px 12px!important;margin:0 0 4px!important;min-height:32px!important;text-shadow:0 2px 4px #000}
+#kira-status-pane.r05-status-pane:not([hidden]){display:flex!important;flex:1;min-height:0;overflow:hidden;gap:0!important}
+.r05-status-layout,.r05-skill-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;width:100%;overflow:hidden}
+.r05-wrap{container-type:size;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.r05-board{width:min(100cqw,91.3333cqh);aspect-ratio:822/900;position:relative;flex:none;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 4px 8px #0008);color:#4a2c22;font-size:clamp(10px,1.16vw,16px)}
+.r05-status-board{background-image:var(--r05-status)}.r05-mastery-board{background-image:var(--r05-mastery)}.r05-combat-board{background-image:var(--r05-combat)}
+.r05-title{position:absolute;left:25%;top:8.4%;width:50%;height:6.2%;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,1.8vw,24px);font-weight:900;color:#fff0d5;text-shadow:0 2px 3px #3b1b23;white-space:nowrap}
+.r05-status-face{position:absolute;left:13.4%;top:23.8%;width:25.1%;height:23%;border-radius:50%;object-fit:cover;object-position:50% 15%;pointer-events:none}
+.r05-stat-gauge{position:absolute;left:50.8%;width:36.6%;height:3.25%;overflow:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff8e8;font-size:clamp(9px,1.06vw,14px);font-weight:800;text-shadow:0 1px 3px #24181e;white-space:nowrap}
+.r05-stat-gauge i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(0deg,#9c293b,#ef8c83);border-radius:7px;box-shadow:inset 0 1px 2px #fff5}
+.r05-stat-gauge[data-key=mp] i{background:linear-gradient(0deg,#31609e,#91d1ff)}.r05-stat-gauge[data-key=st] i{background:linear-gradient(0deg,#457b39,#b3de7d)}.r05-stat-gauge[data-key=xp] i{background:linear-gradient(0deg,#743aa2,#c6a0f6)}
+.r05-stat-gauge span{z-index:1}
+.r05-stat-row{position:absolute;left:13%;width:74%;height:6.8%;display:grid;grid-template-columns:15% 1fr auto;gap:4%;align-items:center;font-weight:800}
+.r05-stat-row .ki{width:74%;height:75%;object-fit:contain;justify-self:center;filter:drop-shadow(0 1px 2px #2f180c77)}.r05-stat-row b{padding-right:5%;font-size:clamp(13px,1.7vw,22px);color:#572a30}.r05-stat-row small{font-size:clamp(9px,.8vw,12px);color:#754b36}
+.r05-mastery-row{position:absolute;width:37.83%;height:9.1%;display:grid;grid-template-columns:36% 1fr;align-items:center;gap:0;box-sizing:border-box}
+.r05-mastery-row>.ki{width:68%;height:72%;object-fit:contain;justify-self:center;filter:drop-shadow(0 1px 2px #4d2a1788)}
+.r05-mastery-text{min-width:0;padding:2% 7% 1% 0;display:flex;flex-direction:column;gap:3px}.r05-mastery-text b{font-size:clamp(9px,1.15vw,16px);line-height:1.05;color:#46271c}.r05-mastery-text small{font-size:clamp(9px,.95vw,13px);font-weight:800;color:#6b3b45!important;line-height:1.05}
+.r05-mastery-text progress{height:5px;appearance:none;border:none;width:100%;border-radius:5px;overflow:hidden;background:#987750;display:block}.r05-mastery-text progress::-webkit-progress-bar{background:#b09677}.r05-mastery-text progress::-webkit-progress-value{background:linear-gradient(#cfb3fa,#7d3ea6)}
+.r05-caption{position:absolute;left:22%;bottom:6.5%;width:56%;text-align:center;color:#fff0cf;font-weight:800;font-size:clamp(10px,1.1vw,15px);text-shadow:0 1px 3px #2d1928}
+#life-window:has(.r05-skill-root) #life-content{overflow:hidden!important;padding:0!important;display:flex!important;flex-direction:column;min-height:0}
+.r05-skill-root{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}.r05-skill-root .k-tabs{border:0!important;padding:0!important}
+.r05-combat-list{position:absolute;left:11%;right:11%;top:18.4%;height:53.5%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a5a71 #dec5a3;padding:2px 5px 2px 0;box-sizing:border-box}
+.r05-combat-list h3{margin:5px 0!important;padding:0!important;font-size:clamp(10px,1.15vw,15px)!important;line-height:1.1;color:#643b32!important;border:0}
+.r05-combat-list button.r05-skill-choice{width:100%;min-height:0!important;height:clamp(37px,6.4vh,56px);display:grid!important;grid-template-columns:19% 1fr auto;align-items:center;gap:4px;text-align:left;padding:2px 4%!important;border:0!important;background:var(--r05-row) center/100% 100% no-repeat!important;box-shadow:none!important;color:#4b2d26!important;border-radius:0!important;overflow:hidden;margin:3px 0!important}
+.r05-skill-choice>.ki{width:82%;height:82%;object-fit:contain;justify-self:center}.r05-skill-choice span{display:flex;flex-direction:column;gap:1px;min-width:0}.r05-skill-choice b{font-size:clamp(10px,1.2vw,15px);line-height:1.1;white-space:normal}.r05-skill-choice small{font-size:clamp(8px,.83vw,11px)!important;color:#79503c!important;line-height:1.1}.r05-skill-choice em{font-size:clamp(9px,.85vw,12px);font-style:normal;font-weight:800;color:#8a4d49;white-space:nowrap}
+.r05-combat-list button.r05-skill-choice.r05-on{filter:saturate(1.2);outline:2px solid #af8a41;outline-offset:-2px}.r05-combat-list button.r05-skill-choice.r05-locked{opacity:.55;filter:grayscale(.8)}
+.r05-quick-slot{position:absolute;top:75%;width:12.4%;height:11.3%;display:flex;align-items:center;justify-content:center;flex-direction:column;box-sizing:border-box}.r05-quick-slot>.ki{width:76%;height:72%;object-fit:contain}.r05-quick-slot small{position:absolute;bottom:2%;font-size:clamp(8px,.8vw,11px)!important;color:#4c2f23!important;font-weight:800;white-space:nowrap;text-shadow:0 0 2px #fff4cf}.r05-quick-slot em{font-size:clamp(9px,.9vw,12px);font-style:normal;color:#76583f}
+.r05-skill-root .k-tabs button,.r03-root>.k-tabs button,#kira-panel nav button{background:var(--r05-tab) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff2d8!important;padding:3px 12px!important;text-shadow:0 1px 3px #241322;min-height:32px!important}
+.r05-skill-root .k-tabs button.sel,.r03-root>.k-tabs button.sel,#kira-panel nav button[aria-selected=true]{filter:brightness(1.35) saturate(1.15)}
+#kira-menu.r02-portrait-ready{background-image:var(--r05-portraitRing),var(--r02-hud-kira)!important;background-size:100% 100%,120% auto!important;background-position:center,center 12%!important;background-repeat:no-repeat!important;background-color:#3e283b!important;border:0!important;box-shadow:0 2px 7px #0008!important}
+#kira-hud{background:var(--r05-hud) center/100% 100% no-repeat!important;left:76px!important;width:clamp(175px,19vw,242px)!important;padding:9px 14px 8px!important;border:0!important;border-radius:0!important;box-shadow:none!important;gap:2px!important}
+#kira-hud .kira-name{display:flex!important;font-size:11px!important;color:#fff0d2!important;line-height:13px!important;height:auto!important;margin:0!important}
+#kira-hud .kira-name b{font-size:11px!important;color:#fff1d1!important}
+#kira-hud .kira-bar{grid-template-columns:14px minmax(0,1fr) 51px!important;gap:3px!important}
+#kira-hud .kira-bar output{position:static!important;transform:none!important;opacity:1!important;display:block!important;font-size:9px!important;color:#fff2d2!important;text-shadow:0 1px 2px #2a1324;white-space:nowrap}
+#kira-hud .kira-bar progress{height:9px!important;border-radius:2px!important;background:var(--r05-track) center/100% 100% no-repeat!important}
+#kira-hud .kira-bar progress::-webkit-progress-bar{background:#372331;box-shadow:inset 0 0 0 1px #b58b5c}
+#kira-hud #kira-fatigue{display:block!important;position:relative;height:12px!important;font-size:9px!important;line-height:12px;color:#fff0d0;text-align:center;background:linear-gradient(90deg,#b9833b99 var(--p,0%),#39233370 0)!important;text-shadow:0 1px 2px #291221}
+#kira-hud .kira-xp-line{height:4px!important;margin:1px 0!important}
+#stick{background:var(--r05-stick) center/100% 100% no-repeat!important;backdrop-filter:none!important;border:0!important;border-radius:50%!important;box-shadow:0 3px 10px #0005}
+#knob{background:var(--r05-knob) center/100% 100% no-repeat!important;border:0!important;box-shadow:0 2px 5px #0006}
+#r13-sprint{background:var(--ki-sprint) center/65% no-repeat,var(--r05-knob) center/100% 100% no-repeat!important;border:0!important}
+#r13-sprint[data-on=yes]{filter:brightness(1.35);box-shadow:0 0 0 2px #eac37b!important}
+#life-bag,#life-journal,#r13-cam,#full{background-color:transparent!important;background-image:var(--ki-bag),var(--r05-knob)!important;background-size:66% auto,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;border:0!important;border-radius:50%!important;box-shadow:0 2px 6px #0006!important}
+#life-journal{background-image:var(--ki-quest),var(--r05-knob)!important}#r13-cam{background-image:var(--ki-cam),var(--r05-knob)!important}#full{background-image:var(--ki-full),var(--r05-knob)!important}
+#nav-box{background:#382535!important;border:0!important;box-shadow:0 3px 8px #0007!important}#nav-box::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--r05-mapRing) center/100% 100% no-repeat;z-index:3}
+#mapZoomKey{background:var(--r05-knob) center/100% 100% no-repeat!important;border:0!important;color:#fff0d3!important}
+#district,#kira-date,#kira-time,#kira-gold{background:var(--r05-tab) center/100% 100% no-repeat!important;border:0!important;color:#fff0d2!important;padding:3px 12px!important}
+#combat-ui button:not(#skillGear),#battle-pet,#battle-pickup{background-color:transparent!important;background-image:var(--ic),var(--r05-knob)!important;background-size:66% auto,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;border:0!important;box-shadow:0 3px 7px #0007!important}
+#combat-ui #swordSkill{--ic:var(--ki-attack)}
+#combat-ui #strike{--ic:var(--ki-attack);background-size:64% auto,100% 100%!important}
+#combat-ui #skillGear,#r12-alternate,#kira-actions button{background:var(--r05-tab) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff0d4!important}
+#fieldKey{background-image:var(--action-icon,var(--ki-pickup)),var(--r05-knob)!important;background-color:transparent!important;background-size:62% auto,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;border:0!important}
+#life-action,#room-action{background:var(--ic,var(--ki-pickup)) center 7px/44px no-repeat,var(--r05-knob) center/100% 100% no-repeat!important;border:0!important}
+#combat-ui button:disabled,#battle-pet:disabled,#fieldKey:disabled{filter:grayscale(.8) brightness(.6)}
+@media(max-height:630px){#kira-hud{left:66px!important;padding:6px 10px!important;width:166px!important}#kira-hud .kira-bar{grid-template-columns:12px minmax(0,1fr) 44px!important}#kira-hud .kira-bar output{font-size:8px!important}.r05-combat-list button.r05-skill-choice{height:35px}.r05-mastery-text{gap:1px}.r05-mastery-text progress{height:3px}.r05-status-layout,.r05-skill-layout{gap:4px}#kira-panel nav button,.r05-skill-root .k-tabs button{min-height:27px!important;padding:2px 8px!important}}
+`;
+document.head.append(r05CSS);
+const r05Pct=(v,m)=>Math.min(100,Math.max(0,Number(v)/Math.max(1,Number(m))*100));
+const r05Pos=(x,y)=>'left:'+x+'%;top:'+y+'%';
+const r05MasterMarkup=()=>'<div class="r05-wrap"><div class="r05-board r05-mastery-board"><div class="r05-title">숙련도</div>'+SKILLS.map((k,i)=>{const a=core.skills[k],max=a.level===100?1:18+2*a.level;return '<div class="r05-mastery-row" data-skill="'+k+'" style="'+r05Pos(92/822*100+(i%2)*322/822*100,(185+Math.floor(i/2)*112)/900*100)+'">'+kimg('k_'+k)+'<div class="r05-mastery-text"><b>'+SKILL_LABELS[i]+'</b><small>Lv. '+a.level+(a.level===100?' · MAX':'')+'</small><progress max="'+max+'" value="'+(a.level===100?1:a.xp)+'"></progress></div></div>'}).join('')+'<div class="r05-caption">생활과 전투 숙련도</div></div></div>';
+const r05StatusMarkup=()=>{
+ const m=coreStats(),gs=gearStats(core),gauges=[['hp','HP',core.hp,m.hp],['mp','MP',core.mp,m.mp],['st','ST',core.st,m.st],['xp','EXP',core.level===90?1:core.xp,core.level===90?1:xpNext(core.level)]];
+ return '<div class="r05-wrap"><div class="r05-board r05-status-board"><div class="r05-title">키라 · Lv. '+core.level+'</div><img class="r05-status-face" alt="키라" src="'+(vnArtPortraits['cg-Kira-normal']||'')+'">'+gauges.map(([key,label,v,max],i)=>'<div class="r05-stat-gauge" data-key="'+key+'" style="top:'+(21.3+i*6.83)+'%"><i style="width:'+r05Pct(v,max)+'%"></i><span>'+label+' '+(key==='xp'&&core.level===90?'MAX':Math.floor(v)+' / '+max)+'</span></div>').join('')+[['atk','공격력',m.atk,gs.a],['mag','마법력',m.magic,Math.floor(gs.a*.5)],['def','방어력',m.def,gs.d],['fatigue','피로',Math.floor(core.fatigue)+' / '+m.st,0]].map(([ic,label,val,bonus],i)=>'<div class="r05-stat-row" style="top:'+(53.1+i*8.03)+'%">'+kimg(ic)+'<span>'+label+(bonus?'<small> (장비 +'+bonus+')</small>':'')+'</span><b>'+val+'</b></div>').join('')+'<div class="r05-caption">능력치</div></div></div>';
+};
+const r05Pane=$('kira-status-pane');r05Pane.classList.add('r05-status-pane');
+const r05StatusRoot=document.createElement('div');r05StatusRoot.className='r05-status-layout';r05Pane.replaceChildren(r05StatusRoot);
+let r05StatusKey='';
+coreRenderStats=function(){
+ if(corePanel.hidden||r05Pane.hidden)return;
+ const key=JSON.stringify([core.level,core.xp,core.hp,core.mp,core.st,core.fatigue,core.equipment,core.skills,!!vnArtPortraits['cg-Kira-normal']]);
+ if(key===r05StatusKey&&r05StatusRoot.children.length)return;
+ r05StatusKey=key;r05StatusRoot.innerHTML=r05StatusMarkup()+r05MasterMarkup();
+};
+const r05Nav=$('kira-panel').querySelector('nav'),r05SkillTab=document.createElement('button');r05SkillTab.type='button';r05SkillTab.textContent='스킬';r05SkillTab.onclick=()=>{coreClose();battleSkillPanel()};r05Nav.insertBefore(r05SkillTab,$('kira-tab-save'));
+const r05SkillIcon=id=>KB['m_'+id]?'m_'+id:'k_magic';
+const r05ElName={fire:'불',ice:'얼음',wind:'바람',earth:'대지',bolt:'번개'};
+function r05LockText(d){if(d.id==='MG13')return '번개 인챈트 검 필요';return (r05ElName[d.el]||'속성')+' 인챈트 '+(d.lv||1)+'단계'+(d.lv>1?' · 마법 '+(d.lv===2?15:35):'') }
+let r05SkillScroll=0;
+battleSkillPanel=function(){
+ if(lifeView!=='battleSkills')r05SkillScroll=0;
+ if(!lifeOpen('battleSkills','스킬 장착'))return;
+ r13SyncSpells();const b=battleState();
+ const row=(icon,name,desc,act,on,locked=false)=>'<button class="r05-skill-choice'+(on?' r05-on':'')+(locked?' r05-locked':'')+'" data-act="'+act+'" '+(locked||on?'disabled':'')+'>'+kimg(icon)+'<span><b>'+htmlSafe(name)+'</b><small>'+htmlSafe(desc)+'</small></span><em>'+(locked?'미해금':on?'장착 중':'장착')+'</em></button>';
+ const sword='<h3>검술 · 1개 장착</h3>'+row('k_sword','회전 베기','주변 전체','bladePick:spin',b.swordSkill==='spin')+row('attack','전방 참격','넓은 부채꼴','bladePick:cleave',b.swordSkill==='cleave');
+ const magic='<h3>마법 · 1개 장착</h3>'+battleMagic.map(d=>{const ok=battleSpellAllowed(d);return row(r05SkillIcon(d.id),d.name,ok?'MP '+d.mp+' · 재사용 '+d.cd+'초':r05LockText(d),'magicPick:'+d.id,b.spells[0]===d.id, !ok)}).join('');
+ const potions=core.inventory.filter(x=>['P69','P70'].includes(x.id)||/HP\s*\d+|MP\s*\d+/.test(ITEM_DATA[x.id].effect??''));
+ const pot='<h3>소모품 · 1개 선택</h3>'+(potions.map(x=>row(x.id,itemLabel(x),'보유 '+x.n+'개','potionSlot:'+x.id,b.potion===x.id)).join('')||'<small>보유한 소모품이 없습니다.</small>');
+ const quick=(i,icon,label)=>'<div class="r05-quick-slot" style="left:'+((235+i*125)/822*100)+'%">'+(icon?kimg(icon):'<em>—</em>')+'<small>'+label+'</small></div>';
+ const equipped=battleMagic.find(d=>d.id===b.spells[0]);const qs=quick(0,b.swordSkill==='cleave'?'attack':'k_sword','검술')+quick(1,equipped?r05SkillIcon(equipped.id):'','마법')+quick(2,countItem(core.inventory,b.potion)?b.potion:'','소모품');
+ const tabs='<nav class="k-tabs">'+k14Tab('bag','가방',false,'bag')+k14Tab('equipment','장비',false,'s_weapon')+k14Tab('battleSkills','스킬',true,'k_magic')+'<button type="button" class="r05-open-status">'+kimg('status')+'<span>능력치</span></button></nav>';
+ lifeHTML('<div class="r05-skill-root">'+tabs+'<div class="r05-skill-layout"><div class="r05-wrap"><div class="r05-board r05-combat-board"><div class="r05-title">전투 기술</div><div class="r05-combat-list">'+sword+magic+pot+'</div>'+qs+'<div class="r05-caption">현재 장착</div></div></div>'+r05MasterMarkup()+'</div></div>');
+ const list=lifeContent.querySelector('.r05-combat-list');if(list){list.scrollTop=r05SkillScroll;list.onscroll=()=>{r05SkillScroll=list.scrollTop}};
+ const statusBtn=lifeContent.querySelector('.r05-open-status');if(statusBtn)statusBtn.onclick=()=>{lifeClose();coreOpen()};
+};
