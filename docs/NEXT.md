@@ -150,3 +150,5 @@ Chrome 테스트에서 4곳 미끼·어획, 특수 낚시, 들꽃 채집, 저장
 ## 밸런스·일일 의뢰 R01 (2026-12-20)
 - 별도 chatgpt/balance-r01 브랜치에서 실제 소스 계산식으로 365게임일 4성향 재생 및 M01~M08 거래/제작/조건 검수, M01~M45 요구 조건 추출. M27 Q45/M44 Q55 제조 품질 경계 직접 테스트. M09 이후 전수 완주 및 실제 전투/이동 검증은 아직. [분석·설계](https://github.com/Alix1211/kira-life/blob/chatgpt/balance-r01/docs/BALANCE_DAILY_R01.md), tools/simulation/r01-headless.cjs.
 - 사용자 방향: 부족 활동을 유도하는 일일 의뢰, 출석, 특수 재화와 전용 상점. 과금 목적 아님. 최근 활동 편중 기반 의뢰 선정 및 공방 인장(가칭) 정책은 tools/simulation/daily-policy.cjs 독립 테스트 PASS. 본편 미적용, 날짜/보상/가격 잠정. M44 저숙련 제작 시 지급재료 소진 문제는 실제 복구 경로 검증 우선. R07 최신 검사에서 가방→상점 드래그 판매 실패, 더블탭 판매/구입과 반대 방향 드래그는 해당 검사에서 그 이전까지 진행. 기존 게임 브랜치 변경 없음.
+
+- 공유 완료: 분석 설계서, 365일 원본 결과, M27/M44 품질 검사, 일일 보상 테스트 결과 및 검증 코드 2종을 stage5-collab에도 동일하게 복사했다. [설계서](BALANCE_DAILY_R01.md), [시뮬레이션 원본](BALANCE_R01_RESULTS.json), [퀘스트 품질 검사](BALANCE_R01_QUEST_QUALITY.json), [일일 보상 검사](DAILY_R01_RESULTS.json), `tools/simulation/r01-headless.cjs`, `tools/simulation/daily-policy.cjs`. 재실행은 분석 기준인 chatgpt/balance-r01 또는 해당 게임 코드와 통합한 브랜치에서 수행. 잠정 수치를 확정된 게임 밸런스로 간주하지 말 것.
