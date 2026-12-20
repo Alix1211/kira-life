@@ -392,7 +392,21 @@ const scenery=new T.Group(),actors=new T.Group();scene.add(scenery,actors);
 const blockers=[],built=[],occluders=[],npc=[];
 const rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const rand=rng(386);
-async function assetBytes(el){const r=await fetch('assets/'+el.dataset.n+'.bin');if(!r.ok)throw Error('Missing file: '+el.dataset.n);return r.arrayBuffer();}
+async function assetBytes(el){
+ if(el.dataset.alias)el=$(el.dataset.alias);
+ let bytes;
+ if(el.dataset.file){
+  const r=await fetch(el.dataset.file);
+  if(!r.ok)throw Error('Missing file: '+el.dataset.file);
+  bytes=await r.arrayBuffer();
+ }else{
+  const s=el.textContent.trim();
+  bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(s).buffer:Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+ }
+ if(!el.dataset.gzip)return bytes;
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ return new Response(stream).arrayBuffer();
+}
 async function load(id) {
  const element=$('asset-'+id);
  if(!element)throw Error('Missing asset: '+id);
