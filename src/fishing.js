@@ -42,6 +42,8 @@ body.angling #kira-hud,body.angling #stick,body.angling #fieldKey,body.angling #
 #angler .steer button.wrong{background:#933f32}
 @media(max-width:670px){#angler .hint{left:50%;bottom:3%;max-width:35%;font-size:12px}#angler .steer{left:2%;bottom:16%}#angler .cast{right:3%;bottom:15%}}
 @media(max-width:460px){#angler .steer,#angler .cast{bottom:18%}#angler .hint{max-width:80%;width:max-content}}
+#angler.trophy .hint{color:#ffe6a1;border:1px solid #fbd67d;background:linear-gradient(120deg,#40284aee,#211730ee);box-shadow:0 0 14px #ffbf4f60}
+#angler.trophy .duel{border-color:#ffe095;box-shadow:0 0 14px #ffbf4f65}
 </style><span class="where"></span><button class="leave">그만하기</button><div class="hint"><span></span><div class="meter" hidden><i></i></div></div><button class="cast">던지기</button>`
 document.body.append(fishPanel)
 const fishUI=s=>fishPanel.querySelector(s),fishButton=fishUI('.cast')
@@ -163,7 +165,7 @@ lifeClose=function(){
  const a=angling
  if(a){
   for(const m of a.markers??[])m.visible=true
-  resetSteering();a.group?.removeFromParent();angling=null;fishPanel.hidden=true
+  resetSteering();a.group?.removeFromParent();angling=null;fishPanel.hidden=true;fishPanel.classList.remove('trophy')
   document.body.classList.remove('angling')
   player.heading=a.heading;playerRig.group.rotation.y=a.heading
   animateActor(playerRig,false,0)
@@ -209,6 +211,23 @@ steer.onpointerdown=e=>{
 steer.onpointermove=e=>{if(steerPointer===e.pointerId)setPad(e)}
 steer.onpointerup=steer.onpointercancel=steer.onlostpointercapture=e=>{
  if(steerPointer===e.pointerId){steerPointer=null;padDirection=0}
+}
+function simpleFishing(a,f,dt){
+ a.drift=-.49*Math.sin(a.time*3.1)
+ const cycle=a.big?4.4:3.2,phase=a.t%cycle
+ a.run=phase>cycle-(a.big?1.45:.82)
+ const warn=phase>cycle-(a.big?1.92:1.24)
+ if(a.t>.36)fishPose(a,a.run?'Struggling':f.held?'Reeling':'Idle')
+ f.tension=T.MathUtils.clamp(f.tension+dt*((f.held?10:-32)+(a.run?23:-4)),0,100)
+ a.progress=Math.max(0,a.progress+dt*(f.held?(a.run?1:a.big?12:19):a.run?-5:-1))
+ f.bad=Math.max(0,f.bad+dt*(f.tension>=95||f.tension<4?1:-1))
+ fishHint(f.tension<18?'줄이 느슨합니다 · 감으세요':(warn&&f.tension>32)||f.tension>78?'손을 떼고 줄을 푸세요':'길게 눌러 감으세요',(warn&&f.tension>32)||f.tension>78?'놓기':'감기',a.progress,(warn&&f.tension>32)||f.tension>78)
+ if(f.bad>=1.25+.25*Math.max(0,toolTier('rod')-1))fishResult(a,false)
+ else if(a.progress>=100)fishResult(a,true)
+}
+function specialCatch(site,day,serial,reward){
+ if(!['A13','A27','A40','A48'].includes(reward))return false
+ return lifeHash([serial,day,site,reward,'trophy'].join(':'))<.10
 }
 function fightFish(a,f,dt){
  duel.hidden=steer.hidden=false
@@ -271,6 +290,8 @@ function fishPress(){
   }
   lifeFishing=f;a.round++;a.phase='wait';a.t=0;a.win=false;a.run=false;a.progress=0
   a.bycatch=['A14','A55'].includes(f.reward)
+  a.special=fishPractice?a.round%3===0:specialCatch(a.site.id,core.day,serial,f.reward)
+  fishPanel.classList.remove('trophy')
   a.big=['A27','A40','A48'].includes(f.reward)
   fishPose(a,'Cast');fishHint('찌가 잠기면 길게 누르세요','입질 대기')
  }else if(a.phase==='bite'){
@@ -288,7 +309,7 @@ function fishResult(a,win){
  if(fishPractice)lifeFishing=null
  else lifeFishEnd(win)
  fishPose(a,win?'Catch':'Idle')
- fishHint(win?ITEM_DATA[f.reward].name+(fishPractice?' · 연습 성공':' +1'):'물고기를 놓쳤습니다','재투척')
+ fishHint(win?(a.special?'★ 특수 개체 · ':'')+ITEM_DATA[f.reward].name+(fishPractice?' · 연습 성공':' +1'):'물고기를 놓쳤습니다','재투척')
 }
 function fishFrame(delta){
  const a=angling
@@ -300,12 +321,15 @@ function fishFrame(delta){
   if(a.phase==='wait'){
    if(a.t>.75)fishPose(a,'Idle')
    if(f.elapsed>=f.bite){
-    a.phase='bite';a.t=0;fishPose(a,'Bite');fishHint('지금 누르세요!','챔질')
+    a.phase='bite';a.t=0;fishPose(a,'Bite')
+    fishPanel.classList.toggle('trophy',a.special)
+    fishHint(a.special?'★ 특수 개체! 좌우 승부':'지금 누르세요!','챔질')
    }
   }else if(a.phase==='bite'){
    if(a.t>1.65)fishResult(a,false)
   }else if(a.phase==='reel'){
-   fightFish(a,f,dt)
+   if(a.special)fightFish(a,f,dt)
+   else simpleFishing(a,f,dt)
   }
  }
  reelTick(a,lifeFishing,dt)

@@ -7,7 +7,7 @@ vaultLaunch.innerHTML=`<style>
 #vaultLaunch button{position:static;color:#ede4cf;font:600 clamp(12px,2.9vw,15px) system-ui;text-align:left;padding:11px 8px;background:#182829;border:1px solid #64817972;border-radius:6px;cursor:pointer;box-shadow:none;width:100%;height:auto;min-width:0;min-height:0;transform:none;touch-action:pan-y}
 #vaultLaunch button:hover,#vaultLaunch button:focus{background:#39574f;border-color:#fbcc74}#vaultLaunch em{font:600 12px monospace;color:#e7b975;margin-right:8px}
 #vaultLaunch .town{background:#ecbd79;text-align:center;color:#292417;margin-top:14px}
-</style><small>키라의 숲속 공방 · 낚시 R01.3</small><h2>숲과 물가 · 던전</h2><p>던전 미리보기 · 불꽃탄 / 서리탄 / 연쇄 번개 · MP 소모 없음 미리보기 진행은 본편과 분리됩니다.<br>스킬 장착에서 검 1개와 마법 1개 선택 · 버튼을 누르면 즉시 발동</p><section></section><button class="town">마을에서 본편 시작하기</button>`;
+</style><small>키라의 숲속 공방 · 낚시 R01.4</small><h2>숲과 물가 · 던전</h2><p>던전 미리보기 · 불꽃탄 / 서리탄 / 연쇄 번개 · MP 소모 없음 미리보기 진행은 본편과 분리됩니다.<br>스킬 장착에서 검 1개와 마법 1개 선택 · 버튼을 누르면 즉시 발동</p><section></section><button class="town">마을에서 본편 시작하기</button>`;
 document.body.append(vaultLaunch);
 const vaultMode=await new Promise(resolve=>{
  const fishEntry=document.createElement('button');fishEntry.textContent='은물내 · 낚시 연습';fishEntry.style.gridColumn='1/-1';fishEntry.onclick=()=>{fishPractice=true;resolve('river')};vaultLaunch.querySelector('section').append(fishEntry);

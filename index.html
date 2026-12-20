@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>키라의 공방 · 은물내 낚시 R01.3</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>키라의 공방 · 은물내 낚시 R01.4</title>
 <style>
 /* R12 — all interface artwork is code. No raster UI frames or icons. */
 :root{color-scheme:dark;--ink:#f6f0df;--muted:#b7c4b8;--panel:#172c2beF;--line:#9eb9a448;--gold:#edcf91;--green:#9cceb2;--danger:#df9a87;font-family:"Malgun Gothic",system-ui,sans-serif}
@@ -395,7 +395,7 @@ KayKit Adventurers and Character Animations by Kay Lousberg, CC0. KayKit Dungeon
 @media(max-width:700px){#combat-ui #skillGear{right:127px;top:78px}}
 </style></head><body><script id="asset-fishing-tetra" type="application/octet-stream" data-file="assets/280.bin"></script><script id="asset-fishing-koi" type="application/octet-stream" data-file="assets/281.bin"></script><script id="asset-fishing-rod" type="application/octet-stream" data-file="assets/282.bin"></script><script id="asset-kira-home" type="application/octet-stream" data-file="assets/279.bin"></script><div id="world"></div><div id="passage" aria-hidden="true"></div><h1 id="district">키라의 마을</h1><section id="kira-hud" hidden aria-label="키라 상태"><div class="kira-name">Kira <b id="kira-level">Lv. 1</b></div><div class="kira-bar"><span>HP</span><progress id="kira-hp" max="100" value="100"></progress><output id="kira-hp-num"></output></div><div class="kira-bar"><span>MP</span><progress id="kira-mp" max="42" value="42"></progress><output id="kira-mp-num"></output></div><div class="kira-bar"><span>STA</span><progress id="kira-st" max="90" value="90"></progress><output id="kira-st-num"></output></div><progress class="kira-xp-line" id="kira-xp" max="72" value="0" aria-label="경험치"></progress><span id="kira-fatigue"></span></section><section id="kira-clock" hidden><div id="kira-date"></div><div id="kira-time"></div><div id="kira-gold"></div><button id="life-bag">가방</button><button id="life-journal">의뢰</button><button id="kira-menu">상태 · 저장</button><div id="nav-box"><canvas id="nav-map" width="240" height="240" aria-label="미니맵"></canvas><span id="nav-label"></span></div></section><div id="kira-actions"><button id="kira-sleep" hidden>취침</button><button id="kira-rest" hidden>휴식</button></div><div id="kira-panel" hidden role="dialog" aria-label="키라 상태 및 저장" aria-modal="true"><div class="kira-window"><header><strong>Kira</strong><button id="kira-close" aria-label="닫기">닫기</button></header><nav><button id="kira-tab-status" aria-selected="true">상태</button><button id="kira-tab-save" aria-selected="false">저장</button></nav><section id="kira-status-pane"><div id="kira-stat-grid"></div><h2>숙련도</h2><div id="kira-skill-grid"></div></section><section id="kira-save-pane" hidden><div id="kira-slot-list"></div><div class="kira-backup"><button id="kira-export">파일로 저장</button><button id="kira-import">파일 불러오기</button><input id="kira-file" type="file" accept=".json,application/json" hidden></div></section></div></div><output id="kira-toast" role="status"></output><div id="life-task" hidden></div><button id="life-action" hidden></button><div id="life-window" role="dialog" aria-modal="true" hidden><div class="life-shell"><header><strong id="life-title"></strong><button id="life-close">닫기</button></header><div id="life-content"></div></div></div>
 <div id="stick" role="group" aria-label="이동 조이스틱"><span id="knob"></span></div><button id="full" aria-label="전체화면">⛶</button>
-<div id="combat-ui" hidden><progress id="health" aria-label="키라 체력" max="100" value="100"></progress><button id="shortway" hidden>지름길 열기</button><button id="dodge">회피</button><button id="strike">공격</button></div><button id="room-action" hidden></button><output id="room-state" role="status"></output><output id="status" role="status">낚시 R01.3 · 실행 파일 읽는 중</output>
+<div id="combat-ui" hidden><progress id="health" aria-label="키라 체력" max="100" value="100"></progress><button id="shortway" hidden>지름길 열기</button><button id="dodge">회피</button><button id="strike">공격</button></div><button id="room-action" hidden></button><output id="room-state" role="status"></output><output id="status" role="status">낚시 R01.4 · 실행 파일 읽는 중</output>
 <script>
 (()=>{
  const label=document.getElementById('status')
@@ -404,13 +404,13 @@ KayKit Adventurers and Character Animations by Kay Lousberg, CC0. KayKit Dungeon
   if(done)return
   clearTimeout(timer)
   label.style.cssText='z-index:2147483647;white-space:pre-wrap;max-width:85vw;pointer-events:auto'
-  label.textContent='낚시 R01.3 · '+stage+'\n'+String(reason?.message||reason).slice(0,155)+' '
+  label.textContent='낚시 R01.4 · '+stage+'\n'+String(reason?.message||reason).slice(0,155)+' '
   const btn=document.createElement('button')
   btn.style.cssText='position:static;color:white;background:#27554c;padding:10px;border-radius:10px'
   btn.textContent='다시 시작';btn.onclick=()=>location.reload();label.append(btn)
  }
  function step(text){
-  stage=text;clearTimeout(timer);label.textContent='낚시 R01.3 · '+text
+  stage=text;clearTimeout(timer);label.textContent='낚시 R01.4 · '+text
   timer=setTimeout(()=>fail('준비가 지연되고 있습니다. 기다리거나 다시 시작해 주세요.'),45000)
  }
  window.kiraBoot={step,fail,menu(){clearTimeout(timer);label.textContent=''},finish(){done=true;clearTimeout(timer);label.textContent=''}}
@@ -6309,6 +6309,8 @@ body.angling #kira-hud,body.angling #stick,body.angling #fieldKey,body.angling #
 #angler .steer button.wrong{background:#933f32}
 @media(max-width:670px){#angler .hint{left:50%;bottom:3%;max-width:35%;font-size:12px}#angler .steer{left:2%;bottom:16%}#angler .cast{right:3%;bottom:15%}}
 @media(max-width:460px){#angler .steer,#angler .cast{bottom:18%}#angler .hint{max-width:80%;width:max-content}}
+#angler.trophy .hint{color:#ffe6a1;border:1px solid #fbd67d;background:linear-gradient(120deg,#40284aee,#211730ee);box-shadow:0 0 14px #ffbf4f60}
+#angler.trophy .duel{border-color:#ffe095;box-shadow:0 0 14px #ffbf4f65}
 </style><span class="where"></span><button class="leave">그만하기</button><div class="hint"><span></span><div class="meter" hidden><i></i></div></div><button class="cast">던지기</button>`
 document.body.append(fishPanel)
 const fishUI=s=>fishPanel.querySelector(s),fishButton=fishUI('.cast')
@@ -6430,7 +6432,7 @@ lifeClose=function(){
  const a=angling
  if(a){
   for(const m of a.markers??[])m.visible=true
-  resetSteering();a.group?.removeFromParent();angling=null;fishPanel.hidden=true
+  resetSteering();a.group?.removeFromParent();angling=null;fishPanel.hidden=true;fishPanel.classList.remove('trophy')
   document.body.classList.remove('angling')
   player.heading=a.heading;playerRig.group.rotation.y=a.heading
   animateActor(playerRig,false,0)
@@ -6476,6 +6478,23 @@ steer.onpointerdown=e=>{
 steer.onpointermove=e=>{if(steerPointer===e.pointerId)setPad(e)}
 steer.onpointerup=steer.onpointercancel=steer.onlostpointercapture=e=>{
  if(steerPointer===e.pointerId){steerPointer=null;padDirection=0}
+}
+function simpleFishing(a,f,dt){
+ a.drift=-.49*Math.sin(a.time*3.1)
+ const cycle=a.big?4.4:3.2,phase=a.t%cycle
+ a.run=phase>cycle-(a.big?1.45:.82)
+ const warn=phase>cycle-(a.big?1.92:1.24)
+ if(a.t>.36)fishPose(a,a.run?'Struggling':f.held?'Reeling':'Idle')
+ f.tension=T.MathUtils.clamp(f.tension+dt*((f.held?10:-32)+(a.run?23:-4)),0,100)
+ a.progress=Math.max(0,a.progress+dt*(f.held?(a.run?1:a.big?12:19):a.run?-5:-1))
+ f.bad=Math.max(0,f.bad+dt*(f.tension>=95||f.tension<4?1:-1))
+ fishHint(f.tension<18?'줄이 느슨합니다 · 감으세요':(warn&&f.tension>32)||f.tension>78?'손을 떼고 줄을 푸세요':'길게 눌러 감으세요',(warn&&f.tension>32)||f.tension>78?'놓기':'감기',a.progress,(warn&&f.tension>32)||f.tension>78)
+ if(f.bad>=1.25+.25*Math.max(0,toolTier('rod')-1))fishResult(a,false)
+ else if(a.progress>=100)fishResult(a,true)
+}
+function specialCatch(site,day,serial,reward){
+ if(!['A13','A27','A40','A48'].includes(reward))return false
+ return lifeHash([serial,day,site,reward,'trophy'].join(':'))<.10
 }
 function fightFish(a,f,dt){
  duel.hidden=steer.hidden=false
@@ -6538,6 +6557,8 @@ function fishPress(){
   }
   lifeFishing=f;a.round++;a.phase='wait';a.t=0;a.win=false;a.run=false;a.progress=0
   a.bycatch=['A14','A55'].includes(f.reward)
+  a.special=fishPractice?a.round%3===0:specialCatch(a.site.id,core.day,serial,f.reward)
+  fishPanel.classList.remove('trophy')
   a.big=['A27','A40','A48'].includes(f.reward)
   fishPose(a,'Cast');fishHint('찌가 잠기면 길게 누르세요','입질 대기')
  }else if(a.phase==='bite'){
@@ -6555,7 +6576,7 @@ function fishResult(a,win){
  if(fishPractice)lifeFishing=null
  else lifeFishEnd(win)
  fishPose(a,win?'Catch':'Idle')
- fishHint(win?ITEM_DATA[f.reward].name+(fishPractice?' · 연습 성공':' +1'):'물고기를 놓쳤습니다','재투척')
+ fishHint(win?(a.special?'★ 특수 개체 · ':'')+ITEM_DATA[f.reward].name+(fishPractice?' · 연습 성공':' +1'):'물고기를 놓쳤습니다','재투척')
 }
 function fishFrame(delta){
  const a=angling
@@ -6567,12 +6588,15 @@ function fishFrame(delta){
   if(a.phase==='wait'){
    if(a.t>.75)fishPose(a,'Idle')
    if(f.elapsed>=f.bite){
-    a.phase='bite';a.t=0;fishPose(a,'Bite');fishHint('지금 누르세요!','챔질')
+    a.phase='bite';a.t=0;fishPose(a,'Bite')
+    fishPanel.classList.toggle('trophy',a.special)
+    fishHint(a.special?'★ 특수 개체! 좌우 승부':'지금 누르세요!','챔질')
    }
   }else if(a.phase==='bite'){
    if(a.t>1.65)fishResult(a,false)
   }else if(a.phase==='reel'){
-   fightFish(a,f,dt)
+   if(a.special)fightFish(a,f,dt)
+   else simpleFishing(a,f,dt)
   }
  }
  reelTick(a,lifeFishing,dt)
