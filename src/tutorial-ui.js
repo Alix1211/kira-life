@@ -37,8 +37,11 @@ lifeReadDialogue=function(title,lines,after){
  return tut07ReadBase(title,lines,after);
 };
 const tut07Css=document.createElement('style');tut07Css.textContent=String.raw`
-#kira-hud .r06-field-meta #life-task{position:static!important;transform:none!important;inset:auto!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:2px 0 0!important;max-width:min(43vw,440px)!important;width:max-content!important;color:#fff0c4!important;text-align:left!important;font:700 12px/1.4 system-ui,sans-serif!important;text-shadow:0 1px 3px #151017,0 0 5px #151017!important;white-space:normal}
-#kira-hud .r06-field-meta #life-task:not([hidden])::before,.tut07-room-goal:not([hidden])::before{content:'◆ ';color:#e8c482}
+#kira-hud .r06-field-meta #life-task{position:static!important;transform:none!important;inset:auto!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:2px 0 0!important;max-width:min(40vw,420px)!important;width:max-content!important;min-width:0!important;color:#fff0c4!important;text-align:left!important;font:650 clamp(11px,1.05vw,14px)/1.45 system-ui,sans-serif!important;text-shadow:0 1px 3px #151017,0 0 5px #151017!important;white-space:normal;overflow-wrap:anywhere;display:flex!important;flex-direction:column;gap:2px}
+#kira-hud .r06-field-meta #life-task[hidden],.tut07-room-goal[hidden]{display:none!important}
+#kira-hud .r06-field-meta #life-task>span,.tut07-room-goal>span{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#kira-hud .r06-field-meta #life-task>span::before,.tut07-room-goal>span::before{content:'◆ ';color:#e8c482}
+#kira-hud .r06-field-meta #life-task>span:not(:first-child),.tut07-room-goal>span:not(:first-child){font-weight:550;color:#fff0d0}
 .tut07-room-goal{display:block;font:600 13px/1.4 system-ui,sans-serif;color:#ffe2a4;margin-top:6px;text-shadow:0 1px 4px #111}
 .tut07-inline{font:600 clamp(11px,1.15vw,15px)/1.45 system-ui,sans-serif!important;color:#f4d4a0!important;padding:4px 7px!important;flex:none;white-space:normal;margin:0!important;border:0!important;background:none!important}
 .tut07-journal{display:flex;flex-direction:column;gap:7px;padding:8px 0;min-height:0;overflow:auto;color:#f0dfc5}
@@ -63,13 +66,22 @@ function tut07IntroAt(key,lines){
  if(tut07Seen()[key]||!ready||coreModal||coreBusy||transitionTimer||lifeAnimation||coreCombat())return false;
  tut07Seen()[key]=true;lifeReadDialogue('키라',lines,()=>lifeClose());return true;
 }
+function tut07HudLines(goal){
+ const l=life(),lines=[];if(goal)lines.push(goal);
+ for(const o of l.orders??[]){const i=ITEM_DATA[o.item];if(!i)continue;const have=Math.min(o.n,r13Have(o));lines.push(o.npc+' · '+i.name+' '+have+'/'+o.n+' · Q'+o.q+' · '+o.due+'일');}
+ const ids=Object.keys(l.flags.personal?.active??{}).filter(id=>PERSONAL_DATA[id]);
+ for(const id of ids.slice(0,2))lines.push(personalReady(id)?npcName(+id.slice(1,3))+'에게 보고':PERSONAL_DATA[id].title);
+ if(ids.length>2)lines.push('주민 부탁 '+(ids.length-2)+'건 더 있음');
+ return lines;
+}
+function tut07PaintTasks(el,lines){const sig=JSON.stringify(lines);if(el.dataset.tasks!==sig||el.textContent!==lines.join('')){el.replaceChildren(...lines.map(line=>{const span=document.createElement('span');span.textContent=line;return span;}));el.dataset.tasks=sig;}el.hidden=!lines.length;}
 const tut07TickBase=lifeTick;let tut07Clock=0;
 lifeTick=function(dt){
  tut07TickBase(dt);
  if(!ready||vaultMode)return;
- tut07Clock+=dt;if(tut07Clock<.18)return;tut07Clock=0;
+ tut07Clock+=dt;if(tut07Clock<.18&&lifeTask.children.length)return;tut07Clock=0;
  const l=life(),m=l.main,goal=tut07Objective();
- if(!coreModal&&!coreBusy&&!transitionTimer){if(lifeTask.textContent!==goal)lifeTask.textContent=goal;lifeTask.hidden=!goal;tut07RoomGoal.textContent=goal;tut07RoomGoal.hidden=!goal;}
+ if(!coreModal&&!coreBusy&&!transitionTimer){const lines=tut07HudLines(goal);tut07PaintTasks(lifeTask,lines);tut07PaintTasks(tut07RoomGoal,lines);}
  if(m===1&&!l.started&&areaID()==='village')tut07IntroAt('intro',tut07Intro);
  if(m===7&&l.started&&areaID()==='g01')tut07IntroAt('mine',tut07Mine);
  if(m===9&&l.started&&areaID()==='dungeon'&&!l.quest.sample)tut07IntroAt('dungeon',tut07Dungeon);
