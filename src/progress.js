@@ -521,7 +521,7 @@ battleMagic.push(
  {id:'MG11',name:'지진',el:'earth',lv:2,kind:'nova',stagger:true,mp:22,sec:.8,cd:8,range:0,rad:2.8,mul:1.2,color:'#d9b56f',clip:'Ranged_Magic_Raise'},
  {id:'MG12',name:'바위 투척',el:'earth',lv:3,kind:'shot',mp:24,sec:.75,cd:7,range:6,mul:1.9,color:'#c7a468',clip:'Ranged_Magic_Shoot'});
 battleMagic.push({id:'MG13',name:'연쇄 번개',el:'bolt',lv:1,kind:'chain',range:7,mp:14,sec:.64,cd:3.2,mul:1.34,color:'#c9bbff',clip:'Ranged_Magic_Spellcasting'});
-battleSpellAllowed=function(d){if(arcPreview())return ['MG01','MG02','MG13'].includes(d.id);if(d.id==='MG13')return core.equipment.weapon?.enchant==='EN02';const w=core.equipment.weapon;if(!w||!d.el||R13EL[w.enchant]!==d.el)return false;if(battleEnLevel(w)<d.lv)return false;return d.lv===1||(core.skills.magic?.level??0)>=(d.lv===2?15:35);};
+battleSpellAllowed=function(d){if(arcPreview())return ['MG01','MG02','MG13'].includes(d.id);if(d.id==='MG13')return core.equipment.weapon?.enchant==='EN02';const w=core.equipment.weapon;if(!w||!d.el||R13EL[w.enchant]!==d.el)return false;if(battleEnLevel(w)<spellEnchantNeed(d))return false;return d.lv===1||(core.skills.magic?.level??0)>=(d.lv===2?15:35);};
 battleRelease=function(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive();if(!d||!f||(!arcPreview()&&core.mp<d.mp))return;const e=a.aim;if(!arcPreview()&&d.kind==='shot'&&(!e?.hp||distanceFromHero(e)>d.range||!direct(player,e,.08,f)))return;
  if(!arcPreview())core.mp-=d.mp;battleCooldown[d.id]=battleClock+d.cd;const mul=d.mul*(d.kind!=='shield'&&battleDevice('P118')?1.2:1),el=d.el==='fire'||d.el==='ice'?d.el:'';battleFlash(player.x,player.z,.9,d.color,.18,.38);
  if(d.kind==='chain'){
@@ -540,6 +540,31 @@ battleRelease=function(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive(
  if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,14)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
  const aim=e?.hp>0?e:{x:player.x+5*Math.sin(player.heading),z:player.z+5*Math.cos(player.heading)};
  battleLaunch(aim,d.color,mul,d.el,!!d.frost,true);};
+// Studying a page permanently reduces its weapon requirement. Normal unlocks still work.
+const spellBooks=[
+ {title:'잿불의 서',kills:3,ids:['MG05','MG06'],items:['A58','A60']},
+ {title:'서리의 서',kills:6,ids:['MG07','MG08'],items:['A57','A59']},
+ {title:'산들바람의 서',kills:9,ids:['MG09','MG10'],items:['A59','A58']},
+ {title:'바위의 서',kills:12,ids:['MG11','MG12'],items:['A57','A60']}
+];
+function spellStudied(id){return life().flags.spellStudies?.[id]===true}
+function spellEnchantNeed(d){return Math.max(1,d.lv-(spellStudied(d.id)?1:0))}
+function spellDiscovery(){
+ const book=spellBooks.find(b=>b.kills===life().kills);
+ if(book)coreToast(book.title+' 발견 · 공방 실험 노트에서 연구하세요');
+}
+function spellStudyPlan(book,page){
+ const id=book.ids[page],cost=[[book.items[0],page?5:3],[book.items[1],page?3:2]];
+ if(spellStudied(id))return {status:'연구 완료'};
+ if(life().kills<book.kills)return {status:'몬스터 처치 '+life().kills+' / '+book.kills};
+ if(page&&!spellStudied(book.ids[0]))return {status:'첫 장 연구 필요'};
+ const pool=cloneBag(core.inventory);
+ const label=cost.map(([key,n])=>ITEM_DATA[key].name+' ×'+n).join(' · ');
+ for(const [key,n] of cost){
+  if(!workshopTake(pool,key,n,false,false,workshopReservation(core,key)))return {status:label+' · 가방 재료 부족'};
+ }
+ return {status:label,bag:pool.filter(x=>x.n>0)};
+}
 function r13SyncSpells(){
  const b=battleState();
  if(b.swordSkill!=='cleave')b.swordSkill='spin';

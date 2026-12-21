@@ -124,7 +124,7 @@ coreRenderStats=function(){
 const r05UiNav=$('kira-panel').querySelector('nav'),r05UiSkillTab=document.createElement('button');r05UiSkillTab.type='button';r05UiSkillTab.textContent='스킬';r05UiSkillTab.onclick=()=>{coreClose();battleSkillPanel()};r05UiNav.insertBefore(r05UiSkillTab,$('kira-tab-save'));
 const r05UiSkillIcon=id=>KB['m_'+id]?'m_'+id:'k_magic';
 const r05UiElName={fire:'불',ice:'얼음',wind:'바람',earth:'대지',bolt:'번개'};
-function r05UiLockText(d){if(d.id==='MG13')return '번개 인챈트 검 필요';return (r05UiElName[d.el]||'속성')+' 인챈트 '+(d.lv||1)+'단계'+(d.lv>1?' · 마법 '+(d.lv===2?15:35):'') }
+function r05UiLockText(d){if(d.id==='MG13')return '바람 인챈트 무기 필요';return (r05UiElName[d.el]||'속성')+' 인챈트 '+spellEnchantNeed(d)+'단계'+(d.lv>1?' · 마법 '+(d.lv===2?15:35):'') }
 let r05UiSkillScroll=0;
 battleSkillPanel=function(){
  if(lifeView!=='battleSkills')r05UiSkillScroll=0;

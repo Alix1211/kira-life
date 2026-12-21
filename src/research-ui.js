@@ -64,11 +64,18 @@ npcAfter=function(n){
 let r12BookOpen=false,r12BookTab='hints';
 const r12ResearchTabsBase=r10Tabs;
 r10Tabs=function(on){const s=r12ResearchTabsBase(on==='research'?'experiment':on);return ['experiment','research'].includes(on)?s.replace('</nav>',k14Tab('r12Notebook','실험 노트',on==='research','craft')+'</nav>'):s;};
+function spellBookRows(){
+ return '<p>연구하면 해당 속성 무기의 필요 인챈트가 1단계 낮아집니다. 가방 재료만 소모합니다.</p>'+spellBooks.map(book=>book.ids.map((id,page)=>{
+  const d=battleMagic.find(x=>x.id===id),plan=spellStudyPlan(book,page);
+  const title=book.title+' '+(page+1)+'장 · '+d.name;
+  return '<div class="r12-note-row">'+kit(book.items[0])+'<div><b>'+title+'</b><small>연구 후 '+r05UiElName[d.el]+' '+(d.lv-1)+'단계 · 마법 '+(page?35:15)+'</small><small>'+plan.status+'</small></div>'+(plan.bag?lifeBtn('연구','spellStudy:'+id):'')+'</div>';
+ }).join('')).join('');
+}
 function r12BookRender(){
  const book=r12ResearchState(),defs=Object.entries(r12ResearchDefs),discovered=defs.filter(([id])=>r12ResearchKnown(ITEM_DATA[id])).length;
  const hints=defs.map(([id,d])=>{const i=ITEM_DATA[id],known=r12ResearchKnown(i),hint=book.hints[id],ready=r12ResearchBaseAllowed(i),seen=book.discoveries[id];return '<div class="r12-note-row">'+(known?kit(id):'<span class="r12-unknown">?</span>')+'<div><b>'+htmlSafe(known?i.name:'미발견 제조법')+' · T'+i.t+'</b><small>'+htmlSafe(known?(seen?seen.day+'일 · 최초 발견 Q'+seen.quality:'제조법 등록됨'):hint?d.npc+' · '+d.hint:ready?d.npc+'에게 이야기를 들어 보세요.':'연금술 숙련 '+R13.tierSkill[i.t-1]+(/^P\d+$/.test(i.teacher)?' · 선행 제조법 경험 필요':''))+'</small></div>'+(known?lifeBtn('제작','r12NoteRecipe:'+id):'')+'</div>';}).join('');
  const rows=Object.values(book.attempts).sort((a,b)=>b.serial-a.serial).map(a=>'<div class="r12-note-row"><div class="r12-note-materials">'+Object.entries(a.counts).map(([id,n])=>'<span>'+kit(id)+'<em>'+n+'</em></span>').join('')+'</div><div><b>'+htmlSafe(ITEM_DATA[a.last.id].name)+' ×'+a.last.n+' · Q'+a.last.q+'</b><small>'+a.day+'일 · '+a.n+'회 실험 · 성공 '+a.exact+' / 뜻밖의 결과 '+a.surprise+' / 실패 '+a.fail+'</small></div></div>').join('');
- k14Wrap(r10Tabs('research')+'<section class="r12-notebook"><header><div><h2>키라의 실험 노트</h2><small>발견 제조법 '+discovered+' / '+defs.length+'</small></div>'+lifeBtn('가마솥으로','r12NoteClose')+'</header><div class="r12-note-tabs">'+lifeBtn('제조법·힌트','r12NoteTab:hints',false,r12BookTab==='hints'?'class="selected"':'')+lifeBtn('실험 기록','r12NoteTab:attempts',false,r12BookTab==='attempts'?'class="selected"':'')+'</div><div class="r12-note-list">'+(r12BookTab==='hints'?hints:rows||'<p>아직 기록된 실험이 없습니다.</p>')+'</div></section>');
+ k14Wrap(r10Tabs('research')+'<section class="r12-notebook"><header><div><h2>키라의 실험 노트</h2><small>발견 제조법 '+discovered+' / '+defs.length+'</small></div>'+lifeBtn('가마솥으로','r12NoteClose')+'</header><div class="r12-note-tabs">'+lifeBtn('제조법·힌트','r12NoteTab:hints',false,r12BookTab==='hints'?'class="selected"':'')+lifeBtn('실험 기록','r12NoteTab:attempts',false,r12BookTab==='attempts'?'class="selected"':'')+lifeBtn('마법서','r12NoteTab:spells',false,r12BookTab==='spells'?'class="selected"':'')+'</div><div class="r12-note-list">'+(r12BookTab==='spells'?spellBookRows():r12BookTab==='hints'?hints:rows||'<p>아직 기록된 실험이 없습니다.</p>')+'</div></section>');
  lifeContent.querySelector('.k-root')?.classList.add('r11-root');
 }
 const r12ResearchRenderBase=cauRender;
@@ -86,12 +93,21 @@ cauRender=function(open){
 const r12ResearchActBase=lifeAction;
 lifeAction=function(a,k){
  if(lifeView==='cauldron'&&cauPhase==='idle'){
+  if(a==='spellStudy'){
+   if(!wsAtBench()||!r12BookOpen||r12BookTab!=='spells'||cauSlots.some(Boolean))return coreToast('가마솥 재료를 먼저 꺼내 주세요');
+   const book=spellBooks.find(b=>b.ids.includes(k));if(!book)return;
+   const plan=spellStudyPlan(book,book.ids.indexOf(k));if(!plan.bag)return;
+   core.inventory=plan.bag;
+   (life().flags.spellStudies??={})[k]=true;
+   r13SyncSpells();r12BookRender();coreRender(true);coreAutoSave();
+   coreToast(battleMagic.find(d=>d.id===k).name+' 연구 완료');return;
+  }
   if(a==='r12Notebook'){r12BookOpen=true;r12BookRender();return;}
   if(a==='r12NoteClose'){r12BookOpen=false;cauRender();return;}
-  if(a==='r12NoteTab'){r12BookTab=k==='attempts'?'attempts':'hints';r12BookRender();return;}
+  if(a==='r12NoteTab'){r12BookTab=['attempts','spells'].includes(k)?k:'hints';r12BookRender();return;}
   if(a==='r12NoteRecipe'&&ITEM_DATA[k]&&recipeAllowed(ITEM_DATA[k])){r12BookOpen=false;r10Choose(k);return;}
  }
- if(!['r12Notebook','r12NoteClose','r12NoteTab','r12NoteRecipe'].includes(a)){if(a==='r10Recipe'||a==='r10Experiment'||a==='wsFacility'||a==='wsRefinePanel')r12BookOpen=false;return r12ResearchActBase(a,k);}
+ if(!['spellStudy','r12Notebook','r12NoteClose','r12NoteTab','r12NoteRecipe'].includes(a)){if(a==='r10Recipe'||a==='r10Experiment'||a==='wsFacility'||a==='wsRefinePanel')r12BookOpen=false;return r12ResearchActBase(a,k);}
 };
 const r12NoteCSS=document.createElement('style');r12NoteCSS.textContent=`
 .r12-notebook{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 18px;border:1px solid #b698665e;background:#261c2be8;color:#f2dfbe;border-radius:6px}
