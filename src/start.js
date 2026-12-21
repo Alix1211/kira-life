@@ -13,7 +13,7 @@ function cloth(color) {
 function wardrobe(rig, model, originalBody) {
   const bones = originalBody.skeleton;
   const index = name => bones.bones.findIndex(b => b.name === name);
-  const satin = '#927bb2', skirt = '#61517f', edgeColor = '#aa94c7', linen = '#f5e4bd', seam = '#a77953', chestLinen = '#e7dcbc';
+  const satin = '#b678be', skirt = '#51255f', edgeColor = '#e6af64', linen = '#fff0f4', seam = '#603344', chestLinen = '#fff0f2';
   function weights(height, x, skirtWeight) {
     const mix=(name,amount)=>[index(name),amount];
     if (skirtWeight && height<.62) {
@@ -68,9 +68,15 @@ function wardrobe(rig, model, originalBody) {
   mesh('Woven hem',fall.slice(0,2).map(([y,w,d,f,b,p])=>[y+.003,w+.005,d+.004,f,b,p]),edgeColor,{skirt:true});
   mesh('Apron',[[.348,.42,.29,.038,0,.013],[.373,.422,.284,.038,0,.012],[.47,.405,.273,.035,0,.012],[.56,.354,.251,.024,0,.008],[.668,.283,.213,.019,0],[.774,.242,.178,.019,0]],linen,{range:[-.95,.95],skirt:true,offset:.010});
   mesh('Waist tie',[[.744,.247,.178,.017,.008],[.767,.242,.177,.016,.008],[.79,.242,.175,.019,.008]],seam);
-  mesh('Apron pocket',[[.482,.395,.278,.063,0],[.504,.383,.275,.064,0],[.588,.335,.239,.064,0]],'#dfc99e',{range:[.19,.63],skirt:true});
-  mesh('Pocket rim',[[.571,.345,.245,.066,0],[.590,.335,.242,.07,0]],'#ae8862',{range:[.19,.63],skirt:true});
-
+  // Scalloped apron and fitted vest.
+  mesh('Corset',[[.687,.275,.218,.012,.036],[.795,.247,.193,.018,.019],[.886,.264,.204,.035,.023],[.976,.3,.212,.063,.016]],'#542555');
+  mesh('Leather sash',[[.71,.275,.221,.016,.02],[.79,.255,.211,.013,.019]],seam);
+  mesh('Gilt neckline',[[.955,.299,.216,.059,.02],[.976,.308,.217,.066,.02]],edgeColor);
+  for(const y of [.35,.437,.52]){
+   const w=.437-(y-.35)*.42,d=.308-(y-.35)*.24;
+   mesh('Apron flounce',[[y,w,d,.046,0,.043],[y+.068,w-.044,d-.032,.044,0,.012]],'#edbddf',{range:[-.91,.91],skirt:true,offset:.017});
+  }
+  kiraFinery(rig,bones,index);
   const pouch=new T.Group();
   pouch.name='Alchemy belt pouch';
   function accessory(name,geometry,color,x,y,z,roughness=.82) {
@@ -81,20 +87,20 @@ function wardrobe(rig, model, originalBody) {
     return item;
   }
   const bag=accessory('Leather pouch',new T.SphereGeometry(1,20,14),'#784633',0,-.095,0);
-  bag.scale.set(.139,.146,.092);
+  bag.scale.set(.117,.112,.078);
   const flap=accessory('Folded leather flap',new T.SphereGeometry(1,20,12),'#a46b44',0,-.057,.050);
   flap.scale.set(.126,.076,.052);
   const loop=accessory('Belt loop',new T.BoxGeometry(.077,.129,.037),'#693b29',0,.024,-.040);
   loop.rotation.z=.10;
   const clasp=accessory('Brass stud',new T.SphereGeometry(.021,12,8),'#d3a35c',.008,-.082,.102,.48);
   clasp.scale.z=.55;
-  for(const [x,y,z,tint] of [[-.066,.030,.008,'#72bcb3'],[.053,.010,.017,'#bf8670']]) {
+  for(const [x,y,z,tint] of [[-.066,.030,.008,'#c084df'],[.053,.010,.017,'#bf8670']]) {
     const shape=[[0,-.072],[.038,-.072],[.044,-.062],[.044,.016],[.034,.036],[.022,.043],[.022,.069],[0,.069]]
       .map(([radius,height])=>new T.Vector2(radius,height));
     accessory('Tinted reagent vial',new T.LatheGeometry(shape,18),tint,x,y,z,.25);
     accessory('Cork stopper',new T.CylinderGeometry(.025,.020,.026,14),'#ceb48a',x,y+.080,z);
   }
-  pouch.position.set(-.283,.744,.105);
+  pouch.position.set(-.319,.689,.057);
   pouch.rotation.y=-.66;
   rig.add(pouch);
   rig.updateMatrixWorld(true);
@@ -112,7 +118,7 @@ function wardrobe(rig, model, originalBody) {
       brush.fillStyle=g;brush.fillRect(x*sheet.width/8,y*sheet.height/4,sheet.width/8,sheet.height/4);
     }
     if(/Head/.test(o.name)) {
-      recolor(1,0,'#9c5240','#59302a');
+      recolor(1,0,'#743979','#3b174b');
       const p=o.geometry.attributes.position, uv=o.geometry.attributes.uv;
       const hair = i => Math.floor(uv.getX(i)*8)===1 && Math.floor(uv.getY(i)*4)===0;
       // Vertex indices for the separate nose and facial-hair components in the bundled Ranger head.
@@ -134,21 +140,21 @@ function wardrobe(rig, model, originalBody) {
       for(let i=0;i<p.count;i++) {
         const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
         if(hair(i) && Math.abs(x)>.115 && Math.abs(x)<.335 && y>1.665 && y<1.842 && z>.327) {
-          const center=1.726+.095*(Math.abs(x)-.13)+.019*Math.sign(x);
-          p.setY(i,center+(y-center)*.50);
+          const center=1.765-.065*(Math.abs(x)-.13);
+          p.setY(i,center+(y-center)*.32);
         }
       }
       p.needsUpdate=true;o.geometry.computeVertexNormals();
 
     }
     if(/Arm/.test(o.name)) {
-      recolor(6,0,'#ad97c8','#705c94');recolor(7,0,'#a48fc2','#685785');
-      recolor(1,1,'#eddbb6','#b8a283');recolor(7,2,'#edb682','#c4825d');
+      recolor(6,0,'#e6aceb','#98599f');recolor(7,0,'#e3abe4','#94539c');
+      recolor(1,1,'#f2c178','#925438');recolor(7,2,'#743e4a','#432533');
       recolor(3,0,'#f6c392','#cd8d69');
     }
-    if(/Leg/.test(o.name)) { recolor(3,2,'#996746','#4c382c'); recolor(7,1,'#e7d8b0','#b2a187'); }
+    if(/Leg/.test(o.name)) { recolor(3,2,'#632e40','#381934'); recolor(7,1,'#67344a','#3c203c'); }
     const tex=new T.CanvasTexture(sheet);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;
-    tex.anisotropy=4;mat.map=tex;mat.roughness=.9;o.material=mat;o.frustumCulled=false;
+    tex.anisotropy=4;mat.map=tex;mat.roughness=.65;o.material=mat;o.frustumCulled=false;
   });
 }
 
