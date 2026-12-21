@@ -67,6 +67,15 @@ jobs:
             console.log('R07 intro and quest state PASS');
             const hudFit=await page.evaluate(()=>{const h=document.getElementById('kira-hud'),r=h.getBoundingClientRect(),p=document.getElementById('kira-menu').getBoundingClientRect(),m=document.getElementById('district');return h.contains(document.getElementById('kira-menu'))&&h.contains(m)&&p.left>=r.left&&p.right<=r.right&&p.top>=r.top&&p.bottom<=r.bottom&&getComputedStyle(m).backgroundImage==='none'&&r.left<30;});
             if(!hudFit)throw Error('HUD portrait or field metadata not integrated');
+            await page.locator('#life-task').filter({hasText:'아스게르'}).waitFor({state:'visible',timeout:15000});
+            const questFit=()=>page.locator('#life-task').evaluate(e=>{const r=e.getBoundingClientRect(),meta=e.parentElement.getBoundingClientRect(),h=e.closest('#kira-hud').getBoundingClientRect();return getComputedStyle(e).display!=='none'&&r.width>20&&r.height>10&&r.top>=h.bottom&&r.left>=h.left&&r.right<=innerWidth*.55&&r.bottom<innerHeight*.6&&meta.bottom>=r.bottom;});
+            if(!await questFit())throw Error('Current objective not visible below HUD');
+            await page.setViewportSize({width:1000,height:600});
+            if(!await questFit())throw Error('Compact objective bounds invalid');
+            await page.screenshot({path:'dist/quest-hud-r07.png'});
+            await page.setViewportSize({width:1280,height:768});
+            console.log('R10 visible current objective at both landscape sizes PASS');
+
             await page.screenshot({path:'dist/smoke.png'});
             const navRects=async()=>page.locator('.r06-nav:visible [data-r06-tab]').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {id:b.dataset.r06Tab,x:r.x,y:r.y,w:r.width,h:r.height}}));
             const checkNav=(a,b)=>{if(a.length!==7||b.length!==7||a.some((r,i)=>r.id!==b[i].id||Math.abs(r.x-b[i].x)>1||Math.abs(r.y-b[i].y)>1||Math.abs(r.w-b[i].w)>1||Math.abs(r.h-b[i].h)>1))throw Error('Character tab geometry differs: '+JSON.stringify({a,b}));};
