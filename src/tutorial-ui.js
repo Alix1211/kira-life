@@ -42,7 +42,7 @@ const tut07Css=document.createElement('style');tut07Css.textContent=String.raw`
 #kira-hud .r06-field-meta #life-task>span,.tut07-room-goal>span{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #kira-hud .r06-field-meta #life-task>span::before,.tut07-room-goal>span::before{content:'◆ ';color:#e8c482}
 #kira-hud .r06-field-meta #life-task>span:not(:first-child),.tut07-room-goal>span:not(:first-child){font-weight:550;color:#fff0d0}
-.tut07-room-goal{display:block;font:600 13px/1.4 system-ui,sans-serif;color:#ffe2a4;margin-top:6px;text-shadow:0 1px 4px #111}
+ .tut07-room-goal{display:block;max-width:min(46vw,480px);overflow-wrap:anywhere;font:600 13px/1.4 system-ui,sans-serif;color:#ffe2a4;margin-top:6px;text-shadow:0 1px 4px #111}
 .tut07-inline{font:600 clamp(11px,1.15vw,15px)/1.45 system-ui,sans-serif!important;color:#f4d4a0!important;padding:4px 7px!important;flex:none;white-space:normal;margin:0!important;border:0!important;background:none!important}
 .tut07-journal{display:flex;flex-direction:column;gap:7px;padding:8px 0;min-height:0;overflow:auto;color:#f0dfc5}
 .tut07-journal summary{font-weight:700;color:#f2d49c;cursor:pointer;padding:7px 0;font-size:14px}
@@ -77,9 +77,10 @@ function tut07HudLines(goal){
 function tut07PaintTasks(el,lines){const sig=JSON.stringify(lines);if(el.dataset.tasks!==sig||el.textContent!==lines.join('')){el.replaceChildren(...lines.map(line=>{const span=document.createElement('span');span.textContent=line;return span;}));el.dataset.tasks=sig;}el.hidden=!lines.length;}
 const tut07TickBase=lifeTick;let tut07Clock=0;
 lifeTick=function(dt){
+ if(ready&&!vaultMode)lifeTask.dataset.hudManaged='yes';else delete lifeTask.dataset.hudManaged;
  tut07TickBase(dt);
  if(!ready||vaultMode)return;
- tut07Clock+=dt;if(tut07Clock<.18&&lifeTask.children.length)return;tut07Clock=0;
+ tut07Clock+=dt;if(tut07Clock<.18)return;tut07Clock=0;
  const l=life(),m=l.main,goal=tut07Objective();
  if(!coreModal&&!coreBusy&&!transitionTimer){const lines=tut07HudLines(goal);tut07PaintTasks(lifeTask,lines);tut07PaintTasks(tut07RoomGoal,lines);}
  if(m===1&&!l.started&&areaID()==='village')tut07IntroAt('intro',tut07Intro);
