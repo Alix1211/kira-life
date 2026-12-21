@@ -41,7 +41,7 @@ function ruinAttack(aim=null){
  if(ruinCombat.move){if(ruinCombat.move.kind==='strike'&&ruinCombat.move.total-ruinCombat.move.elapsed<=.25)ruinCombat.queued=true;return;}
  const live=f.enemies.filter(e=>e.hp>0&&direct(player,e,.08,f)).sort((a,b)=>distanceFromHero(a)-distanceFromHero(b));
  const enemy=aim&&live.includes(aim)?aim:live.find(e=>distanceFromHero(e)<=2.65);
- if(enemy&&distanceFromHero(enemy)>1.58){
+ if(enemy&&distanceFromHero(enemy)>1.82){
   const d=distanceFromHero(enemy),point={x:enemy.x+(player.x-enemy.x)*1.24/d,z:enemy.z+(player.z-enemy.z)*1.24/d};
   const steps=route(player,point,f);
   if(steps.length){player.steps=steps;ruinCombat.target=enemy;return;}
@@ -51,7 +51,7 @@ function ruinAttack(aim=null){
  if(enemy)player.heading=Math.atan2(enemy.x-player.x,enemy.z-player.z);
  const chain=ruinCombat.chainTime>0?ruinCombat.chain:0;
  const clip=heroClips['cut'+chain];
- const total=[.38,.42,.62][chain],contact=[.20,.23,.30][chain];
+ const total=[.32,.35,.48][chain],contact=[.13,.15,.19][chain];
  ruinCombat.move={kind:'strike',elapsed:0,contact,total,chain,damage:[1,1.05,1.35][chain]};
  animateOnce(playerRig,clip,.052);ruinCombat.chain=(chain+1)%3;ruinCombat.chainTime=total+.70;
 }

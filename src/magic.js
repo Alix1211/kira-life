@@ -82,11 +82,64 @@ function arcChain(d,mul){
   pool.splice(pool.indexOf(e),1);
   arcBolt(origin,e,i*.045);
   if(!i)arcBolt(xyz(e,5.3),e,0);
+  else arcBolt(xyz(e,2.7),e,i*.045);
+  arcSweep(e,'bolt',.94,Math.PI,1,false,true);
   arcBurst(e,'bolt',.63);origin=xyz(e,.85);prev=e;
   battleDamage(e,battleFormula(e,mul*.86**i,'magic'),'magic');
  }
 }
+// One reusable gradient strip batch for blades, wind and expanding shock fronts.
+let sweepMesh,sweepCount=0;
+const sweepSteps=40,sweepLimit=10,sweepProfile=[1,.35,.1,0];
+function arcSweep(o,el,r,half,sign,wide,ground=false){
+ const center=xyz(o,ground?.12:.76),yaw=player.heading,pal=hues[el];
+ const tint=pal.map(c=>new T.Color(c));
+ arcFx(ground?.46:wide?.34:.21,t=>{
+  if(sweepCount>=sweepLimit)return;
+  if(!sweepMesh){
+   const g=new T.BufferGeometry(),ids=[];
+   for(const key of ['position','color'])g.setAttribute(key,new T.BufferAttribute(new Float32Array(sweepLimit*(sweepSteps+1)*4*3),3).setUsage(T.DynamicDrawUsage));
+   for(let i=0;i<sweepLimit*(sweepSteps+1);i++)if(i%(sweepSteps+1)!==sweepSteps){
+    for(let k=i*4;k<i*4+3;k++)ids.push(k,k+4,k+1,k+1,k+4,k+5);
+   }
+   g.setIndex(ids);
+   sweepMesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false}));
+   sweepMesh.material.forceSinglePass=true;sweepMesh.frustumCulled=false;scene.add(sweepMesh);
+  }
+  const {position,color}=sweepMesh.geometry.attributes;
+  let index=sweepCount++*(sweepSteps+1)*4;
+  const k=1-(1-t)**3,radius=r*(ground?.12+.88*k:.74+.26*k);
+  for(let i=0;i<=sweepSteps;i++){
+   const u=i/sweepSteps,phase=half===Math.PI?u+t*.42:u*(.68+.32*k)+.32*k*(1-k);
+   const a=yaw+sign*(2*phase-1)*half,x=Math.sin(a),z=Math.cos(a);
+   const taper=ground?1:Math.sin(Math.PI*u)**.55;
+   const y=center.y+(ground?0:half===Math.PI?.29*Math.sin(2*a+t*5):sign*(u-.5)*.79);
+   const width=(wide?.77:.4)*taper*(1-t);
+   for(let j=0;j<4;j++){
+    const d=radius-width*sweepProfile[j],c=tint[j===2?2:j===1?0:1],v=(j===0||j===3?0:1)*(1-t)*taper*1.6;
+    position.setXYZ(index,center.x+x*d,y+.12*(r-d),center.z+z*d);
+    color.setXYZ(index++,c.r*v,c.g*v,c.b*v);
+   }
+  }
+ });
+}
+function arcEruption(o,el,r){
+ arcSweep(o,el,r,Math.PI,1,true,true);
+ const p=xyz(o,.03),pal=hues[el];
+ arcFx(.59,t=>{
+  for(let i=0;i<18;i++){
+   const a=i*2.4,u=t*1.25-(i%5)*.06;if(u<=0||u>=1)continue;
+   const fire=el==='fire',d=r*(.32+.13*(i%5))*(fire?1-(1-u)**3:1);
+   const h=(.66+.27*(i%4))*Math.sin(Math.PI*u**.65);
+   const b=p.clone().add(new T.Vector3(d*Math.sin(a),0,d*Math.cos(a)));
+   const q=b.clone().add(new T.Vector3(.32*h*Math.sin(a),h,.32*h*Math.cos(a)));
+   arcLine(b,q,pal[0],.19*h);arcLine(b,q,pal[1],.082*h);
+   if(fire)arcBit(q,pal[2],.052*h);
+  }
+ });
+}
 function arcTick(dt){
+ sweepCount=0;if(sweepMesh)sweepMesh.visible=false;
  if(!ruinActive()){if(arcBatch)arcBatch.visible=false;arcEvents.length=0;return;}
  if(!arcBatch){
   arcBatch=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),720);
@@ -113,6 +166,10 @@ function arcTick(dt){
  }
  for(let i=arcEvents.length-1;i>=0;i--){
   const e=arcEvents[i];e.draw(e.age/e.time);e.age+=dt;if(e.age>=e.time)arcEvents.splice(i,1);
+ }
+ if(sweepCount){
+  const g=sweepMesh.geometry;g.setDrawRange(0,sweepCount*sweepSteps*18);
+  g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;sweepMesh.visible=true;
  }
  arcBatch.visible=!!arcBatch.count;
  if(arcBatch.visible){arcBatch.instanceMatrix.needsUpdate=true;arcBatch.instanceColor.needsUpdate=true;}

@@ -305,6 +305,10 @@ function cauRoute(){
 wsRenderCraft=cauRoute;renderCraft=cauRoute;
 const cauInteractBase=lifeInteract;
 lifeInteract=function(o){
+ if(o?.type==='craft'&&wsAtBench()&&!lifeAnimation&&!coreBusy&&!coreModal&&!transitionTimer){
+  const open=()=>{if(wsAtBench())lifeAction('r10Experiment')};
+  return lifeStartMotion('Work_A',null,.52,{x:-4.1,z:-.47},open).then(ok=>{if(!ok&&!coreBusy&&!lifeAnimation&&!coreModal&&!transitionTimer)open()});
+ }
  cauField=!!o&&o.type==='craft';
  try{cauInteractBase(o);}finally{cauField=false;}
 };

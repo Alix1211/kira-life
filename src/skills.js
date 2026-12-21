@@ -1,14 +1,17 @@
 function battleCast(id){const d=battleMagic.find(x=>x.id===id),f=ruinActive();if(!d||!f||!battleSpellAllowed(d)||coreModal||coreBusy||transitionTimer||lifeAnimation||skillLocked()||(!arcPreview()&&core.mp<d.mp)||battleCooldown[id]>battleClock)return;const e=battleTargets(d)[0];if(d.range&&!e&&!arcPreview()){coreToast('사정거리 밖');return;}battleGuard=false;player.steps=[];ruinCombat.target=null;if(e)player.heading=Math.atan2(e.x-player.x,e.z-player.z);const clip=battleClips?.[d.clip];if(!clip)return;ruinCombat.move={kind:'magic',id,elapsed:0,contact:0,total:.32,aim:e};animateOnce(playerRig,clip,.035);playerRig.current.setEffectiveTimeScale(clip.duration/.32);playerRig.group.rotation.y=player.heading;playerRig.mixer.update(0);battleRelease(ruinCombat.move);}
 function battleRelease(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive();if(!d||!f||(!arcPreview()&&core.mp<d.mp))return;const e=a.aim;if(d.range&&(!e?.hp||distanceFromHero(e)>d.range||!direct(player,e,.08,f)))return;if(!arcPreview())core.mp-=d.mp;battleCooldown[d.id]=battleClock+d.cd;const mul=d.mul*(d.id!=='MG04'&&battleDevice('P118')?1.2:1);battleFlash(player.x,player.z,.9,d.color,.18,.38);if(d.id==='MG04'){battleShield=6;battleFlash(player.x,player.z,.85,d.color,.25,.65);return;}if(d.id==='MG03'){for(const x of battleTargets(d).filter(e=>Math.cos(Math.atan2(e.x-player.x,e.z-player.z)-player.heading)>=.707).slice(0,2)){battleDamage(x,battleFormula(x,mul,'magic'),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}battleLaunch(e,d.color,mul,d.id==='MG01'?'fire':'ice',d.id==='MG02');}
-function battleLaunch(e,color,mul,element,frost){const fx=battleGetFX(color,.23),dx=e.x-player.x,dz=e.z-player.z,dist=Math.max(.01,Math.hypot(dx,dz));if(fx)fx.position.set(player.x,.75,player.z);battleShots.push({fx,x:player.x,z:player.z,dx:dx/dist,dz:dz/dist,t:.6,e,mul,element,frost,color});}
+function battleLaunch(e,color,mul,element,frost,spell=false){const fx=battleGetFX(color,.23),dx=e.x-player.x,dz=e.z-player.z,dist=Math.max(.01,Math.hypot(dx,dz));if(fx)fx.position.set(player.x,.75,player.z);battleShots.push({fx,x:player.x,z:player.z,dx:dx/dist,dz:dz/dist,t:.6,e,mul,element,frost,color,spell});}
 function battleShotTick(dt){const f=ruinActive();for(let i=battleShots.length-1;i>=0;i--){const p=battleShots[i],old={x:p.x,z:p.z};p.t-=dt;p.x+=p.dx*dt*12;p.z+=p.dz*dt*12;if(p.fx)p.fx.position.set(p.x,.75,p.z);if(!f||p.t<=0||!direct(old,p,.06,f)){if(!hit&&f)arcBurst(p,p.element);battleHide(p.fx);battleShots.splice(i,1);continue;}const e=f.enemies.find(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<.58&&direct(old,e,.06,f));if(e){battleDamage(e,battleFormula(e,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[e.cid]?.rank==='normal'&&(e.frostUntil??0)<=battleClock&&e.hp){e.mode='stagger';e.clock=1;e.frostUntil=battleClock+5;}battleFlash(e.x,e.z,.8,p.color,.22,.42);battleHide(p.fx);battleShots.splice(i,1);}}}
 function swordImpact(a,f){
+   const finish=a.chain===2,r=a.heavy?(a.cleave?5:3.45):(finish?2.45:1.85);
+   const cosine=a.heavy?(a.cleave?.52:-1):(finish?-.16:.46);
+   arcSweep(player,'blade',r,Math.acos(cosine),a.chain===1?-1:1,a.heavy||finish);
    const hits=f.enemies.filter(e=>{
     const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);
     const dot=(Math.sin(player.heading)*dx+Math.cos(player.heading)*dz)/Math.max(.01,d);
-    return e.hp>0&&(a.heavy?(a.cleave?d<=4.2&&dot>=.6:d<=2.8):d<=1.6&&(dot>=.6428||d<.26))&&direct(player,e,.06,f);
-   }).sort((e,b)=>distanceFromHero(e)-distanceFromHero(b)).slice(0,a.heavy?12:2);
-   if(a.heavy)arcWave("blade",a.cleave?4.2:2.8,!!a.cleave);
+    return e.hp>0&&d<=r&&(dot>=cosine||d<.26)&&direct(player,e,.06,f);
+   }).sort((e,b)=>distanceFromHero(e)-distanceFromHero(b)).slice(0,a.heavy?16:finish?7:3);
+   if(a.heavy)arcWave("blade",r,!!a.cleave);
    let power=a.damage;if(hits.length&&a.heavy&&battleDevice('P62')){power=2;life().quest.deviceHit=true;}for(const e of hits){battleDamage(e,ruinDamage(e,power),'sword');battleFlash(e.x,e.z,1,'#ffe1a4',.15,.35);}
 }
 function skillLocked(){
@@ -17,7 +20,7 @@ function skillLocked(){
 }
 function battleHeavy(){
  const f=ruinActive();if(!f||coreBusy||coreModal||transitionTimer||lifeAnimation||skillLocked()||core.st<12||core.hp<=0)return;
- const cleave=battleState().swordSkill==='cleave',e=battleTargets({range:cleave?4.2:2.8})[0];
+ const cleave=battleState().swordSkill==='cleave',e=battleTargets({range:cleave?5:3.45})[0];
  if(e)player.heading=Math.atan2(e.x-player.x,e.z-player.z);
  core.st-=12;coreStDelay=1.25;player.steps=[];ruinCombat.target=null;ruinCombat.queued=false;
  const a=ruinCombat.move={kind:'strike',heavy:true,cleave,damage:cleave?1.85:1.65,elapsed:0,contact:0,total:.46};

@@ -1,8 +1,25 @@
 async function furnishHome(r){
  const {scene:home}=await load('kira-home');
  home.name='키라의 공방과 침실';
- r.group.add(home);
- const walls=[[.89,1.12,-3,-.75],[.89,1.12,.96,3.2],[-2.82,-.38,-.74,1.69],[-4.85,-3.74,-1.53,.5],[-4.52,-3,-2.58,-1.96],[-2.22,-.23,-2.88,-1.93],[-.23,.89,-2.87,-2.11],[-4.88,-3.18,2.02,3.1],[2.75,4.66,-2.53,-.12],[1.16,2.74,-2.8,-1.88],[4.16,4.92,1.05,2.26],[1.32,1.96,1.96,2.6]];
+ // Original home GLB is retained. Its primitives split furniture by material.
+ const parts=[];home.traverse(o=>{if(o.isMesh)parts.push(o)});
+ for(const i of [28,29,33,34,50,51,52])parts[i].removeFromParent();
+ for(const i of [30,31,32])parts[i].position.y+=.44;
+ for(const i of [27,35,36]){
+  const mesh=parts[i],g=mesh.geometry,p=g.attributes.position,idx=g.index,keep=[];
+  for(let j=0;j<(idx||p).count;j+=3){
+   const tri=idx?[idx.getX(j),idx.getX(j+1),idx.getX(j+2)]:[j,j+1,j+2];
+   if(!tri.every(k=>p.getX(k)<-3.5&&p.getZ(k)>-1.65&&p.getZ(k)<.68))keep.push(...tri);
+  }
+  mesh.geometry=g.clone().setIndex(keep);
+ }
+ const {scene:pot}=await load('forge-vessel');
+ pot.position.set(-4.1,0,-.47);pot.scale.setScalar(1.07);
+ r.group.add(home,pot);
+ const bubbles=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xbaffef}),10);
+ bubbles.frustumCulled=false;pot.add(bubbles);
+ const bubble=new T.Object3D();
+ const walls=[[.89,1.12,-3,-.75],[.89,1.12,.96,3.2],[-2.82,-.38,-.74,1.69],[-4.99,-3.21,-1.36,.42],[-4.52,-3,-2.58,-1.96],[-2.22,-.23,-2.88,-1.93],[-.23,.89,-2.87,-2.11],[-4.76,-4.04,2.12,2.84],[2.75,4.66,-2.53,-.12],[1.16,2.74,-2.8,-1.88],[4.16,4.92,1.05,2.26],[1.32,1.96,1.96,2.6]];
  for(const [a,b,d,e] of walls){
   const x=(a+b)/2,z=(d+e)/2;
   r.blockers.push({x,z,w:b-a,d:e-d,key:'home'});
@@ -15,7 +32,14 @@ async function furnishHome(r){
  const fire=glow(-1.23,.74,-1.44,0xff711f,3.8);
  glow(-3.65,1.93,-1.85,0xffd193,2.6);
  glow(2.39,1.54,-1.89,0xffad51,3.2);
- r.homeTick=t=>{fire.intensity=3.7+.32*Math.sin(t*6)+.21*Math.sin(t*11.7)};
+ r.homeTick=t=>{
+  for(let i=0;i<10;i++){
+   const u=(t*.7+i*.31)%1,a=i*2.4+t*.4,radius=.17+.23*(i%4)/3;
+   bubble.position.set(Math.sin(a)*radius,1.02+u*(lifeAnimation ? .72 : .38),Math.cos(a)*radius);
+   bubble.scale.setScalar(.035*Math.sin(u*Math.PI));bubble.updateMatrix();bubbles.setMatrixAt(i,bubble.matrix);
+  }
+  bubbles.instanceMatrix.needsUpdate=true;
+  fire.intensity=3.7+.32*Math.sin(t*6)+.21*Math.sin(t*11.7)};
 }
 
 async function furnishWorkshop(r){

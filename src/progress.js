@@ -48,10 +48,14 @@ function r06Numbers(dt){for(const q of r06DamageLabels){if(q.t<=0)continue;q.t-=
 const r06OriginalDamage=battleDamage;battleDamage=function(e,amount,skill='sword'){if(e.hp<=0)return;const p=r06Profile(e),dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz);if(p.kind==='guard'&&e.mode==='free'&&skill==='sword'&&d>.01&&dx*Math.sin(e.heading)+dz*Math.cos(e.heading)>d*.6)amount=Math.max(1,Math.round(amount*.45));const before=e.hp;r06OriginalDamage(e,amount,skill);if(!activeField?.vaultTick)r06Number(e,Math.min(before,amount));};
 // Segment collision prevents tunneling, even at low frame rate. Nearest intersection wins.
 battleShotTick=function(dt){const f=ruinActive();for(let i=battleShots.length-1;i>=0;i--){const p=battleShots[i],old={x:p.x,z:p.z};const step=Math.min(p.t,dt)*12;p.x+=p.dx*step;p.z+=p.dz*step;p.t-=dt;let hit=null;if(f){hit=f.enemies.filter(e=>e.hp>0&&r06SegmentDistance(old,p,e)<.58&&direct(old,e,.06,f)).sort((a,b)=>Math.hypot(a.x-old.x,a.z-old.z)-Math.hypot(b.x-old.x,b.z-old.z))[0];}if(hit){arcBurst(hit,p.element);
- if(p.element==='fire')for(const other of f.enemies){
-  if(other!==hit&&other.hp>0&&Math.hypot(hit.x-other.x,hit.z-other.z)<=1.55&&direct(hit,other,.06,f)){
-   battleDamage(other,battleFormula(other,p.mul*.48,'magic','fire'),'magic');arcBurst(other,'fire',.6);
+ if(p.element==='fire'||(p.spell&&p.element==='ice')){
+  const fire=p.element==='fire',radius=p.spell?(fire?2.35:1.85):1.55;
+  if(p.spell)arcEruption(hit,p.element,radius);
+  for(const other of f.enemies){
+  if(other!==hit&&other.hp>0&&Math.hypot(hit.x-other.x,hit.z-other.z)<=radius&&direct(hit,other,.06,f)){
+   battleDamage(other,battleFormula(other,p.mul*(p.spell&&fire?.58:.48),'magic',p.element),'magic');arcBurst(other,p.element,.52);
   }
+ }
  }
  battleDamage(hit,battleFormula(hit,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[hit.cid]?.rank==='normal'&&(hit.frostUntil??0)<=battleClock&&hit.hp){hit.mode='stagger';hit.clock=1;hit.frostUntil=battleClock+5;hit.warning.visible=false;}battleFlash(hit.x,hit.z,.8,p.color,.22,.42);}if(p.fx)p.fx.position.set(p.x,.75,p.z);if(hit||!f||p.t<=0||!direct(old,p,.06,f)){battleHide(p.fx);battleShots.splice(i,1);}}};
 const r06Reset=battleResetTransient;battleResetTransient=function(){const cds=battleCooldown;r06Reset();battleCooldown=cds;for(const q of r06EnemyBolts)battleHide(q.fx);r06EnemyBolts.length=0;for(const q of r06DamageLabels){q.t=0;q.el.style.display='none';}if(r06Trail)r06Trail.visible=false;r06TrailSamples=[];for(const f of fields.values())for(const e of f.enemies??[]){if(e.hp>0&&['strike','recover','stagger'].includes(e.mode)){e.mode='free';e.nextHit=.6;}e.warning.visible=false;e.r06Attack=null;e.r06Dash=null;}};
@@ -442,7 +446,7 @@ function r12Gather(n){if(!r12CanGather(n))return false;const l=life(),s=r12State
 const r12LifeGather=lifeGather;lifeGather=function(n){return n.r12?r12Gather(n):r12LifeGather(n);};
 function r12AvailableNodes(){return (activeField?.lifeNodes??[]).filter(n=>n.r12&&r12Ready(n)&&(!n.sharedVisual||n.available));}
 const r12Nearby=lifeNearby;
-lifeNearby=function(){let base=r12Nearby();if(base?.type==='node'&&base.node.r12)base=null;if(activeRoom?.id==='workshop'&&life().main===1){const d=Math.hypot(player.x+4.22,player.z+.47);if(d<2.55)base={type:'craft',label:'제작',d};}const near=r12AvailableNodes().map(n=>({type:'node',node:n,label:n.label+' · '+n.action,d:Math.hypot(player.x-n.x,player.z-n.z)})).filter(o=>o.d<=(o.node.kind==='tree'?3.1:2.5)).sort((a,b)=>a.d-b.d);if(!near.length)return base;const pick=near[0];if(base&&base.d<pick.d-.25)return base;return pick;};
+lifeNearby=function(){let base=r12Nearby();if(base?.type==='node'&&base.node.r12)base=null;if(activeRoom?.id==='workshop'&&life().main===1){const d=Math.hypot(player.x+4.10,player.z+.47);if(wsAtBench())base={type:'craft',label:'제작',d};}const near=r12AvailableNodes().map(n=>({type:'node',node:n,label:n.label+' · '+n.action,d:Math.hypot(player.x-n.x,player.z-n.z)})).filter(o=>o.d<=(o.node.kind==='tree'?3.1:2.5)).sort((a,b)=>a.d-b.d);if(!near.length)return base;const pick=near[0];if(base&&base.d<pick.d-.25)return base;return pick;};
 const r12Interact=lifeInteract;
 lifeInteract=function(o){if(o?.type!=='node'||!o.node.r12)return r12Interact(o);const n=o.node;if(coreModal||coreBusy||transitionTimer||lifeAnimation||!r12Ready(n))return;if(!r12CanGather(n)){coreToast(r13Why(n));return;}lifeStartMotion(n.clip,n.asset??null,r13Prep(n),n,()=>{if(!r12Gather(n))coreToast('가방에 빈칸이 필요합니다.');});};
 // Work clips are loaded with PickUp from the original rig, and loop for multi-hit jobs.
@@ -475,7 +479,7 @@ const r12Bag=renderBag;
 renderBag=function(mode='bag'){r12Bag(mode);const bag=mode==='storage'?core.storage:core.inventory,x=bag[lifeSelected];if(!x)return;const uses=Object.values(ITEM_DATA).filter(i=>i.inp?.[x.id]&&recipeAllowed(i)).slice(0,8),aside=lifeContent.querySelector('aside');if(aside&&uses.length)aside.insertAdjacentHTML('beforeend','<h3>만들 수 있는 것</h3><div class="r12-uses">'+uses.map(i=>lifeBtn(i.name,'r12recipe:'+i.id)).join('')+'</div>');if(aside&&['P131','P132'].includes(x.id))aside.insertAdjacentHTML('beforeend',lifeBtn('공방에 설치','r12install',activeRoom?.id!=='workshop'));};
 const r12BagBatch=renderBag;renderBag=function(mode='bag'){r12BagBatch(mode);if(activeRoom?.id==='workshop'&&mode==='bag')lifeContent.querySelector('.life-tabs')?.insertAdjacentHTML('beforeend',lifeBtn('재료 모두 보관','r12store'));};
 const r12Action=lifeAction;
-lifeAction=function(a,k){if(a==='r12recycle'){r12RecyclePanel();return;}if(a==='r12recover'){const row=r12Recycle.find(x=>x.id===k);if(!row)return;let p;try{p=r12RecyclePlan(row);}catch(e){coreToast(e.message);return;}lifeClose();lifeStartMotion('Work_A',null,1.3,{x:-4.22,z:-.47},()=>{try{p=r12RecyclePlan(row);core.inventory=p.bag;core.storage=p.storage;core.fatigue+=p.cost;coreAdvance(p.minutes);life().serial++;r12State().recycled[k]=(r12State().recycled[k]??0)+row.n;coreGain(6,'craft',8);r07Record('recycle',{id:row.to,n:p.out});coreToast(ITEM_DATA[row.to].name+' +'+p.out);r12RecyclePanel();}catch(e){coreToast(e.message);}});return;}if(a==='r12recipe'){if(activeRoom?.id!=='workshop'){coreToast('공방 작업대에서 제작할 수 있습니다.');return;}lifeTarget=k;lifeClose();renderCraft();return;}if(a==='r12install'){lifeUse(lifeSelected);renderBag();return;}return r12Action(a,k);};
+lifeAction=function(a,k){if(a==='r12recycle'){r12RecyclePanel();return;}if(a==='r12recover'){const row=r12Recycle.find(x=>x.id===k);if(!row)return;let p;try{p=r12RecyclePlan(row);}catch(e){coreToast(e.message);return;}lifeClose();lifeStartMotion('Work_A',null,1.3,{x:-4.10,z:-.47},()=>{try{p=r12RecyclePlan(row);core.inventory=p.bag;core.storage=p.storage;core.fatigue+=p.cost;coreAdvance(p.minutes);life().serial++;r12State().recycled[k]=(r12State().recycled[k]??0)+row.n;coreGain(6,'craft',8);r07Record('recycle',{id:row.to,n:p.out});coreToast(ITEM_DATA[row.to].name+' +'+p.out);r12RecyclePanel();}catch(e){coreToast(e.message);}});return;}if(a==='r12recipe'){if(activeRoom?.id!=='workshop'){coreToast('공방 작업대에서 제작할 수 있습니다.');return;}lifeTarget=k;lifeClose();renderCraft();return;}if(a==='r12install'){lifeUse(lifeSelected);renderBag();return;}return r12Action(a,k);};
 const r12NPC= npcAfter;npcAfter=function(n){r12NPC(n);if(n===3&&!life().tools.pickaxe&&!core.equipment.pickaxe&&!lifeWindow.hidden)lifeContent.insertAdjacentHTML('beforeend',lifeBtn('기본 곡괭이 · 40 G','r12basicpick',core.gold<40));};
 const r12ToolsAction=lifeAction;lifeAction=function(a,k){if(a==='r12basicpick'){if(lifeNPC!==3||core.gold<40||life().tools.pickaxe||core.equipment.pickaxe)return;core.gold-=40;life().tools.pickaxe=true;coreToast('기본 곡괭이를 구입했습니다.');npcAfter(3);coreAutoSave();return;}return r12ToolsAction(a,k);};
 const r12StoreAction=lifeAction;lifeAction=function(a,k){if(a==='r12store'){if(activeRoom?.id!=='workshop')return;const storage=cloneBag(core.storage),remaining=[];let moved=0;for(const x of core.inventory){if(!x.id.startsWith('A')||x.protected||workshopReservation(core,x.id)>0){remaining.push(x);continue;}const {id,n,q,...meta}=x;if(addStack(storage,id,n,q,chestCap(core),meta))moved+=n;else remaining.push(x);}core.storage=storage;core.inventory=remaining;coreToast(moved?'재료 '+moved+'개 보관':'보관할 재료 또는 빈칸이 없습니다.');renderBag();coreAutoSave();return;}return r12StoreAction(a,k);};
@@ -525,12 +529,17 @@ battleRelease=function(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive(
   else if(arcPreview()){const t={x:player.x+3*Math.sin(player.heading),z:player.z+3*Math.cos(player.heading)};arcBolt(arcTip.getWorldPosition(new T.Vector3()),t,0);arcBolt(xyz(t,5),t,.03);arcBurst(t,'bolt');}
   return;
  }
- if(d.kind==='nova'||d.kind==='cone')arcWave(d.el,d.rad||d.range,d.kind==='cone');
+ if(d.kind==='nova'||d.kind==='cone'){
+  const r=d.rad||d.range,cone=d.kind==='cone';
+  arcWave(d.el,r,cone);
+  if(cone||d.el==='wind')arcSweep(player,d.el,r,cone?Math.acos(.6):Math.PI,1,true);
+  if(!cone&&['fire','ice','earth'].includes(d.el))arcEruption(player,d.el,r);
+ }
  if(d.kind==='shield'){arcWave('earth',1.25);battleShield=6;battleFlash(player.x,player.z,.85,d.color,.25,.65);return;}
- if(d.kind==='cone'){for(const x of battleTargets(d).filter(t=>Math.cos(Math.atan2(t.x-player.x,t.z-player.z)-player.heading)>=.6).slice(0,4)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}
- if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,6)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
+ if(d.kind==='cone'){for(const x of battleTargets(d).filter(t=>Math.cos(Math.atan2(t.x-player.x,t.z-player.z)-player.heading)>=.6).slice(0,10)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}
+ if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,14)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
  const aim=e?.hp>0?e:{x:player.x+5*Math.sin(player.heading),z:player.z+5*Math.cos(player.heading)};
- battleLaunch(aim,d.color,mul,d.el,!!d.frost);};
+ battleLaunch(aim,d.color,mul,d.el,!!d.frost,true);};
 function r13SyncSpells(){
  const b=battleState();
  if(b.swordSkill!=='cleave')b.swordSkill='spin';
