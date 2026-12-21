@@ -1,5 +1,5 @@
 // R10 · unified workshop interface. Existing recipes, quality and transaction costs remain authoritative.
-let r10Chain=true,r10ShowLocked=false,r10Expanded=new Set(),r10History=[],r10Picks={},r10LastRecipe='',r10Section='recipe';
+let r10Chain=false,r10ShowLocked=false,r10Expanded=new Set(),r10History=[],r10Picks={},r10LastRecipe='',r10Section='recipe';
 const r10Esc=v=>htmlSafe(String(v??''));
 const r10RecipeList=()=>Object.values(ITEM_DATA).filter(i=>i.inp&&!r12ResearchHidden(i));
 function r10ResetChoices(){r10Picks={};r10Expanded.clear();wsCatalysts=[];wsTraits=[];}
@@ -31,7 +31,7 @@ wsOptions=function(){
 };
 wsCurrentPlan=function(i){
  let opts=wsOptions(),p=craftPlan(i.id,wsBatch,core,opts);
- const target=Math.max(wsOrder?.item===i.id?wsOrder.q:0,r09QuestQuality(i.id));
+ const target=0; // Material selection belongs to the player; order quality remains visible.
  if(wsMode!=='precise'&&target&&p.rootOutputs.some(x=>x.q<target)){try{const high={...opts,high:true},better=craftPlan(i.id,wsBatch,core,high);if(better.rootOutputs.every(x=>x.q>=target)){p=better;opts=high;}}catch(_){}}
  r09QualityCheck(i.id,p);p.r10Options=opts;return p;
 };
@@ -63,7 +63,7 @@ function r10SelectRows(i){
 function r10RecipeScreen(){
  const opening=lifeView!=='craft'||r10Section!=='recipe';if(!wsAtBench()||!lifeOpen('craft','연금술 · 공방'))return;
  r10Section='recipe';const l=life();
- if(opening&&l.started&&[2,3,4,5,6].includes(l.main)&&!mainCheck(l.main)&&!r10History.length){lifeTarget=earlyRecipe();wsBatch=1;wsMode='auto';wsFilter='전체';wsSearch='';r10Chain=true;r10ResetChoices();}
+ // R11: opening the workshop never selects a quest recipe or enables chain crafting.
  const all=r10RecipeList(),known=all.filter(i=>recipeAllowed(i));
  if(!ITEM_DATA[lifeTarget]?.inp||r12ResearchHidden(ITEM_DATA[lifeTarget]))lifeTarget=known[0]?.id??all[0]?.id;
  if(lifeTarget!==r10LastRecipe){r10LastRecipe=lifeTarget;r10ResetChoices();}
@@ -140,7 +140,7 @@ function r10CauPreview(){
   r10CauSelection();
   const i=r10CauExact();
   if(i&&recipeAllowed(i)){const {p}=r10CauKnownPlan(i);return {cost:{f:p.fatigue,m:p.minutes},msg:i.name+' · 예상 Q'+p.rootOutputs[0].q+' · '+i.out+'개',blocked:false};}
-  if(i){const q=Math.min(R13.cap(core.skills[R13.skillOf(i)].level),Math.round(cauSlots.filter(Boolean).reduce((n,s)=>n+cauStore(s.src)[s.k].q,0)/cauSlots.filter(Boolean).length)+[0,2,4,4][life().workshop-1]);const req=r09QuestQuality(i.id);if(req&&q<req)throw Error('메인 의뢰 요구 Q'+req+' 미달');return {cost:cauCost(),msg:'새 제조법 발견 가능 · 예상 Q'+q,blocked:false};}
+  if(i){const q=Math.min(R13.cap(core.skills[R13.skillOf(i)].level),Math.round(cauSlots.filter(Boolean).reduce((n,s)=>n+cauStore(s.src)[s.k].q,0)/cauSlots.filter(Boolean).length)+[0,2,4,4][life().workshop-1]);const req=r09QuestQuality(i.id);return {cost:cauCost(),msg:'새 제조법 발견 가능 · 예상 Q'+q,blocked:false};}
   return {cost:cauCost(),msg:'실험 · 재료가 소모되며 다른 결과나 부산물이 나올 수 있습니다.',blocked:false};
  }catch(e){return {cost:cauCost(),msg:e.message,blocked:true};}
 }
@@ -151,7 +151,7 @@ cauCommit=function(j,cost){
   const {opts}=r10CauKnownPlan(j.item),result=craftCommit(j.item.id,1,opts),o=result.rootOutputs[0];wsCheckpoint();
   return {kind:'exact',id:o.id,n:o.n,q:o.q,traits:o.traits,element:o.elementEffect,fresh:false};
  }
- if(j.item){const req=r09QuestQuality(j.item.id);if(req){const slots=cauSlots.filter(Boolean),q=Math.min(R13.cap(core.skills[R13.skillOf(j.item)].level),Math.round(slots.reduce((n,s)=>n+cauStore(s.src)[s.k].q,0)/slots.length)+(j.kind==='exact'?[0,2,4,4][life().workshop-1]:0));if(q<req)throw Error('메인 의뢰 요구 Q'+req+' 미달');}}
+ // R11: low-quality results are legitimate products, but cannot satisfy high-quality delivery.
  return r10CauCommitBase(j,cost);
 };
 const r10WorkshopStyle=document.createElement('style');r10WorkshopStyle.textContent=`

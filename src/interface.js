@@ -63,7 +63,7 @@ renderOrders=function(n){
 // --- 제작 ---
 wsRenderCraft=function(){
  const opening=lifeView!=='craft';if(activeRoom?.id!=='workshop'||!wsAtBench()||!lifeOpen('craft','연금술 · 공방'))return;
- if(opening&&life().started&&[2,3,4,5,6].includes(life().main)&&!mainCheck(life().main)){lifeTarget=earlyRecipe();wsBatch=1;wsMode='auto';wsFilter='전체';wsSearch='';wsCatalysts=[];wsTraits=[];}
+ // R11: no automatic quest recipe selection.
  const list=Object.values(ITEM_DATA).filter(i=>recipeAllowed(i)),cats=['전체',...new Set(list.map(i=>i.cat))];
  if(!list.some(i=>i.id===lifeTarget))lifeTarget=list[0]?.id;
  if(wsOrder?.item!==lifeTarget||!life().orders.some(o=>o.id===wsOrder?.id))wsOrder=life().orders.find(o=>o.item===lifeTarget)??null;

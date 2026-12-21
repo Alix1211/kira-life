@@ -42,7 +42,7 @@ const r09BagBase=renderBag;renderBag=function(mode='bag'){
  panes.append(r03Board('storage'),r03Board('storageBag'));root.append(panes,detail);lifeContent.replaceChildren(root);r09StorageDetail();
 };
 // Only protect an active mandatory quality objective; ordinary free crafting is unchanged.
-function r09QuestQuality(id){const l=life();if(!l.started||mainCheck(l.main))return 0;if(l.main===44&&id==='P116')return 55;if([5,6].includes(l.main)&&id==='P09')return 40;if(l.main===27&&id===r07Order.item)return r07Order.q;return 0;}
-function r09QualityCheck(id,plan){const q=r09QuestQuality(id);if(q&&plan.rootOutputs.every(x=>x.q<q))throw Error('메인 의뢰 요구 Q'+q+' 미달 · 재료를 쓰기 전에 숙련도와 예상 품질을 확인하세요.');return plan;}
+function r09QuestQuality(id){const l=life();if(!l.started||mainCheck(l.main))return 0;if(l.main===44&&id==='P116')return 55;if([5,6].includes(l.main)&&id==='P09')return 40;return 0;}
+function r09QualityCheck(id,plan){return plan;}
 const r09PlanBase=wsCurrentPlan;wsCurrentPlan=function(i){return r09QualityCheck(i.id,r09PlanBase(i));};
 const r09CommitBase=craftCommit;craftCommit=function(id,batch,opts=true){if(r09QuestQuality(id))r09QualityCheck(id,craftPlan(id,batch,core,opts));return r09CommitBase(id,batch,opts);};
