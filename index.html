@@ -1955,7 +1955,9 @@ function update(dt){
   }
  }
  if(!(ruinActive()&&ruinCombat.move)&&walkIntoTrail())return;
+ if(activeField?.wild)wildTick(activeField,dt);
  const fighting=stepRuin(dt);
+ if(activeField?.wild)wildPose(activeField);
  Object.assign(playerRig,{x:player.x,z:player.z,heading:player.heading});
  display(playerRig);combatOffset(dt);if(ruinCombat.move?.kind==="roll")rollPose(ruinCombat.move);if(!fighting){animateActor(playerRig,moving,dt);relaxShoulders(moving,dt);}
  if(activeField)moveWildlife(activeField,dt);
@@ -4405,7 +4407,7 @@ fieldKey.id='fieldKey';fieldHint.id='fieldHint';fieldKey.hidden=fieldHint.hidden
 fieldKey.setAttribute('aria-label','행동');document.body.append(fieldKey,fieldHint);
 let fieldChoice=null,fieldHeld=null,fieldClock=0,fieldPress=null;
 function nearLoot(f){
- return f?.enemies?.length&&battleState().loot[f.id]?.some(o=>distanceFromHero(o)<1.8&&direct(player,o,.06,f));
+ return f&&(f.wild?wildState(f).drops:battleState().loot[f.id])?.some(o=>distanceFromHero(o)<1.8&&direct(player,o,.06,f));
 }
 function chooseFieldAction(f){
  if(!f){
@@ -4532,9 +4534,9 @@ function battleResetTransient(){spellMarks.clear();trialBoss=null;arcEvents.leng
 function battleDamage(e,amount,skill='sword'){if(e.hp<=0)return;e.contribution??={sword:0,magic:0};e.contribution[skill]=(e.contribution[skill]??0)+Math.min(e.hp,amount);hitRuinEnemy(e,amount);}
 function battleDropList(cid,seed){const d=BATTLE_DATA[cid];if(!d)return [];const out=[];for(const [part,segment] of d.drops.split(/\s*[+;]\s*/).entries()){const a=/(A\d\d)×(\d+)/.exec(segment);if(!a)continue;const g=/M(\d+)/.exec(segment),chance=/(\d+)%/.exec(segment);if(chance&&lifeHash(seed+':'+part)>=+chance[1]/100)continue;out.push({id:a[1],n:+a[2],q:itemQuality(a[1],seed+':'+part,'sword')});}return out;}
 function battleFloorRecord(f){const b=battleState();return b.floors[f.id]??(b.floors[f.id]={});}
-function battleDeath(e){const f=ruinActive();if(!f)return;const cid=e.cid??battleOld[e.kind],d=BATTLE_DATA[cid];if(!d)return;const r=battleFloorRecord(f),key=e.key??String(f.enemies.indexOf(e));if(r[key]?.deadDay===core.day)return;r[key]={hp:0,deadDay:core.day};life().kills++;r13Clear(f,e,d);spellDiscovery(cid);spellTrialVictory(e);const skill=(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword';coreGain((8+5*d.t)*(d.rank==='boss'?10:d.rank==='elite'?3:1),skill,(6+2*d.t)*(d.rank==='boss'?4:d.rank==='elite'?2:1));const b=battleState(),loot=b.loot[f.id]??(b.loot[f.id]=[]),items=battleDropList(cid,`${core.day}:${f.id}:${key}`).concat(r13ExtraDrops(e,cid,`${core.day}:${f.id}:${key}`));for(const x of items)loot.push({...x,x:e.x,z:e.z,key:'loot'+(++b.serial)});battleSyncLoot(f);}
-function battleSave(){for(const f of fields.values()){if(!f.enemies?.length)continue;const r=battleFloorRecord(f);for(const [k,e] of f.enemies.entries()){const key=e.key??String(k);if(!e.hp)r[key]={hp:0,deadDay:r[key]?.deadDay??core.day};else r[key]={hp:e.hp,deadDay:0};}}}
-function battleRestoreField(f){if(!f.enemies?.length)return;const b=battleState(),r=b.floors[f.id]??{};for(const [k,e] of f.enemies.entries()){const v=r[e.key??String(k)],d=BATTLE_DATA[e.cid??battleOld[e.kind]];if(!v){if(f.id!=='dungeon')battleResetEnemy(e,e.type.hp);continue;}const wait=d?.rank==='boss'?3:1;if(v.hp===0&&core.day-v.deadDay>=wait){delete r[e.key??String(k)];battleResetEnemy(e,e.type.hp);}else battleResetEnemy(e,Math.min(e.type.hp,v.hp));}battleSyncLoot(f);}
+function battleDeath(e){const f=ruinActive();if(!f)return;if(f.wild)return wildDefeat(f,e);const cid=e.cid??battleOld[e.kind],d=BATTLE_DATA[cid];if(!d)return;const r=battleFloorRecord(f),key=e.key??String(f.enemies.indexOf(e));if(r[key]?.deadDay===core.day)return;r[key]={hp:0,deadDay:core.day};life().kills++;r13Clear(f,e,d);spellDiscovery(cid);spellTrialVictory(e);const skill=(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword';coreGain((8+5*d.t)*(d.rank==='boss'?10:d.rank==='elite'?3:1),skill,(6+2*d.t)*(d.rank==='boss'?4:d.rank==='elite'?2:1));const b=battleState(),loot=b.loot[f.id]??(b.loot[f.id]=[]),items=battleDropList(cid,`${core.day}:${f.id}:${key}`).concat(r13ExtraDrops(e,cid,`${core.day}:${f.id}:${key}`));for(const x of items)loot.push({...x,x:e.x,z:e.z,key:'loot'+(++b.serial)});battleSyncLoot(f);}
+function battleSave(){for(const f of fields.values()){if(f.wild||!f.enemies?.length)continue;const r=battleFloorRecord(f);for(const [k,e] of f.enemies.entries()){const key=e.key??String(k);if(!e.hp)r[key]={hp:0,deadDay:r[key]?.deadDay??core.day};else r[key]={hp:e.hp,deadDay:0};}}}
+function battleRestoreField(f){if(f.wild)return wildRestore(f);if(!f.enemies?.length)return;const b=battleState(),r=b.floors[f.id]??{};for(const [k,e] of f.enemies.entries()){const v=r[e.key??String(k)],d=BATTLE_DATA[e.cid??battleOld[e.kind]];if(!v){if(f.id!=='dungeon')battleResetEnemy(e,e.type.hp);continue;}const wait=d?.rank==='boss'?3:1;if(v.hp===0&&core.day-v.deadDay>=wait){delete r[e.key??String(k)];battleResetEnemy(e,e.type.hp);}else battleResetEnemy(e,Math.min(e.type.hp,v.hp));}battleSyncLoot(f);}
 function battleResetEnemy(e,hp){e.hp=hp;e.mode=hp>0?'free':'dead';e.clock=0;e.nextHit=.45;e.warning.visible=false;e.group.visible=hp>0;e.steps=[];e.x=e.home.x;e.z=e.home.z;e.heading=0;e.contribution={};e.frostUntil=0;animateActor(e,false,0);display(e);}
 function battleDaily(){const b=battleState();for(const [id,r] of Object.entries(b.floors))for(const [k,v] of Object.entries(r)){const f=fields.get(id),e=f?.enemies?.find((e,i)=>(e.key??String(i))===k),rank=e?.cid?BATTLE_DATA[e.cid]?.rank:(k==='boss'?'boss':'normal');if(v.hp>0||core.day-v.deadDay>=(rank==='boss'?3:1)){delete r[k];if(e)battleResetEnemy(e,e.type.hp);}}for(const f of fields.values())battleSyncLoot(f);}
 async function battleInitClips(){if(battleInit)return battleInit;battleInit=(async()=>{const [m,r,a,g,v,sword]=await Promise.all([load('d-melee'),load('combat-ranged'),load('d-dodge'),load('general'),load('move'),model('prop-sword')]);battleClips=Object.fromEntries([...m.animations,...r.animations,...a.animations,...g.animations,...v.animations].map(c=>[c.name,c]));const c=battleClips;heroClips??={cut0:c.Melee_1H_Attack_Slice_Diagonal,cut1:c.Melee_1H_Attack_Slice_Horizontal,cut2:c.Melee_1H_Attack_Chop,roll:c.Dodge_Forward,fall:c.Death_A,hit:c.Hit_A};if(!ruinSword){const weapon=sword.clone(true),d=dimensions(weapon);weapon.scale.setScalar(.93/d.size.length());weapon.position.set(0,-.012,0);const hand=playerRig.skin.getObjectByName('handslotr')??playerRig.skin.getObjectByName('handr');ruinSword=new T.Group();ruinSword.rotation.set(Math.PI/2,0,Math.PI/2);ruinSword.visible=false;ruinSword.add(weapon);hand.add(ruinSword);}await equipArcWand();return c;})().catch(e=>{battleInit=null;throw e;});return battleInit;}
@@ -4794,12 +4796,21 @@ function battleHeavy(){
 function battleReturn(){if(coreBusy)return;coreBusy=true;coreStop();const l=trailLinks.village.find(l=>l.to==='dungeon');const p=spawnFromLink(l);corePlace({id:'village',x:p.x,z:p.z,heading:0}).then(()=>{battleState().hire=null;coreToast('마을로 돌아왔습니다.');}).catch(console.error).finally(()=>{coreBusy=false;coreAutoSave();});}
 function battlePotion(){const b=battleState();if(!ruinActive()||ruinCombat.move||coreModal||transitionTimer||b.potionUntil>battleAbs())return;const k=core.inventory.findIndex(x=>x.id===b.potion&&!x.protected);if(k<0)return;const x=core.inventory[k];if(['P69','P70'].includes(x.id)){const e=battleTargets({range:5})[0];if(!e)return;const frost=x.id==='P70';battleLaunch(e,frost?'#99ddff':'#ff9b47',(frost?.85:1.2)*(.75+x.q/200),frost?'ice':'fire',frost);if(--x.n===0)core.inventory.splice(k,1);}else if(!lifeUse(k))return;b.potionUntil=battleAbs()+12;coreRender(true);}
 // Companion models are separate from the village's NPC objects.
-async function battleCreatePet(){const a=await load('combat-PinkBlob'),skin=a.scene,g=new T.Group();const d=dimensions(skin);g.add(skin);g.scale.setScalar(.62/d.size.y);skin.position.sub(new T.Vector3(d.center.x,d.box.min.y,d.center.z));const m=Object.fromEntries(a.animations.map(c=>[c.name,c]));const pet=makeActor({x:player.x,z:player.z,heading:0,steps:[],speed:6.8},{group:g,skin},{idle:m.Idle,walk:m.Walk});actors.add(g);g.visible=false;return pet;}
+async function battleCreatePet(){
+ const skin=pinkSlime(true),g=new T.Group();g.add(skin);g.name='뿌뿌';
+ const bounce=(name,time,jump)=>new T.AnimationClip(name,time,[
+  new T.NumberKeyframeTrack('.position[y]',[0,time*.23,time*.5,time*.77,time],[0,jump*.72,jump,jump*.72,0]),
+  new T.VectorKeyframeTrack('.scale',[0,time*.23,time*.62,time],[1.07,.86,1.07,.945,1.13,.945,.99,1.02,.99,1.07,.86,1.07])
+ ]);
+ g.scale.setScalar(.82);
+ const pet=makeActor({x:player.x,z:player.z,heading:0,steps:[],speed:6.8},{group:g,skin},{idle:bounce('idle',1.4,.055),walk:bounce('hop',.43,.42)});
+ actors.add(g);g.visible=false;return pet;
+}
 async function battleCreateAlly(id){const m=await character(profiles[id]);const a=makeActor({id,x:player.x,z:player.z,heading:player.heading,steps:[],speed:5.8,attack:0,wind:0,enemy:null},m,clips);actors.add(a.group);a.group.visible=false;return a;}
 function battleHire(id){if(!R13MERC){coreToast('용병 계약은 아직 열려 있지 않습니다.');return true;}const b=battleState(),tier=Math.max(1,Math.min(5,Math.ceil(life().main/9))),price=100+45*tier;if(b.hire||life().main<=8||![17,18,19].includes(id)||core.gold<price)return false;core.gold-=price;b.hire={id,until:battleAbs()+720,price,departed:false,hp:80+12*tier,max:80+12*tier};return true;}
 function battleDismiss(){const b=battleState();if(!b.hire)return false;if(!b.hire.departed)core.gold+=b.hire.price;b.hire=null;return true;}
 function battlePetCap(){return [12,18,24,24][life().workshop-1];}
-function battleCollect(f,auto=false){const b=battleState(),list=b.loot[f.id]??[],radius=auto?(coreCombat()?6:12):1.8,origin=auto&&battlePet?battlePet:player;let got=0;for(let i=0;i<list.length;){const o=list[i];if(Math.hypot(o.x-origin.x,o.z-origin.z)>radius||!direct(origin,o,.06,f)){i++;continue;}const success=auto?addStack(b.petBag,o.id,o.n,o.q,battlePetCap()):gainItem(o.id,o.n,o.q);if(!success){i++;continue;}list.splice(i,1);got++;coreToast((auto?'뿌뿌 · ':'')+ITEM_DATA[o.id].name+' +'+o.n);if(auto)break;}if(got)battleSyncLoot(f);return got;}
+function battleCollect(f,auto=false){const b=battleState(),list=f.wild?wildState(f).drops:b.loot[f.id]??[],radius=auto?(coreCombat()?6:12):1.8,origin=auto&&battlePet?battlePet:player;let got=0;for(let i=0;i<list.length;){const o=list[i];if(Math.hypot(o.x-origin.x,o.z-origin.z)>radius||!direct(origin,o,.06,f)){i++;continue;}const success=auto?addStack(b.petBag,o.id,o.n,o.q,battlePetCap()):gainItem(o.id,o.n,o.q);if(!success){i++;continue;}list.splice(i,1);got++;coreToast((auto?'뿌뿌 · ':'')+ITEM_DATA[o.id].name+' +'+o.n);if(auto)break;}if(got)battleSyncLoot(f);return got;}
 let sackTemplate;
 function groundSack(){
  if(sackTemplate)return sackTemplate.clone();
@@ -4829,9 +4840,9 @@ function groundSack(){
  sackTemplate=g;return g.clone();
 }
 function battleSyncLoot(f){
- if(!f?.enemies?.length)return;
+ if(!f?.wild&&!f?.enemies?.length)return;
  const bags=f.sacks??=new Map(), locations=new Map();
- for(const item of battleState().loot[f.id]??[])locations.set(item.x+','+item.z,item);
+ for(const item of f.wild?wildState(f).drops:battleState().loot[f.id]??[])locations.set(item.x+','+item.z,item);
  for(const [k,m] of bags)if(!locations.has(k)){m.removeFromParent();bags.delete(k)}
  for(const [k,o] of locations)if(!bags.has(k)){
   const g=groundSack();g.position.set(o.x,f.height?.(o.x,o.z)??0,o.z);
@@ -4882,11 +4893,11 @@ function swordPose(dt){
 }
 
 function battleFollow(a,x,z,dt,area){let dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz),moving=false;if(d>12){a.x=player.x;a.z=player.z;d=0;}if(d>.5){const before={x:a.x,z:a.z};if(direct(a,{x,z},.18,area)){slide(a,dx/d*Math.min(d,dt*a.speed),dz/d*Math.min(d,dt*a.speed),.18,area);a.steps=[];}else{a.pathDelay=(a.pathDelay??0)-dt;if(a.pathDelay<=0){a.pathDelay=.65;a.steps=route(a,{x,z},area);}if(a.steps.length)moveActor(a,dt);}moving=Math.hypot(a.x-before.x,a.z-before.z)>.002;if(moving)turnActor(a,a.x-before.x,a.z-before.z,dt);}a.group.position.set(a.x,areaHeight(a.x,a.z),a.z);a.group.rotation.y=a.heading;animateActor(a,moving,dt);}
-function battleCompanions(dt){const b=battleState(),f=ruinActive(),area=walkArea(),id=areaID(),unlocked=life().flags.slime||life().main>8;if(b.hire&&battleAbs()>=b.hire.until&&!coreCombat())b.hire=null;if(b.hire&&f)b.hire.departed=true;if(battleLoading===false&&((unlocked&&!battlePet)||(b.hire&&battleAlly?.id!==b.hire.id))){battleLoading=true;(async()=>{try{if(unlocked&&!battlePet)battlePet=await battleCreatePet();if(b.hire&&battleAlly?.id!==b.hire.id){if(battleAlly)actors.remove(battleAlly.group);battleAlly=await battleCreateAlly(b.hire.id);}}catch(e){console.error('companion',e);}finally{battleLoading=false;}})();}const changed=battleLastArea!==id;battleLastArea=id;for(const a of [battlePet,battleAlly])if(a&&changed){a.x=player.x;a.z=player.z;a.steps=[];a.wind=0;a.enemy=null;}if(battlePet){battlePet.group.visible=!!unlocked;const loot=f&&(b.loot[f.id]??[]).filter(o=>distanceFromHero(o)<(coreCombat()?6:12)&&direct(player,o,.06,f)).sort((a,c)=>distanceFromHero(a)-distanceFromHero(c))[0];let x=player.x-Math.sin(player.heading)*.95,z=player.z-Math.cos(player.heading)*.95;if(loot){x=loot.x;z=loot.z;}if(blocked(x,z,.18,area)){x=player.x;z=player.z;}if(unlocked){battleFollow(battlePet,x,z,dt,area);battlePet.collectWait=(battlePet.collectWait??0)-dt;if(f&&battlePet.collectWait<=0&&loot){if(battleCollect(f,true))battlePet.collectWait=2;}}}if(battleAlly){const a=battleAlly,h=b.hire;a.group.visible=!!h&&h.hp>0&&a.id===h.id;if(a.group.visible){let x=player.x+Math.cos(player.heading)*1.25,z=player.z-Math.sin(player.heading)*1.25;const enemy=f?.enemies.filter(e=>e.hp>0&&distanceFromHero(e)<5&&direct(player,e,.08,f)).sort((e,k)=>distanceFromHero(e)-distanceFromHero(k))[0];if(a.wind>0){a.wind-=dt;a.mixer.update(dt);if(a.wind<=0&&a.enemy?.hp>0&&Math.hypot(a.enemy.x-a.x,a.enemy.z-a.z)<(a.id===18?4.5:1.9)&&direct(a,a.enemy,.08,f)){h.contributed=true;const skill=a.id===18?'magic':'sword';battleDamage(a.enemy,Math.max(1,Math.round(battleFormula(a.enemy,1,skill)*(.82+.13*r06Growth(a.id)))),skill);battleFlash(a.enemy.x,a.enemy.z,.8,a.id===18?'#9db9ff':'#ffe1a4',.16,.35);}return;}a.attack=Math.max(0,a.attack-dt);if(enemy){const d=Math.hypot(enemy.x-a.x,enemy.z-a.z),reach=a.id===18?4:1.45;if(d<=reach&&direct(a,enemy,.08,f)&&a.attack<=0&&battleClips){a.heading=Math.atan2(enemy.x-a.x,enemy.z-a.z);a.group.rotation.y=a.heading;const clip=a.id===18?battleClips.Ranged_Magic_Shoot:battleClips.Melee_1H_Attack_Slice_Diagonal;animateOnce(a,clip);a.enemy=enemy;a.wind=.45;a.attack=2.3-.12*r06Growth(a.id);return;}if(d>reach){x=enemy.x+(a.x-enemy.x)*reach*.75/d;z=enemy.z+(a.z-enemy.z)*reach*.75/d;}else{x=a.x;z=a.z;}}if(blocked(x,z,.18,area)){x=player.x;z=player.z;}battleFollow(a,x,z,dt,area);}}}
+function battleCompanions(dt){const b=battleState(),f=ruinActive(),area=walkArea(),id=areaID(),unlocked=life().flags.slime||life().main>8;if(b.hire&&battleAbs()>=b.hire.until&&!coreCombat())b.hire=null;if(b.hire&&f)b.hire.departed=true;if(battleLoading===false&&((unlocked&&!battlePet)||(b.hire&&battleAlly?.id!==b.hire.id))){battleLoading=true;(async()=>{try{if(unlocked&&!battlePet)battlePet=await battleCreatePet();if(b.hire&&battleAlly?.id!==b.hire.id){if(battleAlly)actors.remove(battleAlly.group);battleAlly=await battleCreateAlly(b.hire.id);}}catch(e){console.error('companion',e);}finally{battleLoading=false;}})();}const changed=battleLastArea!==id;battleLastArea=id;for(const a of [battlePet,battleAlly])if(a&&changed){a.x=player.x;a.z=player.z;a.steps=[];a.wind=0;a.enemy=null;}if(battlePet){battlePet.group.visible=!!unlocked;const place=activeField?.wild?activeField:f,loot=place&&(place.wild?wildState(place).drops:b.loot[place.id]??[]).filter(o=>distanceFromHero(o)<(coreCombat()?6:12)&&direct(player,o,.06,place)).sort((a,c)=>distanceFromHero(a)-distanceFromHero(c))[0];let x=player.x-Math.sin(player.heading)*.95,z=player.z-Math.cos(player.heading)*.95;if(loot){x=loot.x;z=loot.z;}if(blocked(x,z,.18,area)){x=player.x;z=player.z;}if(unlocked){battleFollow(battlePet,x,z,dt,area);battlePet.collectWait=(battlePet.collectWait??0)-dt;if(place&&battlePet.collectWait<=0&&loot){if(battleCollect(place,true))battlePet.collectWait=2;}}}if(battleAlly){const a=battleAlly,h=b.hire;a.group.visible=!!h&&h.hp>0&&a.id===h.id;if(a.group.visible){let x=player.x+Math.cos(player.heading)*1.25,z=player.z-Math.sin(player.heading)*1.25;const enemy=f?.enemies.filter(e=>e.hp>0&&distanceFromHero(e)<5&&direct(player,e,.08,f)).sort((e,k)=>distanceFromHero(e)-distanceFromHero(k))[0];if(a.wind>0){a.wind-=dt;a.mixer.update(dt);if(a.wind<=0&&a.enemy?.hp>0&&Math.hypot(a.enemy.x-a.x,a.enemy.z-a.z)<(a.id===18?4.5:1.9)&&direct(a,a.enemy,.08,f)){h.contributed=true;const skill=a.id===18?'magic':'sword';battleDamage(a.enemy,Math.max(1,Math.round(battleFormula(a.enemy,1,skill)*(.82+.13*r06Growth(a.id)))),skill);battleFlash(a.enemy.x,a.enemy.z,.8,a.id===18?'#9db9ff':'#ffe1a4',.16,.35);}return;}a.attack=Math.max(0,a.attack-dt);if(enemy){const d=Math.hypot(enemy.x-a.x,enemy.z-a.z),reach=a.id===18?4:1.45;if(d<=reach&&direct(a,enemy,.08,f)&&a.attack<=0&&battleClips){a.heading=Math.atan2(enemy.x-a.x,enemy.z-a.z);a.group.rotation.y=a.heading;const clip=a.id===18?battleClips.Ranged_Magic_Shoot:battleClips.Melee_1H_Attack_Slice_Diagonal;animateOnce(a,clip);a.enemy=enemy;a.wind=.45;a.attack=2.3-.12*r06Growth(a.id);return;}if(d>reach){x=enemy.x+(a.x-enemy.x)*reach*.75/d;z=enemy.z+(a.z-enemy.z)*reach*.75/d;}else{x=a.x;z=a.z;}}if(blocked(x,z,.18,area)){x=player.x;z=player.z;}battleFollow(a,x,z,dt,area);}}}
 const guardKey=document.createElement('button');guardKey.id='swordSkill';guardKey.textContent='회전 베기';actionBar.append(guardKey);
 const battleSpellKeys=[0].map(i=>{const el=document.createElement('button');el.className='magic-key';el.hidden=true;el.onclick=()=>battleCast(battleState().spells[i]);actionBar.append(el);return el;});
 const potionKey=document.createElement('button');potionKey.className='magic-key';potionKey.hidden=true;potionKey.onclick=battlePotion;actionBar.append(potionKey);
-const pickKey=document.createElement('button');pickKey.id='battle-pickup';pickKey.textContent='줍기';pickKey.hidden=true;pickKey.onclick=()=>{const f=ruinActive();if(f&&!battleCollect(f))coreToast('가방이 가득 찼습니다.');};document.body.append(pickKey);
+const pickKey=document.createElement('button');pickKey.id='battle-pickup';pickKey.textContent='줍기';pickKey.hidden=true;pickKey.onclick=()=>{const f=activeField?.wild?activeField:ruinActive();if(f&&!battleCollect(f))coreToast('가방이 가득 찼습니다.');};document.body.append(pickKey);
 const petKey=document.createElement('button');petKey.id='battle-pet';petKey.textContent='뿌뿌';petKey.hidden=true;petKey.onclick=()=>battlePetPanel();document.body.append(petKey);
 function instantButton(el,fn){
  el.onpointerdown=e=>{if(e.button===0){e.preventDefault();fn()}};
@@ -4915,7 +4926,11 @@ const battlePrevAction=lifeAction;lifeAction=function(a,k){const b=battleState()
  if(a==='bladePick')b.swordSkill=k==='cleave'?'cleave':'spin';
  else if(battleMagic.some(d=>d.id===k&&battleSpellAllowed(d)))b.preferredSpell=k;
  r13SyncSpells();return battleSkillPanel();}if(a==='potionSlot'){if(ITEM_DATA[k]&&countItem(core.inventory,k))b.potion=k;return battleSkillPanel();}if(a==='hire')return battleHirePanel();if(a==='hireOne'){if(!battleHire(+k))coreToast('고용비 부족');return battleHirePanel();}if(a==='hireEnd'){battleDismiss();return battleHirePanel();}if(a==='petTake'||a==='petAll'){const indices=a==='petAll'?b.petBag.map((_,i)=>i).reverse():[+k];for(const i of indices){const x=b.petBag[i];if(x&&gainItem(x.id,x.n,x.q))b.petBag.splice(i,1);}return battlePetPanel();}if(a==='battleEnchant'){const [slot,id,t]=k.split(',');if(!battleEnchantChoice(slot,id,+t))coreToast('재료 또는 골드 부족');return renderEnhance();}return battlePrevAction(a,k);};
-function battleValidate(s){const b=s.life?.flags?.battle;if(!b)return;const fail=()=>{throw Error('전투 저장 데이터가 올바르지 않습니다.');},num=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max,validItem=x=>ITEM_DATA[x?.id]&&Number.isInteger(x.n)&&x.n>=1&&x.n<=stackCap(ITEM_DATA[x.id])&&Number.isInteger(x.q)&&x.q>=0&&x.q<=100;if(!b.floors||!b.loot||!Array.isArray(b.petBag)||b.petBag.length>[12,18,24,24][s.life.workshop-1]||!b.petBag.every(validItem)||!Array.isArray(b.spells)||b.spells.length>5||!b.spells.every(id=>battleMagic.some(d=>d.id===id))||!ITEM_DATA[b.potion]||!num(b.serial,0,1e12)||!num(b.deviceUntil,0,2e9)||!num(b.potionUntil,0,2e9))fail();for(const [id,rows] of Object.entries(b.floors)){if(id!=='dungeon'&&!battleFloors[id]||!rows||typeof rows!=='object'||Object.keys(rows).length>13)fail();for(const [key,v] of Object.entries(rows))if(!/^(?:[0-9]|1[01]|boss)$/.test(key)||!v||!num(v.hp,0,1845)||!num(v.deadDay,0,s.day))fail();}for(const [id,items] of Object.entries(b.loot)){if(id!=='dungeon'&&!battleFloors[id]||!Array.isArray(items)||items.length>100000)fail();for(const x of items)if(!validItem(x)||!num(x.x,-200,200)||!num(x.z,-200,200)||!/^loot\d+$/.test(x.key))fail();}if(b.hire&&(![17,18,19].includes(b.hire.id)||!num(b.hire.until,0,2e9)||!num(b.hire.hp,0,b.hire.max)||!num(b.hire.max,1,200)||!num(b.hire.price,0,325)||typeof b.hire.departed!=='boolean'))fail();}
+function battleValidate(s){const b=s.life?.flags?.battle;if(!b)return;const fail=()=>{throw Error('전투 저장 데이터가 올바르지 않습니다.');},num=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max,validItem=x=>ITEM_DATA[x?.id]&&Number.isInteger(x.n)&&x.n>=1&&x.n<=stackCap(ITEM_DATA[x.id])&&Number.isInteger(x.q)&&x.q>=0&&x.q<=100;for(const [zone,record] of Object.entries(s.life.flags.wildFields??{})){
+ if(!wildZones.has(zone)||!record||!num(record.until,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(record.down)||record.down.length>54||!record.down.every(k=>typeof k==='string'&&String(+k)===k&&Number.isInteger(+k)&&+k>=0&&+k<54))fail();
+ if(!Array.isArray(record.drops)||record.drops.length>100000||!record.drops.every(x=>validItem(x)&&['A17','A22'].includes(x.id)&&num(x.x,-200,200)&&num(x.z,-200,200)))fail();
+}
+if(!b.floors||!b.loot||!Array.isArray(b.petBag)||b.petBag.length>[12,18,24,24][s.life.workshop-1]||!b.petBag.every(validItem)||!Array.isArray(b.spells)||b.spells.length>5||!b.spells.every(id=>battleMagic.some(d=>d.id===id))||!ITEM_DATA[b.potion]||!num(b.serial,0,1e12)||!num(b.deviceUntil,0,2e9)||!num(b.potionUntil,0,2e9))fail();for(const [id,rows] of Object.entries(b.floors)){if(id!=='dungeon'&&!battleFloors[id]||!rows||typeof rows!=='object'||Object.keys(rows).length>13)fail();for(const [key,v] of Object.entries(rows))if(!/^(?:[0-9]|1[01]|boss)$/.test(key)||!v||!num(v.hp,0,1845)||!num(v.deadDay,0,s.day))fail();}for(const [id,items] of Object.entries(b.loot)){if(id!=='dungeon'&&!battleFloors[id]||!Array.isArray(items)||items.length>100000)fail();for(const x of items)if(!validItem(x)||!num(x.x,-200,200)||!num(x.z,-200,200)||!/^loot\d+$/.test(x.key))fail();}if(b.hire&&(![17,18,19].includes(b.hire.id)||!num(b.hire.until,0,2e9)||!num(b.hire.hp,0,b.hire.max)||!num(b.hire.max,1,200)||!num(b.hire.price,0,325)||typeof b.hire.departed!=='boolean'))fail();}
 function battleHitAlly(e,f){const h=battleState().hire,a=battleAlly;if(!h||!a||!a.group.visible||h.hp<=0)return false;const dx=a.x-e.x,dz=a.z-e.z,d=Math.hypot(dx,dz);if(d>=distanceFromHero(e)||d>e.type.range||Math.sin(e.heading)*dx+Math.cos(e.heading)*dz<.3*d||!direct(e,a,.08,f))return false;h.hp=Math.max(0,h.hp-Math.max(1,Math.round(e.type.atk*.68)));battleFlash(a.x,a.z,.8,'#f7a58f',.15,.4);if(h.hp<=0)coreToast(npcName(h.id)+' · 전투 불능');return true;}
 
 const PERSONAL_DATA={"N01-1":{"title":"길을 막는 상자","goal":"장터와 숙소 주변을 살펴 실제 공간 수요 확인.","lines":["아스게르: 장터 입구에 쌓아 둔 상자를 봤나? 밤마다 광부들이 저걸 의자 삼아 앉더군. 아침에는 상인이 자기 물건이라고 난리고.","키라: 장터를 넓히면 되는 거 아니에요?","아스게르: 넓힐 땅에 광부들 숙소를 지어 달라는 부탁이 먼저 들어왔네. 둘 다 마을에 필요한 사람들이지.","키라: 그럼 누구에게 얼마나 필요한지부터 알아보죠. 상자에 앉는 분들한테도 물어보고요."]},"N01-2":{"title":"장터의 사정","goal":"시그네·크누드·라스무스와 대화, 기존 구조 활용 대안 마련.","lines":["시그네: 손님이 다니는 길만 비워 주면 나는 좋아. 물건을 둘 자리는 꼭 바깥일 필요가 없거든.","크누드: 우린 일 끝나고 잠깐 앉을 곳이면 돼. 숙소에 남는 자리는 없나?","라스무스: 기존 처마 밑에 선반과 벤치를 놓으면 어떨까? 접히는 걸로 만들면 공간을 나눌 수 있지.","키라: 그럼 새로 땅을 쓰지 않아도 되네요. 촌장님에게 가져가 볼게요."]},"N01-3":{"title":"비가 와도 앉을 곳","goal":"정비에 필요한 제작품을 공급하고 완료 현장 확인.","lines":["아스게르: 이렇게 간단한 방법이 있었군. 회의에서는 다들 자기 자리가 필요하다는 말만 했거든.","키라: 자기 자리보다 무엇을 하는 자리인지가 중요했나 봐요.","아스게르: 잘 배웠네. 다음번엔 회의 전에 내가 장터를 한 바퀴 돌겠어.","키라: 그때 벤치에 앉아서 하세요. 제가 만든 방수 처리를 했으니까요."]},"N02-1":{"title":"바 뒤에 놓인 편지","goal":"티라와 옛 동료의 연락에 관해 대화.","lines":["티라: 편지는 읽고 버리면 되는데, 이건 벌써 세 번째 읽었어. 내가 글을 못 읽는 것도 아닌데 말이야.","키라: 좋은 소식이에요?","티라: 옛 동료들이 다시 모이자네. 예전 같으면 짐부터 꾸렸지. 그런데 요즘은 술통이 비어도 신경 쓰이거든.","키라: 다시 모이는 것과 다시 떠나는 건 다른 일이잖아요.","티라: …그렇네. 그 녀석들 얼굴은 보고 싶어."]},"N02-2":{"title":"그때 마셨던 술","goal":"옛 조리 기록을 확인, 기념 음료에 쓰일 제작품을 마련. 실제 음료 분류는 시스템 연동.","lines":["티라: 예전에 산 넘고 나면 이것부터 마셨거든. 맛은 별로였는데 뜨끈해서 좋았어.","키라: 맛이 별로였으면 이번에는 맛있게 만들어 봐요. 꼭 예전 그대로일 필요는 없잖아요.","티라: 네가 그 말을 하면 내가 늙은 사람이 된 것 같단 말이지. 좋다, 이번엔 좀 달게 해 보자."]},"N02-3":{"title":"마지막 한 잔은 집에서","goal":"펍의 재회 장면 참여, 티라의 선택 확인. 옛 동료는 배경 방문객 활용 가능.","lines":["티라: 오늘은 웃다가 배가 아프네. 옛날에 우리가 얼마나 엉망으로 다녔는지 기억나서 말이야.","키라: 다시 떠나고 싶어졌어요?","티라: 잠깐은. 그런데 손님들이 내일도 이 문으로 들어올 걸 생각하니까 여기 있는 게 좋더라.","키라: 그러면 그분들은 여기로 부르면 되겠네요.","티라: 맞아. 그 녀석들이 나한테 술값을 내게 되는 날이 올 줄이야."]},"N03-1":{"title":"깨진 쇠","goal":"파손 공구를 관찰해 결함 가설 세우기.","lines":["스벤: 저기 놔. 손대지 마. 깨진 부분을 봐야 하니까.","키라: 스벤 씨가 만든 거예요?","스벤: 그래. 그래서 더 기분이 나쁘지. 바위 탓인지 쇠 탓인지 아직 모르겠어.","키라: 사용한 광맥이 어떤 건지 같이 확인해 볼까요? 깨진 쇠만 보면 알기 어려울 수도 있고요."]},"N03-2":{"title":"쇠의 기억","goal":"사용 환경과 원재료 비교, 가공 보조품 제작 또는 비교 시험.","lines":["크누드: 같은 자리에서 예전 곡괭이는 버텼는데 새것은 부러졌어. 그렇다고 예전 것이 더 좋다는 건 아니고.","스벤: …내가 열을 너무 오래 줬나 보군.","키라: 그럼 같은 재료로 가공법만 바꿔 봐요. 이번엔 결과를 비교할 수 있게요.","스벤: 그러지. 나한테 설명하는 날이 올 줄은 몰랐는데."]},"N03-3":{"title":"장인의 서명","goal":"개선품 시험 완료, 실제 작업에 복귀.","lines":["스벤: 이번에는 오래 버텼어. 내가 만든 것 중에 처음으로 부러지는 게 기대됐던 물건이지.","키라: 왜요?","스벤: 어디까지 버티나 보고 싶었거든. 시험 결과도 좋았어. 네 이름을 작업 기록에 적어 두지.","키라: 공구에 새겨 주시는 건 아니에요?","스벤: 그건 내 물건이야. 네 물건에는 네가 새겨."]},"N04-1":{"title":"잘 팔린다던 물건","goal":"가게의 과잉 재고 확인.","lines":["시그네: 저 상자는 보지 마. 볼 때마다 내가 왜 그걸 주문했는지 기억나거든.","키라: 뭔데요? 멀쩡해 보이는데.","시그네: 예쁘고 싸고 손님들이 좋아할 줄 알았지. 그런데 광부들이 저런 걸 들고 일할 일이 없잖아.","키라: 다른 일을 하는 분에게는 필요할 수도 있죠. 물건이 문제인지 손님이 문제인지 알아봐요."]},"N04-2":{"title":"다른 손님","goal":"주민 수요를 확인, 기존 재고를 활용한 완성품 용도 제안.","lines":["라스무스: 이걸 작업장 정리함으로 쓰면 괜찮겠는데? 바닥이 미끄러운 것만 고치면.","키라: 제가 표면 처리를 해 볼게요. 원래 모양을 살리면서 용도를 바꾸면 되겠어요.","시그네: 새 물건을 사들이지 않고 팔 수 있다는 말이지? 아주 좋은 생각이야."]},"N04-3":{"title":"다시 비어가는 선반","goal":"가공된 완성품 확인 및 새 용도로 판매.","lines":["시그네: 봐, 저 상자가 벌써 절반은 없어졌어. 손님이 이게 원래 어디 쓰는 거냐고 묻더라.","키라: 뭐라고 했어요?","시그네: 지금 어디 쓰는지가 중요하다고 했지. 네 공방에도 하나 가져갈래? …돈은 받을게.","키라: 역시 시그네 씨네요."]},"N05-1":{"title":"오래된 표지판","goal":"폐쇄 갱도 현황과 감독의 입장 확인.","lines":["토르킬: 저 표지판은 함부로 옮기지 말게. 저 너머로 들어가지 말라는 뜻이야.","키라: 다른 분들이 다시 열어 달라고 한다던데요.","토르킬: 나도 알지. 일할 곳이 부족한 것은 사실이야. 그렇다고 한번 닫은 곳을 이유 없이 열 수는 없네.","키라: 안전한 자리만 확인할 방법은 없을까요?"]},"N05-2":{"title":"바위보다 먼저 사람","goal":"안전 지점에서 표본 및 구조 확인, 점검용 제작품 납품.","lines":["토르킬: 자네가 들어갈 수 있는 구간은 여기까지야. 이 선을 넘을 필요는 없네.","키라: 안쪽까지 확인해야 하는 건 줄 알았어요.","토르킬: 필요한 정보만 얻으면 돼. 무사히 돌아오는 게 일을 마친 거야.","키라: 그럼 이쪽을 조사하고 장비는 작업자에게 맡길게요."]},"N05-3":{"title":"다시 열린 작업 구역","goal":"감독이 지정한 안전 구간 정비 확인. 위험 폐쇄 유지.","lines":["토르킬: 일부 작업 구역은 다시 쓸 수 있겠어. 나머지는 그대로 닫아 두고.","키라: 전부 여는 건 아니군요.","토르킬: 그게 제대로 된 결과야. 내가 고집을 부리는 게 아니라 위험한 것과 쓸 수 있는 것을 구별해야 하니까.","키라: 다음에 광부들이 또 뭐라고 하면 저도 설명할게요."]},"N06-1":{"title":"느려진 손","goal":"크누드가 숨기는 작업 불편을 알아차리고 상담.","lines":["크누드: 요즘 새 곡괭이들은 왜 이리 무거워? 옛날 물건들은 그렇게 무겁지 않았는데.","키라: 스벤 씨는 오히려 가볍게 만들었다던데요.","크누드: …그래? 하하, 그럼 내 기억이 무거워졌나 보군.","키라: 손에 힘이 잘 들어가는지 한번 보죠. 손잡이만 바꿔도 다를 수 있어요."]},"N06-2":{"title":"손에 맞는 물건","goal":"스벤과 손잡이 개선품 제작, 크누드가 시험 사용.","lines":["스벤: 손 크기도 사람마다 달라. 공구를 사람에 맞추는 게 이상한 일은 아니야.","크누드: 예전엔 그런 거 없이도 하루 종일 일했어.","키라: 지금 편하게 일하는 게 손해는 아니잖아요. 후배들에게도 알려 줄 수 있고요.","크누드: …그래. 일단 한 번 써 보지 뭐."]},"N06-3":{"title":"돌을 읽는 사람","goal":"후배에게 작업 요령을 전하는 장면 확인, 개선품 전달.","lines":["크누드: 이 녀석이 돌을 엉뚱한 데서 두드리길래 말이야. 내가 옆에서 몇 번 알려 줬더니 나보다 빨리 캐더군.","키라: 기분 나쁘세요?","크누드: 처음엔. 그런데 생각해 보니 내가 그걸 알려 준 거잖아. 자랑해도 되는 거 아니겠어?","키라: 네. 그건 아주 많이 자랑하셔도 돼요."]},"N07-1":{"title":"작아진 수확","goal":"작물 상태와 밭의 변화 확인.","lines":["빌마: 이쪽 작물 봐. 모양은 멀쩡한데 수확량이 작년만 못해. 내가 일을 덜 한 것도 아닌데.","키라: 비료를 바꿔 봤어요?","빌마: 더 넣어도 봤지. 아네모네는 땅이 문제라고 하더라. 내가 땅을 모르는 사람처럼 말이야.","키라: 둘 다 맞는 말일 수 있잖아요. 조그만 시험 밭을 만들어 볼까요?"]},"N07-2":{"title":"작은 밭 두 개","goal":"시험 구역 비교, 합의된 농업용 제품 적용. 작물 성장 주기 존중, 기존 작물 손실 금지.","lines":["아네모네: 같은 씨앗이라도 이쪽과 저쪽 땅의 상태가 달라요.","빌마: 알았어. 이번에는 내가 평소 하던 방법하고 네가 말한 방법을 따로 해 볼게.","키라: 그러면 무엇 때문에 달라지는지 알 수 있겠어요. 결과 나오면 같이 확인해요."]},"N07-3":{"title":"종자를 남기는 날","goal":"시험 수확 결과 확인, 보존할 씨앗 및 재배법 정리.","lines":["빌마: 이 정도면 내년에도 심을 수 있겠어. 새 작물로 바꿔 버리면 쉬웠겠지만 이건 우리 밭에서 오래 키운 거거든.","키라: 맛은 어때요?","빌마: 그건 당연히 좋지. 다음에 네 작물과 비교해 볼까? 이번엔 내가 질 생각 없는데.","키라: 아직 끝난 게 아니네요."]},"N08-1":{"title":"빈 바구니","goal":"약초 공급 감소 현장 확인.","lines":["아네모네: 오늘은 꽃을 덜 가져왔어요. 상점에 오는 분들은 많이 찾는데 숲에서는 자꾸 줄어드네요.","키라: 채집하는 사람이 늘었나요?","아네모네: 네. 뿌리까지 가져가는 분들이 많아요. 지금은 잘 팔리겠지만 내년이 걱정돼요.","키라: 직접 키우면 어떨까요? 자라던 곳과 비슷한 환경을 만들 수 있을지 알아봐요."]},"N08-2":{"title":"뿌리가 좋아하는 자리","goal":"숲의 환경 비교 및 재배용 제품 준비. 개체의 무작위 드롭을 필수로 하지 않음.","lines":["비야르케: 여기 그늘이 오래 남아. 바닥은 비가 와도 물이 오래 고이지 않고.","아네모네: 그래서 저쪽에서는 잘 안 자랐나 봐요.","키라: 가게 뒤 시험 자리도 그렇게 바꿔 볼 수 있어요. 바로 크게 키우지는 말고요."]},"N08-3":{"title":"가게 뒤의 봄","goal":"첫 재배 성과 확인 및 공급 방법 합의.","lines":["아네모네: 새 잎이 나왔어요. 작지만 색이 아주 좋네요.","키라: 이걸로 물약을 만들어도 같은 품질이 나올까요?","아네모네: 확인해 봐야죠. 저는 아직 이 아이가 잘 자라는 것만으로도 좋아요.","키라: 그럼 재배법부터 적어 놓죠. 다음 잎은 제가 양보할게요."]},"N09-1":{"title":"뒤집힌 흙","goal":"농장 피해 흔적 확인.","lines":["빌마: 저기 봐. 밤새 밭을 뒤집어 놨어. 더 심해지기 전에 뭔가 해야 해.","비야르케: 발자국이 여러 종류야. 다 같은 동물은 아니군.","키라: 잡는 것부터 할 게 아니라 어디서 오는지 보면 되겠네요.","비야르케: 그래. 숲 쪽으로 와. 흙을 밟아 없애지 않게 조심하고."]},"N09-2":{"title":"먹이가 없던 자리","goal":"숲의 먹이터와 이동로 조사, 방책용 제작품 선정.","lines":["비야르케: 이 나무 밑에는 먹이가 많았는데 지금은 비었어. 밭이 가까우니 그쪽으로 갔겠지.","키라: 여기서 바로 잡는다고 다음번에 안 오는 건 아니겠네요.","비야르케: 맞아. 울타리 틈부터 막자. 필요한 사냥은 내가 할게."]},"N09-3":{"title":"아침의 밭","goal":"개선 방책 설치 및 피해 감소 확인.","lines":["빌마: 이번에는 바깥쪽 흙만 조금 파였어. 밭 안에는 안 들어왔고.","비야르케: 계속 봐야 해. 그래도 이쪽 길을 막은 건 잘했어.","키라: 두 분이 같이 이야기하니까 일이 빨리 끝났네요.","빌마: 저 사람이 말을 좀 많이 했으면 더 빨랐겠지.","비야르케: 필요한 말은 했어."]},"N10-1":{"title":"양팔로도 모자라","goal":"목격담을 듣고 낚시터 확인.","lines":["에스벤: 이번엔 정말 컸어. 내 양팔이 길었으면 설명하기 편했을 텐데 말이야.","키라: 지난번에는 배만큼 크다면서요.","에스벤: 배라고 다 같은 배는 아니지! 이번에는 물 위에 올라오는 걸 똑똑히 봤어.","키라: 그럼 어디였는지부터 알려 주세요. 크기는 가서 생각하고요."]},"N10-2":{"title":"수면 위의 흔적","goal":"어종과 물길 특징 조사, 적합한 낚시 장비·미끼 제작.","lines":["에스벤: 여기 물결이 달라. 보이지? 물 밑에 돌이 있어서 흐름이 갈라져.","키라: 큰 물고기가 좋아하는 자리예요?","에스벤: 종에 따라 달라. 아무리 큰 미끼를 써도 자리가 틀리면 안 물어. 자, 오늘은 여기서 기다려 보자."]},"N10-3":{"title":"크기는 비밀","goal":"지정 관측 또는 확보로 어종 기록, 실제 낚시 판정과 연결.","lines":["키라: 이게 그 물고기예요? 생각보다는 작은데요.","에스벤: 물속에서 보면 다르게 보이는 법이지. 그래도 처음 보는 녀석이야. 이건 정말 자랑할 만하잖아.","키라: 그럼 크기 말고 이름으로 자랑하세요.","에스벤: 좋다. 이름을 붙일 때 내 이름부터 넣자고."]},"N11-1":{"title":"손님이 안 쓰는 작업대","goal":"발명품의 사용 불편 확인.","lines":["라스무스: 여기 손잡이를 당기면 선반이 올라오고, 이쪽을 돌리면 그 아래에서 공구가 나와.","키라: 공구만 꺼내려면 몇 번을 움직여야 해요?","라스무스: …잠깐. 그 말 들으니까 내가 만든 게 조금 이상하게 느껴지는데.","키라: 제가 손님처럼 한 번 써 볼게요. 설명하지 말고 지켜봐 주세요."]},"N11-2":{"title":"덜어내기","goal":"실제 사용 결과 비교, 불필요한 부분 제거 및 필요한 제작품 준비.","lines":["라스무스: 저 손잡이를 빼면 구조가 단순해져. 근데 그러면 내가 밤새 생각한 기능이 하나 없어지잖아.","키라: 그 기능 때문에 제가 병을 넘어뜨렸어요.","라스무스: …알았어. 잘 만든 물건이 되려면 내가 만든 걸 잘 버릴 줄도 알아야겠지."]},"N11-3":{"title":"팔린 발명품","goal":"개선품 사용 확인, 주문 성과 공유.","lines":["라스무스: 손님이 아무 말 없이 쓰더라고. 처음엔 반응이 없어서 실망했어.","키라: 설명을 안 물어봤다는 뜻이잖아요.","라스무스: 그렇지! 나중에 생각해 보니 그게 칭찬이더라. 이번엔 납기도 지켰고.","키라: 시그네 씨가 제일 놀라겠네요."]},"N12-1":{"title":"그대로 남은 병","goal":"복용을 꺼리는 이유 확인.","lines":["이안테: 약은 처방한 만큼 나갔는데 빈 병이 안 돌아옵니다. 광부들에게 물었더니 집에 두었다는 사람이 많더군요.","키라: 맛이 이상해서 그런가요?","이안테: 효과는 확인했습니다. 다만 맛은… 저도 썩 좋아하지 않습니다.","키라: 선생님도 싫으세요? 그럼 바꿔 볼 이유가 충분하네요."]},"N12-2":{"title":"같은 효과, 다른 맛","goal":"검증 가능한 재료 조합 비교, 실제 약효 유지 확인. 사람에게 미검증품 사용 금지.","lines":["이안테: 맛을 바꾸면서 효능이 떨어지면 의미가 없습니다. 색이 예쁘다고 합격시키지도 않을 거고요.","키라: 알겠어요. 기본 효과가 같은 조합만 남기고 나머지는 제외할게요.","이안테: 좋습니다. 시험 결과를 같이 기록하죠. 이런 일은 저 혼자서는 잘 못합니다."]},"N12-3":{"title":"비어 있는 병","goal":"검증 완료품 납품 및 이용 확인.","lines":["크누드: 이번 것은 삼킬 때 얼굴을 찌푸릴 필요가 없더군. 그게 제일 좋아.","이안테: 복용량은 이전과 같습니다. 맛이 좋다고 더 마시는 건 안 됩니다.","키라: 하하, 이제는 그걸 걱정해야 하겠네요.","이안테: 실제로 먹는 약이 좋은 약입니다. 당신 덕분에 조금 나아졌군요."]},"N13-1":{"title":"틀렸을 리가 없는 종이","goal":"오래된 제조 기록과 실제 결과 대조.","lines":["테오프라스토스: 이 제조법은 내가 젊을 때 발표한 거라네. 틀렸을 리 없지.","키라: 그런데 여기 결과는 다르게 나왔어요.","테오프라스토스: 그럼 재료가 문제야. 옛날 재료와 요즘 재료가 같을 리 없으니까.","키라: 그럴 수도 있죠. 그럼 어느 조건에서 달라지는지 같이 알아봐요."]},"N13-2":{"title":"기록에 없는 조건","goal":"서로 다른 재료 조건을 비교해 결과 재현, 제조법 수정.","lines":["키라: 영감님이 기록한 재료는 이쪽 상태였을 가능성이 있어요. 이걸 쓰니까 같은 결과가 나왔거든요.","테오프라스토스: …그때 연구실에서는 그 상태의 재료만 구할 수 있었지. 그래서 다른 조건을 생각하지 못했군.","키라: 그러면 틀렸다기보다는 빠뜨린 거네요. 고치면 돼요."]},"N13-3":{"title":"두 개의 이름","goal":"수정 기록을 완성하고 공동 연구자로 인정.","lines":["테오프라스토스: 논문 첫 줄에 자네 이름을 넣었네. 내 이름보다 뒤지만 말이지.","키라: 순서가 중요해요?","테오프라스토스: 중요하지! …자네가 그런 질문을 하는 걸 보니 별로 안 중요할 수도 있겠군.","키라: 다음번에는 제 공방에서 연구하고 제 이름부터 쓸게요.","테오프라스토스: 흥. 그럼 내가 먼저 읽고 고쳐 주겠네."]},"N14-1":{"title":"비어 있는 칸","goal":"오래된 광산 장부의 기록 불일치 확인.","lines":["네펠리: 이 해에는 작업자가 더 많았다는 기록이 있는데 이름이 몇 개 빠져 있어요. 숫자는 남았는데 사람이 없네요.","키라: 오래돼서 잉크가 지워진 건가요?","네펠리: 아마 작성할 때부터 적지 않은 것 같아요. 당시 사람들 가운데 기억하는 분이 있는지 물어보고 싶어요.","키라: 크누드 씨와 촌장님부터 찾아볼게요."]},"N14-2":{"title":"기억하는 사람들","goal":"주민 기억과 유품/문서 교차 확인.","lines":["크누드: 저 사람은 이름 대신 별명으로 불렀어. 본명은 내가 잘 모르겠는데, 여기 있는 물건의 주인은 알아.","아스게르: 그 시절 다른 장부도 남아 있을 걸세. 일한 기록이 아니라 숙소에 들어온 기록이지.","키라: 서로 맞춰 보면 확인할 수 있겠네요. 기억이 다른 부분은 표시해 두고요."]},"N14-3":{"title":"이름을 남기다","goal":"검증된 이름만 추가, 불확실한 기록 구분.","lines":["네펠리: 아직 확인하지 못한 이름도 있어요. 하지만 이제는 왜 빈칸인지 적어 둘 수 있죠.","키라: 전부 채우지 않아도 괜찮아요?","네펠리: 없는 이름을 만들어 넣는 것보다는 낫습니다. 나중에 누군가 더 알게 될 수도 있고요.","키라: 그때 다시 같이 찾아봐요."]},"N15-1":{"title":"두 사람의 보고서","goal":"분담 보상 분쟁의 서로 다른 진술 확인.","lines":["프레야: 두 분이 같은 일을 자신이 했다고 주장합니다. 서류는 둘 다 그럴듯하고요.","키라: 누가 거짓말하는 건가요?","프레야: 반드시 그렇지는 않습니다. 보는 위치가 달랐을 수도 있죠. 현장에서 확인할 수 있는 정보부터 찾겠습니다.","키라: 제가 본 것이 있다면 말씀드릴게요."]},"N15-2":{"title":"보이지 않았던 일","goal":"실제 작업 기록 및 증거 확인, 역할 구분.","lines":["키라: 한 사람은 앞쪽에서 싸웠고 다른 사람은 돌아갈 길을 확보했어요. 둘 다 없었으면 어려웠을 것 같아요.","프레야: 보고서에는 앞에서 싸운 기록만 있군요. 길을 확보한 일은 어떻게 증명할 수 있을까요?","키라: 남긴 표시와 그 사람이 사용한 물건을 확인하면 될 것 같아요."]},"N15-3":{"title":"각자의 몫","goal":"증거에 따른 정산과 새 기록 방식 확인.","lines":["프레야: 두 사람 모두 동의했습니다. 이번부터는 역할별 기록을 따로 남기기로 했고요.","키라: 보상 때문에 싸운 사람들인데 같이 돌아갈까요?","프레야: 방금 펍으로 함께 가더군요. 술값은 누가 내는지까지 정해 드릴 필요는 없겠지요."]},"N16-1":{"title":"남은 접시","goal":"비싼 요리와 단골 수요의 차이 확인.","lines":["스텔리오스: 오늘의 특별 요리인데 반도 팔리지 않았어. 재료가 얼마나 좋은 건데!","키라: 맛이 없어서요?","스텔리오스: 그럴 리가! …광부들이 가격표만 보고 돌아가더군.","키라: 일 끝나고 매일 먹기엔 부담스러울 수도 있죠. 맛있고 든든한 평범한 음식은 어때요?"]},"N16-2":{"title":"평범한 재료의 시험","goal":"일반 재료의 조리·가공 완성품을 함께 검토. 요리 시스템 미정이면 공방 제조 가능한 조리 보조품으로 연결.","lines":["스텔리오스: 이런 재료는 매일 쓰던 것들이야. 특별한 요리가 나오겠어?","키라: 특별한 날 먹는 게 아니라 평범한 날에 맛있는 걸 만들자는 거잖아요.","스텔리오스: …좋아. 대신 맛을 포기하는 건 아니야. 내가 하는 장사니까."]},"N16-3":{"title":"빈 접시","goal":"정식 시험 판매와 단골 반응 확인.","lines":["스텔리오스: 오늘은 접시가 다 비었어. 한 녀석은 내일도 같은 게 있느냐고 물었지.","키라: 그게 좋은 평가 아닌가요?","스텔리오스: 최고급 식재료 얘길 한 번도 안 했는데 말이야. …하하, 내일은 양을 더 준비해야겠다."]},"N17-1":{"title":"끝내지 못한 일","goal":"비고의 이전 독립 탐사 실패 이야기를 듣고 현재 가능 목표 확인. 현재 계약의 배신 아님.","lines":["비고: 그건 내가 못한 게 아니야. 혼자서 문을 지탱하면서 반대쪽에 갈 수는 없잖아.","키라: 그럼 처음부터 둘이 갈 일이었네요.","비고: …그런 셈이지. 보고서에는 그렇게 쓰기 좀 민망하더라고.","키라: 다시 갈 거면 이번엔 역할부터 정해요. 제가 도울 수 있는지 알아보고요."]},"N17-2":{"title":"서로 다른 자리","goal":"공동 탐사에서 각자 맡은 역할 수행. 다중 스위치 등 시스템이 없으면 경계·조사 장면으로 대체 승인 필요.","lines":["비고: 내가 앞을 보고 있을게. 네가 확인해야 하는 건 저쪽이지?","키라: 네. 제가 끝났다고 말할 때까지 여기에 있어 주세요.","비고: 알았어. 괜히 멋있어 보이는 일은 안 할게. 오늘은 정말로."]},"N17-3":{"title":"두 사람의 보고","goal":"공동 성과 제출, 비고의 인식 변화.","lines":["비고: 프레야, 여기 기록은 키라가 확인한 거야. 내가 한 것하고 따로 적어 줘.","프레야: 오늘은 말씀하시기 전에 이미 구분해 두었습니다.","키라: 이번에는 보고서가 아주 짧게 끝났네요.","비고: 하하! …내가 앞에 섰다는 건 한 줄 정도 더 써도 되지 않나?"]},"N18-1":{"title":"반대되는 결과","goal":"칼리스타의 마법 관측 기록 확인.","lines":["칼리스타: 같은 주문인데 이쪽에서는 반응이 다르게 나와요. 처음에는 내가 틀렸다고 생각했거든요.","키라: 틀릴 수도 있죠.","칼리스타: 그게 재밌는 거예요! 어디가 틀렸는지 찾으면 새로운 조건을 알게 되잖아요.","키라: 그럼 장소와 재료를 한 번씩 바꿔서 비교해 봐요."]},"N18-2":{"title":"바꾼 것은 하나","goal":"서로 다른 조건의 관측을 비교, 나머지 조건 동일 유지.","lines":["칼리스타: 이번에는 장소만 바꿨어요. 전에는 재료도 같이 바꿔서 무엇 때문인지 알 수 없었죠.","키라: 결과가 다른 건 확실하네요. 그러면 처음 가설을 수정해야겠어요.","칼리스타: 네. 생각보다 기분이 좋네요. 잘못된 답을 하나 지웠으니까요."]},"N18-3":{"title":"빈칸이 없는 실험 기록","goal":"결과와 실패 조건을 기록, 연구 협업 지속.","lines":["칼리스타: 여기 성공한 결과, 여기 실패한 결과. 둘 다 기록했어요.","키라: 영감님이 보면 왜 이런 것까지 적느냐고 하실지도 몰라요.","칼리스타: 그러면 그분이 같은 실험을 두 번 안 하시게 될 거예요. 감사하셔야죠!"]},"N19-1":{"title":"소문 값","goal":"보물 위치에 관한 오래된 소문과 기존 기록 대조.","lines":["아킬레아스: 소문 하나에 돈을 줬는데, 듣고 나니 절반은 다들 아는 이야기더군. 그래도 절반이 맞으면 남는 장사야.","키라: 그 소문이 정말 보물 이야기인지 확인은 했어요?","아킬레아스: 아니. 그래서 지금부터 확인하는 거지. 네가 생각보다 더 깐깐하군."]},"N19-2":{"title":"아무것도 없는 상자","goal":"지정 지점 확인, 빈 상자의 주변 경로 정보 확보.","lines":["아킬레아스: …비었군. 이래서 남의 소문에 돈을 주면 안 돼.","키라: 여기에 보관함이 있었다는 건 사람들이 이쪽 길을 썼다는 뜻일 수도 있잖아요.","아킬레아스: 길 자체를 팔자는 말인가? 안전한 길을 찾는 사람은 꽤 있지.","키라: 정확하면요. 지도도 제대로 확인해야죠."]},"N19-3":{"title":"지도 한 장의 값","goal":"실제 경로 기록을 네펠리·길드와 검토, 발견 정보의 가치 확인.","lines":["아킬레아스: 생각보다 잘 팔릴 만한 정보더군. 빈 상자가 전혀 헛일은 아니었어.","네펠리: 출처를 제대로 남겼으니 나중에 대조할 수도 있겠네요.","아킬레아스: 이러다 내가 도적이 아니라 지도 상인이 되겠는데.","키라: 그게 나쁘지는 않잖아요?"]},"N20-1":{"title":"빈 수레","goal":"공급 지연의 원인과 실제 생산 여력 확인.","lines":["다프니: 수레가 비어 있으니 가볍고 좋겠다고 생각할 수도 있겠지. 장사하는 사람에게는 제일 비싼 수레야.","키라: 물건을 못 받으셨어요?","다프니: 공급처가 약속한 양을 못 만들었어. 그렇다고 공방 하나를 몰아붙여 봐야 다음 달에도 같은 일이 생기겠지.","키라: 먼저 실제로 만들 수 있는 물량부터 확인해 봐요."]},"N20-2":{"title":"약속을 줄이는 용기","goal":"여러 생산처의 가능 품목 확인, 합리적인 공급 계획 수립. 실제 생산 시 품질 기준 유지.","lines":["시그네: 이 물건은 내가 조금씩 구할 수 있어. 하지만 매번 같은 양은 어렵겠네.","키라: 제 공방에서 만들 수 있는 건 이쪽이에요. 다른 제품은 다른 곳에 부탁하는 게 낫고요.","다프니: 좋아. 많이 약속하는 것보다 지킬 수 있게 약속하는 게 중요하지. 거래처에도 그렇게 말하겠어."]},"N20-3":{"title":"채워진 수레","goal":"수정된 주문 계획과 실제 첫 납품 확인.","lines":["다프니: 이번에는 약속한 물건이 모두 들어왔어. 양은 전보다 적지만 다음번에도 믿을 수 있겠군.","키라: 그럼 나중에 조금씩 늘리면 되죠. 공방도 더 좋아질 테고요.","다프니: 맞아. 장사는 한 번에 크게 벌고 사라지는 일이 아니니까. 다음번에는 좋은 차를 가져오지."]}};
@@ -5125,7 +5140,7 @@ function r06EnemyTurn(f,e,dt,slots){if(!e.group.visible)return;if(e.mode==='dead
  if(e.mode==='stagger'){e.warning.visible=false;e.r06Attack=null;e.r06Dash=null;e.mixer.update(dt);if((e.clock-=dt)<=0){e.mode='free';e.nextHit=.45;}return;}
  if(e.mode==='strike'&&p){e.mixer.update(dt);e.clock-=dt;if(!e.hit){e.warning.material.opacity=.28+.25*Math.max(0,1-e.clock/p.wind);if(e.clock<=0){e.hit=true;r06Resolve(e,f,p);e.clock=.4;}}else if(e.r06Dash){const q=e.r06Dash,step=Math.min(q.left,dt*q.left/Math.max(dt,q.time));slide(e,Math.sin(q.heading)*step,Math.cos(q.heading)*step,.25,f);q.left-=step;q.time-=dt;if(q.time<=0||q.left<.01)e.r06Dash=null;display(e);}if(e.hit&&e.clock<=0){if(p.repeat>1){p.repeat--;p.x=e.x;p.z=e.z;p.heading=Math.atan2(target.x-e.x,target.z-e.z);e.heading=p.heading;e.clock=Math.max(.45,p.wind*.8);e.hit=false;animateOnce(e,e.motions.strike);r06Warn(e,p);display(e);}else{e.mode='recover';e.clock=p.recover;e.r06Attack=null;}}return;}
  if(e.mode==='recover'){e.warning.visible=false;animateActor(e,false,dt);if((e.clock-=dt)<=0){e.mode='free';e.nextHit=.15;}return;}
- e.nextHit-=dt;const inRoom=Math.hypot(player.x-e.home.x,player.z-e.home.z)<8.3;if(!inRoom&&d>14)return;const t=inRoom?target:e.home,dx=t.x-e.x,dz=t.z-e.z,len=Math.hypot(dx,dz);const reach=profile.range*(profile.kind==='bolt'?.92:profile.kind==='dash'||profile.kind==='line'?.85:.86);const ranged=profile.kind==='bolt';const used=f.enemies.filter(a=>a.mode==='strike'&&(r06Profile(a).kind==='bolt')===ranged).length;
+ e.nextHit-=dt;const inRoom=e.pack?e.pack.active:Math.hypot(player.x-e.home.x,player.z-e.home.z)<8.3;if(!inRoom&&d>14)return;const t=inRoom?target:e.home,dx=t.x-e.x,dz=t.z-e.z,len=Math.hypot(dx,dz);const reach=profile.range*(profile.kind==='bolt'?.92:profile.kind==='dash'||profile.kind==='line'?.85:.86);const ranged=profile.kind==='bolt';const used=f.enemies.filter(a=>a.mode==='strike'&&(r06Profile(a).kind==='bolt')===ranged).length;
  if(inRoom&&len<=reach&&e.nextHit<=0&&used<2&&ruinCombat.hp>0&&direct(e,t,.08,f)){e.heading=Math.atan2(dx,dz);e.r06Attack=r06Plan(e);e.mode='strike';e.clock=e.r06Attack.wind;e.hit=false;animateOnce(e,e.motions.strike);r06Warn(e,e.r06Attack);display(e);return;}
  let moving=false;if(len>.02){let vx=dx/len,vz=dz/len;if(inRoom&&ranged&&len<2){vx=-vx;vz=-vz;}else if(len< (inRoom?reach*.82:.22)){vx=0;vz=0;}if(inRoom&&e.cid==='C04'&&len<3&&len>reach){const sign=(Number(e.key)||0)%2?1:-1;const xx=vx;vx=.8*vx-.6*vz*sign;vz=.8*vz+.6*xx*sign;}const bx=e.x,bz=e.z;if(!f.enemies.some(a=>a!==e&&a.hp>0&&Math.hypot(e.x+vx*.38-a.x,e.z+vz*.38-a.z)<.56))slide(e,vx*profile.speed*dt,vz*profile.speed*dt,.22,f);moving=Math.hypot(e.x-bx,e.z-bz)>.001;turnActor(e,dx,dz,dt);}display(e);animateActor(e,moving,dt);}
 ruinEnemyTurn=r06EnemyTurn;
@@ -5516,7 +5531,7 @@ async function r12Prepare(f){if(f.r12Ready)return f;r12State();const old=f.lifeN
  f.r12Ready=true;f.r12NodeCount=f.lifeNodes.length;f.r12ByKind=Object.fromEntries([...new Set(f.lifeNodes.map(n=>n.kind))].map(k=>[k,f.lifeNodes.filter(n=>n.kind===k).length]));r12Refresh(f);return f;
 }
 const r12PrepareOriginal=lifePrepareField;
-lifePrepareField=async function(f){await r12PrepareOriginal(f);return r12Prepare(f);};
+lifePrepareField=async function(f){await r12PrepareOriginal(f);await r12Prepare(f);await wildPrepare(f);return f;};
 function r12Refresh(f=activeField){if(!f?.r12Ready)return;for(const n of f.lifeNodes){const on=r12Ready(n);if(n.sharedVisual)continue;r12NodeVisual(n,on);}for(const n of f.lifeNodes)if(n.sharedVisual)n.available=r12Ready(n)&&n.sharedTree.mesh.visible;}
 const r12RefreshOriginal=lifeRefreshField;
 lifeRefreshField=function(f=activeField){if(f?.r12Ready){r12Refresh(f);lifeUpdatePlots(f);r08RepairVisual(f).catch(console.error);}else r12RefreshOriginal(f);};
@@ -8031,6 +8046,221 @@ const r12NoteCSS=document.createElement('style');r12NoteCSS.textContent=`
 .r12-note-materials em{font:600 10px system-ui,sans-serif;color:#f8e7ca}
 .r12-repeat{color:#d7b67b!important;font-size:11px;max-width:110px;flex:none}
 `;document.head.append(r12NoteCSS);
+
+// Only engaged packs enter the combat loop.
+const wildZones=new Set(['outer','hunt','shadePath','shadeHunt','shadeDepth','g01','g02','g03']);
+function dustBody(){
+ const body=new T.Group(),random=rng(351);
+ const sphere=new T.SphereGeometry(1,24,16);
+ function oval(color,x,y,z,w,h,d){
+  const mesh=new T.Mesh(sphere,new T.MeshStandardMaterial({color,roughness:.74}));
+  mesh.position.set(x,y,z);mesh.scale.set(w,h,d);body.add(mesh);return mesh;
+ }
+ oval(0x211f32,0,.51,0,.52,.48,.48);
+ const coat=new T.InstancedMesh(new T.ConeGeometry(1,1,4),new T.MeshStandardMaterial({roughness:1}),620);
+ const pivot=new T.Object3D(),axis=new T.Vector3(0,1,0),normal=new T.Vector3();
+ for(let i=0;i<coat.count;i++){
+  const y=(i+.5)/coat.count*2-1,r=Math.sqrt(1-y*y),a=i*2.399963;
+  normal.set(Math.sin(a)*r,y,Math.cos(a)*r);
+  pivot.position.copy(normal).multiplyScalar(.496);pivot.position.x*=1.08;pivot.position.y+=.51;
+  normal.x+=random()*.4-.2;normal.y+=random()*.25;
+  pivot.quaternion.setFromUnitVectors(axis,normal.normalize());
+  pivot.scale.set(.033,.09+.105*random(),.032);pivot.updateMatrix();
+  coat.setMatrixAt(i,pivot.matrix);coat.setColorAt(i,new T.Color([0x161323,0x282539,0x373246,0x211d2f][i%4]));
+ }
+ body.add(coat);
+ for(const s of [-1,1]){
+  oval(0xfff8df,s*.183,.59,.481,.182,.199,.126);
+  oval(0x131020,s*.137,.584,.597,.063,.074,.033);
+  const glint=oval(0xffffff,s*.137-.016,.609,.629,.018,.021,.01);
+  glint.material.emissive.set(0xffffff);
+ }
+ return body;
+}
+function wildSafe(f,p){return trailLinks[f.id].some(l=>Math.hypot(p.x-l.x,p.z-l.z)<4.6)}
+
+// Sample only the connected component of the entrance. Prefer clearings by resources.
+function wildSites(f){
+ const entry=spawnFromLink(trailLinks[f.id][0]),start=nearest(entry,f);
+ const seen=new Set(start?[start]:[]);
+ for(const cell of seen)for(const n of cell.links)seen.add(n);
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const points=[...seen].filter(p=>!wildSafe(f,p)&&!blocked(p.x,p.z,.39,f));
+ const nodes=f.lifeNodes??[],sites=[],depth=['shadeDepth','g03'].includes(f.id)?2:['outer','g01'].includes(f.id)?0:1;
+ const candidates=points.filter((_,i)=>i%3===0).map(p=>({p,resource:nodes.reduce((d,n)=>Math.min(d,dist(n,p)),10)}));
+ for(let k=0;k<4+depth;k++){
+  const ranked=candidates.map(({p,resource})=>{
+   const gap=sites.reduce((d,s)=>Math.min(d,dist(p,s.center)),25);
+   return {p,gap,score:(k?Math.min(gap,15):-Math.abs(dist(entry,p)-6)*2)-Math.abs(resource-2.4)};
+  }).filter(v=>v.gap>7&&dist(entry,v.p)>4.8).sort((a,b)=>b.score-a.score);
+  for(const {p} of ranked){
+   const group=[p],near=points.filter(x=>dist(p,x)<3.25&&direct(p,x,.25,f)).sort((a,b)=>dist(p,a)-dist(p,b));
+   for(const x of near){
+    if(group.every(y=>dist(y,x)>1.23))group.push(x);
+    if(group.length>=7+depth)break;
+   }
+   if(group.length>=5){sites.push({center:p,group,members:[]});break}
+  }
+ }
+ return sites;
+}
+function wildClone(source){
+ const group=source.group.clone(),map=new Map();
+ function pair(a,b){map.set(a,b);a.children.forEach((child,i)=>pair(child,b.children[i]))}
+ pair(source.group,group);
+ for(const [a,b] of map)if(a.isSkinnedMesh){
+  const skeleton=a.skeleton.clone();skeleton.bones=a.skeleton.bones.map(bone=>map.get(bone));
+  b.bind(skeleton,a.bindMatrix);
+ }
+ return makeActor({cid:'C01',kind:'normal',motions:source.motions,warning:source.warning.clone(),steps:[],speed:2.1},{group,skin:map.get(source.skin)},source.motions);
+}
+async function wildPrepare(f){
+ if(!wildZones.has(f.id)||f.wild)return;
+ const packs=wildSites(f);if(!packs.length)return;
+ await battleInitClips();
+ const dust=!!minePlans[f.id],source=await battleActor('C01',packs[0].center,f,'wild');
+ source.skin.visible=false;source.group.add(dust?dustBody():pinkSlime());
+ source.group.name=dust?'먼지뭉치':'분홍 슬라임';
+ const size=dust?1:1.04,all=[];
+ for(const pack of packs)for(const p of pack.group){
+  const e=all.length?wildClone(source):source;
+  if(e!==source)f.group.add(e.group,e.warning);
+  e.home={x:p.x,z:p.z};e.key=String(all.length);e.pack=pack;
+  e.type={...source.type,hp:dust?38:32,atk:7,def:2,name:source.group.name};
+  e.baseScale=size*(.78+.23*lifeHash(f.id+':wild:'+e.key));e.dust=dust;
+  pack.members.push(e);all.push(e);
+ }
+ f.wild={packs,all};wildRestore(f);
+}
+function wildState(f){
+ const flags=life().flags;
+ return (flags.wildFields??={})[f.id]??={down:[],until:0,drops:[]};
+}
+function wildRestore(f){
+ const w=f.wild,state=wildState(f);f.enemies=[];
+ if(!state.until&&w.all.every(e=>state.down.includes(e.key)))state.down=[];
+ w.saveAfter=false;
+ for(const pack of w.packs){pack.active=false;pack.pending=!state.until&&!state.down.length&&pack.members.some(e=>distanceFromHero(e.home)<4)&&activeField===f}
+ for(const e of w.all){
+  battleResetEnemy(e,state.until||state.down.includes(e.key)?0:e.type.hp);
+  e.r06Attack=null;e.r06Dash=null;e.group.scale.setScalar(e.baseScale);
+  e.group.position.y=f.height(e.x,e.z);
+ }
+ battleSyncLoot(f);
+}
+function wildDefeat(f,e){
+ const w=f.wild,state=wildState(f);
+ if(state.down.includes(e.key))return;
+ state.down.push(e.key);w.saveAfter=true;
+ coreGain(3,(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword',2);
+ if(e.pack.members.every(x=>!x.hp)){
+  const id=e.dust?'A17':'A22';
+  state.drops.push({id,n:1,q:itemQuality(id,f.id+':'+core.day+':'+e.key,'sword'),x:e.x,z:e.z,key:'loot'+(++battleState().serial)});
+  battleSyncLoot(f);
+ }
+ if(w.all.every(x=>!x.hp)){
+  state.until=Date.now()+300000+Math.floor(Math.random()*180001);
+  state.down=[];
+ }
+}
+function wildTick(f,dt){
+ const w=f.wild,state=wildState(f),safe=wildSafe(f,player);
+ if(state.until&&Date.now()>=state.until&&!ruinCombat.move&&!battleShots.length){
+  state.until=0;state.down=[];
+  for(const pack of w.packs)pack.pending=true;
+ }
+ const busy=ruinCombat.move||battleShots.length,active=[];
+ for(const pack of w.packs){
+  if(pack.pending){
+   if(!safe&&pack.members.some(e=>distanceFromHero(e.home)<5.2)){for(const e of pack.members)e.group.visible=false;continue}
+   pack.pending=false;
+   for(const e of pack.members){battleResetEnemy(e,e.type.hp);e.r06Attack=null;e.r06Dash=null}
+  }
+  const live=pack.members.filter(e=>e.hp);
+  const close=live.some(e=>distanceFromHero(e)<5&&direct(player,e,.1,f));
+  if(!safe&&close)pack.active=true;
+  else if(!busy&&(safe||!live.length||distanceFromHero(pack.center)>8.5)){
+   if(pack.active)for(const e of live){
+    e.mode='free';e.r06Attack=null;e.nextHit=.7;e.warning.visible=false;
+    if(ruinCombat.target===e)ruinCombat.target=null;
+   }
+   pack.active=false;
+  }
+  for(const e of pack.members){
+   if(!e.group.visible)continue;
+   if(pack.active||!e.hp){active.push(e);continue}
+   const d=Math.hypot(e.home.x-e.x,e.home.z-e.z);
+   if(d>.05){const u=Math.min(1,dt*2/d);e.x+=(e.home.x-e.x)*u;e.z+=(e.home.z-e.z)*u}
+   e.heading=Math.atan2(player.x-e.x,player.z-e.z);display(e);
+   if(distanceFromHero(e)<15)animateActor(e,false,dt);
+  }
+ }
+ if(active.length||!busy)f.enemies=active;
+ if(!f.enemies.length){
+  if(w.engaged){ruinCombat.target=null;battleHeld=false;fieldClock=0}
+  if(w.saveAfter&&!coreCombat()){w.saveAfter=false;coreAutoSave()}
+ }
+ w.engaged=!!f.enemies.length;
+}
+function wildPose(f){
+ const t=performance.now()*.001;
+ for(const e of f.wild.all){
+  if(!e.group.visible)continue;
+  const phase=t*(e.pack.active?10:5)+Number(e.key)*2.4;
+  const hop=Math.max(0,Math.sin(phase)),bounce=e.mode==='strike'?.43:e.dust?.14:.28;
+  const s=e.baseScale*(e.hp?1:Math.min(1,Math.max(0,e.clock*2)));
+  const stretch=e.mode==='stagger'?.68:.92+.19*hop;
+  e.group.scale.set(s/Math.sqrt(stretch),s*stretch,s/Math.sqrt(stretch));
+  e.group.position.y=f.height(e.x,e.z)+(e.hp?hop*bounce:0);
+  if(e.dust)e.group.rotation.z=.12*Math.sin(phase);
+ }
+}
+function pinkSlime(pet=false){
+ const face=new T.Group();
+ const profile=new T.SplineCurve([[0,.018],[.28,.022],[.45,.07],[.555,.21],[.575,.39],[.53,.55],[.42,.68],[.24,.78],[.13,.85],[.052,.94],[.022,.956],[0,.956]].map(([r,y])=>new T.Vector2(r,y)));
+ // Translucent shell around a smaller pink core. No screen-space transmission pass.
+ const shape=new T.LatheGeometry(profile.getPoints(36),36);
+ const jelly=new T.MeshPhongMaterial({color:0xff86ae,emissive:0xb13d69,specular:0xfff3f7,shininess:62,transparent:true,opacity:.67,depthWrite:false});
+ jelly.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+   'float rim = pow(1.0 - clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),2.0);',
+   'outgoingLight += vec3(0.64,0.28,0.34)*rim;',
+   'diffuseColor.a += 0.24*rim;',
+   '#include <opaque_fragment>'
+  ].join('\n'));
+ };
+ const body=new T.Mesh(shape,jelly);body.scale.z=.94;face.add(body);
+ const coreMesh=new T.Mesh(shape,new T.MeshStandardMaterial({color:0xff94b6,emissive:0x99294e,roughness:.42}));
+ coreMesh.scale.set(.78,.75,.72);coreMesh.position.y=.046;face.add(coreMesh);
+ const round=new T.SphereGeometry(1,16,12);
+ const ink=new T.MeshBasicMaterial({color:0x291529}),shine=new T.MeshBasicMaterial({color:0xfffaff});
+ const rose=new T.MeshStandardMaterial({color:0xff5578,emissive:0xb32b47,roughness:.7});
+ function dot(mat,x,y,z,w,h,d){
+  const m=new T.Mesh(round,mat);m.position.set(x,y,z);m.scale.set(w,h,d);face.add(m);return m;
+ }
+ for(const s of [-1,1]){
+  const eye=dot(ink,s*.215,.517,.482,.067,.087,.048);
+  eye.rotation.set(-.26,s*.38,0);
+  dot(shine,s*.215-.015,.551,.524,.016,.018,.012);
+  dot(rose,s*.313,.385,.454,.092,.044,.018).rotation.y=s*.56;
+ }
+ const gloss=new T.MeshBasicMaterial({color:0xfff6fa,transparent:true,opacity:.77,depthWrite:false});
+ const gleam=dot(gloss,-.255,.717,.215,.087,.032,.026);
+ gleam.rotation.set(-.78,-.61,.38);gleam.renderOrder=2;
+ dot(gloss,-.36,.652,.204,.023,.022,.023).renderOrder=2;
+ if(pet){
+  const ribbon=new T.MeshStandardMaterial({color:0x52d7ed,emissive:0x154960,roughness:.35});
+  for(const sign of [-1,1]){
+   dot(ribbon,.263+.108*sign,.816,.192,.121,.086,.064).rotation.z=sign*.47;
+   dot(ribbon,.263+.065*sign,.722,.209,.045,.105,.028).rotation.z=sign*.51;
+  }
+  dot(new T.MeshStandardMaterial({color:0xffc84c,emissive:0x995300,metalness:.25,roughness:.22}),.26,.786,.258,.074,.077,.069);
+  dot(ink,.26,.756,.32,.015,.018,.011);
+ }
+ const path=new T.CatmullRomCurve3([[-.139,.407],[-.126,.367],[-.075,.357],[0,.391],[.075,.357],[.126,.367],[.139,.407]].map(([x,y])=>new T.Vector3(x,y,.545-.89*x*x)));
+ face.add(new T.Mesh(new T.TubeGeometry(path,26,.009,6,false),ink));
+ return face;
+}
 
 const vaultMode=0;
 main().catch(error=>{status.textContent='마을을 불러오지 못했습니다.';console.error(error);});

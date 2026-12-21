@@ -182,7 +182,9 @@ function update(dt){
   }
  }
  if(!(ruinActive()&&ruinCombat.move)&&walkIntoTrail())return;
+ if(activeField?.wild)wildTick(activeField,dt);
  const fighting=stepRuin(dt);
+ if(activeField?.wild)wildPose(activeField);
  Object.assign(playerRig,{x:player.x,z:player.z,heading:player.heading});
  display(playerRig);combatOffset(dt);if(ruinCombat.move?.kind==="roll")rollPose(ruinCombat.move);if(!fighting){animateActor(playerRig,moving,dt);relaxShoulders(moving,dt);}
  if(activeField)moveWildlife(activeField,dt);

@@ -153,7 +153,7 @@ fieldKey.id='fieldKey';fieldHint.id='fieldHint';fieldKey.hidden=fieldHint.hidden
 fieldKey.setAttribute('aria-label','행동');document.body.append(fieldKey,fieldHint);
 let fieldChoice=null,fieldHeld=null,fieldClock=0,fieldPress=null;
 function nearLoot(f){
- return f?.enemies?.length&&battleState().loot[f.id]?.some(o=>distanceFromHero(o)<1.8&&direct(player,o,.06,f));
+ return f&&(f.wild?wildState(f).drops:battleState().loot[f.id])?.some(o=>distanceFromHero(o)<1.8&&direct(player,o,.06,f));
 }
 function chooseFieldAction(f){
  if(!f){
