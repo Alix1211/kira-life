@@ -1,5 +1,5 @@
 // R10 · unified workshop interface. Existing recipes, quality and transaction costs remain authoritative.
-let r10Chain=false,r10ShowLocked=false,r10Expanded=new Set(),r10History=[],r10Picks={},r10LastRecipe='',r10Section='recipe';
+let r10Chain=true,r10ShowLocked=false,r10Expanded=new Set(),r10History=[],r10Picks={},r10LastRecipe='',r10Section='recipe';
 const r10Esc=v=>htmlSafe(String(v??''));
 const r10RecipeList=()=>Object.values(ITEM_DATA).filter(i=>i.inp&&!r12ResearchHidden(i));
 function r10ResetChoices(){r10Picks={};r10Expanded.clear();wsCatalysts=[];wsTraits=[];}
@@ -7,7 +7,7 @@ function r10Sources(id){
  const areas=ITEM_DATA[id]?.src?[ITEM_DATA[id].src]:[];const label=k=>typeof trailLabel!=='undefined'&&trailLabel[k]?trailLabel[k]:({outer:'마을 외곽',shadePath:'그늘 숲길',shadeDepth:'깊은 숲',river:'은물내',lake:'달그림자 호수',farm:'농장',g01:'초급 광산',g02:'중급 광산',g03:'마정석 광산'}[k]??k);
  for(const [k,rows] of Object.entries(nodeSpec))if(rows.some(r=>r[0]===id))areas.push(label(k)+' 채집');
  for(const [k,rows] of Object.entries(fishSites))if(rows.some(r=>r[2].some(x=>x[0]===id)))areas.push(label(k)+' 낚시');
- for(const name of ['시그네','스텔리오스','에스벤','스벤','빌마'])if(stockFor(name).some(x=>x.id===id))areas.push(name+' 상점');
+ for(const name of ['시그네','스텔리오스','에스벤','스벤','빌마','아네모네','라스무스','비야르케','이안테','테오프라스토스','다프니'])if(stockFor(name).some(x=>x.id===id))areas.push(name+' 상점');
  if(['A19','A20','A21'].includes(id))areas.push('수렵');
  if(['A57','A58','A59','A60','A61','A62','A63','A64'].includes(id))areas.push(({A57:'큰 바위 채석',A58:'나무 벌목·쓰러진 나무 해체',A59:'숲의 들꽃 채집',A60:'숲버섯 채집',A61:'목재 폐품 회수',A62:'금속 폐품 회수',A63:'천 폐품 회수',A64:'도기 파편 회수'})[id]);
  for(const m of Object.values(BATTLE_DATA))if(String(m.drops??'').match(new RegExp('\\b'+id+'\\b')))areas.push(m.name+' 전리품');
@@ -31,7 +31,7 @@ wsOptions=function(){
 };
 wsCurrentPlan=function(i){
  let opts=wsOptions(),p=craftPlan(i.id,wsBatch,core,opts);
- const target=0; // Material selection belongs to the player; order quality remains visible.
+ const target=Math.max(wsOrder?.item===i.id?wsOrder.q:0,r09QuestQuality(i.id));
  if(wsMode!=='precise'&&target&&p.rootOutputs.some(x=>x.q<target)){try{const high={...opts,high:true},better=craftPlan(i.id,wsBatch,core,high);if(better.rootOutputs.every(x=>x.q>=target)){p=better;opts=high;}}catch(_){}}
  r09QualityCheck(i.id,p);p.r10Options=opts;return p;
 };
@@ -41,7 +41,7 @@ function r10Status(i){
  try{r09QualityCheck(i.id,craftPlan(i.id,1,core,{auto:true,chain:true}));return {label:'연쇄 제작 가능',cls:'chain'}}catch(e){return {label:/품질|요구 Q/.test(e.message)?'품질 부족':/피로|시간|공간/.test(e.message)?'작업 제한':'재료 부족',cls:'no'}}
 }
 function r10Tabs(on){return '<nav class="k-tabs r10-tabs">'+k14Tab('r10Recipe','제조법',on==='recipe','craft')+k14Tab('r10Experiment','가마솥 실험',on==='experiment','craft')+k14Tab('wsFacility','시설',on==='facility','facility')+(r13Gate(12,15)?k14Tab('wsRefinePanel','장비 개량',on==='refine','craft'):'')+(r07ChargeAvailable()?k14Tab('charge','마나 충전',on==='charge','charge'):'')+'</nav>';}
-function r10LockedReason(i){const need=R13.tierSkill[i.t-1],teacher=/^P\d+$/.test(i.teacher)?ITEM_DATA[i.teacher]?.name:'';return '연금술 숙련 '+need+(teacher?' · '+teacher+' 제작 필요':'')+' · 메인 의뢰로 해금될 수 있음';}
+function r10LockedReason(i){const need=R13.tierSkill[i.t-1],teacher=/^P\d+$/.test(i.teacher)?ITEM_DATA[i.teacher]?.name:'';return (R13.skillOf(i)==='craft'?'제작 숙련 ':'연금술 숙련 ')+need+(teacher?' · '+teacher+' 제작 필요':'')+' · 메인 의뢰로 해금될 수 있음';}
 function r10TreeNode(id,need,path,root,depth=0){
  const i=ITEM_DATA[id],have=r10Available(id,root),open=r10Expanded.has(path),short=have<need;
  const available=i.inp&&recipeAllowed(i),sub=!!i.inp;

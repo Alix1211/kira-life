@@ -84,7 +84,7 @@ const r07Charged=(id,n)=>core.equipment.device?.id===id&&(core.equipment.device.
 const r07Core=()=>core.inventory.find(x=>ITEM_DATA[x.id]?.cat==='코어'&&(x.charge??0)>=8);
 const r07Grant=(id,n,q=45,meta={})=>mainSupply(id,n,q,meta);
 const r07Begin=mainBegin;mainBegin=function(n){const l=life(),m=l.main;if(l.started)return true;if(!r07Begin(n))return false;if(m===18)l.quest.chargeStart=l.charges;return true;};
-const r07Check=mainCheck;mainCheck=function(m){const l=life(),q=l.quest;if(m===12)return !!q.review&&Object.keys(l.crafted).filter(id=>l.crafted[id]>0&&ITEM_DATA[id]?.cat!=='중간재').length>=2;if(m===13||m===28)return !!q.mineVisited&&!!q.dungeonVisited;if(m===17)return !!l.crafted.P55&&!!l.crafted.P56;if(m===18)return l.charges>=(q.chargeStart??0)+2&&!!q.discharge;if(m===20)return core.equipment.device?.id==='P59';if(m===22)return core.equipment.device?.id==='P62';if(m===31)return !!q.structure;if(m===27)return l.orderHistory.slice(q.baselineOrders??0).some(o=>o.paid>0&&o.t>=2);if(m===30)return !!l.flags.deepSample;if(m===43)return !!l.flags.warehouse;return r07Check(m);};
+const r07Check=mainCheck;mainCheck=function(m){const l=life(),q=l.quest;if(m===12)return !!q.review;if(m===13||m===28)return !!q.mineVisited&&!!q.dungeonVisited;if(m===17)return !!l.crafted.P55&&!!l.crafted.P56;if(m===18)return !!q.discharge;if(m===20)return core.equipment.device?.id==='P59';if(m===22)return core.equipment.device?.id==='P62';if(m===31)return !!q.structure;if(m===27)return l.orderHistory.some(o=>o.paid>0&&o.t>=2);if(m===30)return !!l.flags.deepSample;if(m===43)return !!l.flags.warehouse;return r07Check(m);};
 const r07Allowed=lifeFieldAllowed;lifeFieldAllowed=function(id){const l=life();if(id==='b07'&&(l.main===28&&l.started||l.main===29))return true;return r07Allowed(id);};
 // M27: guaranteed catalogued middle-tier commission, no random daily refresh or expiry softlock.
 const r07Order=ORDER_DATA.find(o=>o.id==='O04-04');
@@ -307,7 +307,7 @@ const r12Recipes={
  P135:{name:'들꽃 향유',cat:'생활품',el:'풍',inp:{A59:3,A08:1,P03:1},effect:'향기로운 생활용품 · 판매와 재료 축적'},
  P136:{name:'목재 수리 부품',cat:'생활품',el:'토',inp:{A58:2,P02:1,P07:1},effect:'공방 설비 수리·판매용 부품'}
 };
-for(const [id,r] of Object.entries(r12Recipes)){const v=Object.entries(r.inp).reduce((n,[k,q])=>n+ITEM_DATA[k].v*q,0);ITEM_DATA[id]={id,t:1,gate:2,out:1,v,teacher:'키라',...r};}
+for(const [id,r] of Object.entries(r12Recipes)){const v=Math.ceil(Object.entries(r.inp).reduce((n,[k,q])=>n+ITEM_DATA[k].v*q,0)*1.2);ITEM_DATA[id]={id,t:1,gate:2,out:1,v,teacher:'키라',...r};}
 const r12Recycle=[
  {id:'wood',from:'A61',n:2,to:'A03',out:3,label:'목재 분류',minutes:6},
  {id:'cloth',from:'A63',n:2,to:'A04',out:2,label:'섬유 회수',minutes:6},
