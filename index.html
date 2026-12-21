@@ -8218,20 +8218,19 @@ function wildPose(f){
 function pinkSlime(pet=false){
  const face=new T.Group();
  const profile=new T.SplineCurve([[0,.018],[.28,.022],[.45,.07],[.555,.21],[.575,.39],[.53,.55],[.42,.68],[.24,.78],[.13,.85],[.052,.94],[.022,.956],[0,.956]].map(([r,y])=>new T.Vector2(r,y)));
- // Translucent shell around a smaller pink core. No screen-space transmission pass.
+ // A single jelly surface, with view-dependent density and a narrow glossy rim.
  const shape=new T.LatheGeometry(profile.getPoints(36),36);
- const jelly=new T.MeshPhongMaterial({color:0xff86ae,emissive:0xb13d69,specular:0xfff3f7,shininess:62,transparent:true,opacity:.67,depthWrite:false});
+ const jelly=new T.MeshPhongMaterial({color:0xff93b3,emissive:0xc24b77,specular:0xfff3f7,shininess:62,transparent:true,opacity:.94,depthWrite:false});
  jelly.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
-   'float rim = pow(1.0 - clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),2.0);',
-   'outgoingLight += vec3(0.64,0.28,0.34)*rim;',
-   'diffuseColor.a += 0.24*rim;',
+   'float facing = clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);',
+   'float rim = pow(1.0-facing,3.0);',
+   'outgoingLight += vec3(0.74,0.39,0.46)*rim;',
+   'diffuseColor.a = 0.52 + 0.43*smoothstep(0.0,0.88,facing) + 0.16*rim;',
    '#include <opaque_fragment>'
   ].join('\n'));
  };
  const body=new T.Mesh(shape,jelly);body.scale.z=.94;face.add(body);
- const coreMesh=new T.Mesh(shape,new T.MeshStandardMaterial({color:0xff94b6,emissive:0x99294e,roughness:.42}));
- coreMesh.scale.set(.78,.75,.72);coreMesh.position.y=.046;face.add(coreMesh);
  const round=new T.SphereGeometry(1,16,12);
  const ink=new T.MeshBasicMaterial({color:0x291529}),shine=new T.MeshBasicMaterial({color:0xfffaff});
  const rose=new T.MeshStandardMaterial({color:0xff5578,emissive:0xb32b47,roughness:.7});
