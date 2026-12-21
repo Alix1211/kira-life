@@ -61,8 +61,21 @@ function wardrobe(rig, model, originalBody) {
     return piece;
   }
 
-  mesh('Blouse',[[.66,.256,.193,.004,.025],[.75,.235,.164,.01,.014],[.84,.229,.172,.034,.01],[.97,.29,.184,.074,.015],[1.06,.339,.174,.065,.012],[1.135,.352,.15,.019,.015],[1.185,.27,.14,.004,0],[1.23,.175,.126,.008,0],[1.26,.143,.117,.006,0],[1.265,.004,.004,0,0]],satin);
-  mesh('Collar',[[1.174,.238,.147,.025,0],[1.203,.184,.14,.019,0],[1.256,.147,.125,.01,0]],chestLinen,{range:[-1.20,1.20]});
+  mesh('Shoulders',[[.94,.262,.159,.043,.009],[1.046,.302,.174,.055,.008],[1.126,.332,.154,.023,.009],[1.18,.28,.127,.012,0],[1.23,.148,.118,.01,0],[1.32,.12,.11,.01,0],[1.33,.001,.001,0,0]],'#f4bd96');
+  // Follow the same chest weights along the bodice and its scalloped border.
+  const bodice=[[.933,.285,.203,.049,.01],[.99,.318,.208,.059,.016],[1.055,.342,.193,.053,.017],[1.103,.345,.172,.028,.018]];
+  const neckline=(piece,lace)=>{
+   const p=piece.geometry.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const a=((i%41)/40-.5)*2*Math.PI,s=Math.sin(a),c=Math.max(0,Math.cos(a));
+    const rise=(p.getY(i)-.933)/.17;
+    p.setY(i,p.getY(i)+rise*(.027*s*s-.092*c**9)+(lace&&i>=41?.012*Math.cos(20*a):0));
+    p.setZ(i,p.getZ(i)+rise*c*(.048+.045*Math.sin(2*a)**2));
+   }
+   piece.geometry.computeVertexNormals();
+  };
+  neckline(mesh('Violet bodice',bodice,satin),false);
+  neckline(mesh('Lace',[[1.077,.355,.193,.048,.021],[1.11,.353,.18,.035,.022]],chestLinen,{range:[-Math.PI,Math.PI]}),true);
   const fall=[[.285,.413,.287,.013,.046,.041],[.302,.412,.288,.015,.047,.041],[.35,.41,.28,.016,.051,.036],[.456,.389,.263,.018,.058,.028],[.55,.343,.238,.013,.045,.018],[.654,.276,.195,.012,.023,.01],[.762,.234,.17,.008,.005]];
   mesh('Full skirt',fall,skirt,{skirt:true});
   mesh('Woven hem',fall.slice(0,2).map(([y,w,d,f,b,p])=>[y+.003,w+.005,d+.004,f,b,p]),edgeColor,{skirt:true});
@@ -127,6 +140,7 @@ function wardrobe(rig, model, originalBody) {
       for(let i=0;i<original.length;i+=3) {
         const face=[original[i],original[i+1],original[i+2]];
         if (face.every(index => removedFaceDetails.has(index))) continue;
+        if(face.every(j=>j>=482&&j<=594))continue;
         cut.push(...face);
       }
       o.geometry.setIndex(cut);
@@ -139,16 +153,17 @@ function wardrobe(rig, model, originalBody) {
       }
       for(let i=0;i<p.count;i++) {
         const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
-        if(hair(i) && Math.abs(x)>.115 && Math.abs(x)<.335 && y>1.665 && y<1.842 && z>.327) {
-          const center=1.765-.065*(Math.abs(x)-.13);
-          p.setY(i,center+(y-center)*.32);
-        }
+        if(hair(i)||y>=1.585)continue;
+        const lower=1-T.MathUtils.smoothstep(y,1.24,1.585);
+        const corner=T.MathUtils.smoothstep(Math.abs(x),.07,.34);
+        const lip=y>1.38&&y<1.485&&z>.39&&Math.abs(x)<.16;
+        p.setXYZ(i,x*(1-.154*lower)*(lip?.76:1),y+lower*(.025+.018*corner),z-.019*lower);
       }
       p.needsUpdate=true;o.geometry.computeVertexNormals();
 
     }
     if(/Arm/.test(o.name)) {
-      recolor(6,0,'#e6aceb','#98599f');recolor(7,0,'#e3abe4','#94539c');
+      recolor(6,0,'#f8cbab','#efb18d');recolor(7,0,'#e8b2ec','#995ca5');
       recolor(1,1,'#f2c178','#925438');recolor(7,2,'#743e4a','#432533');
       recolor(3,0,'#f6c392','#cd8d69');
     }
