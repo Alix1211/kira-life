@@ -145,3 +145,8 @@ Chrome 테스트에서 4곳 미끼·어획, 특수 낚시, 들꽃 채집, 저장
 - 후속 수정. 뿌뿌와 숲 슬라임 내부 모델 제거. 한 겹 반투명 셰이더로 변경하고 공방과 숲 렌더링 및 8구역 회귀 시험 통과. 최종 Kira-Wild.html 65,128,529 bytes.
 - 키라 외형 f1b1d88. 채택된 정면 초상화 기준. 대각선 시안 제외. 기존 Ranger 뼈대 유지, 단발·꽃핀·눈·코르셋·물약병. Chrome 정면·측면·후면 렌더와 걷기·검격·회피·작업 행렬 검사. Kira-Violet.html 65,133,477 bytes.
 - Kira-Violet2.html 65,134,451 bytes. 키라 턱·눈썹·입 및 어깨선과 레이스 수정. 기존 모션 4종 행렬 검사, 정면·측면 Chrome 렌더 확인.
+
+## Android 첫 설치판 1.0.0 · f2f5d70
+- com.kanegame.kira / versionCode 1 / 최소 API 26, target 35. android/build.ps1 실행. 로컬 키는 사용자 .android/kira-release 외부 보관, 동일 키 필수. DPAPI 암호는 현재 Windows 사용자에 종속. 후속 버전은 versionCode 증가.
+- WebView로 dist/web을 APK에 내장. 미리보기 제외. KiraAlchemyLife_R12 IndexedDB와 기존 스키마 1 사용. PC와 분리. 수동 JSON 백업 및 파일 선택 지원. Drive 자동 동기화 및 ZIP 업데이트 미포함.
+- Kira-1.0.0.apk 48,116,453 bytes. v2·v3 서명과 zipalign 통과. 추출 파일만 사용한 모바일 Chrome에서 본편 첫날, 일시중지 이벤트 자동 저장 및 새로고침 이어하기 확인. 실기기 설치·성능·파일 선택 미검증.
