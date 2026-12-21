@@ -4527,11 +4527,11 @@ function battlePercent(x,id){return x?.enchant===id?battleEnLevel(x)*.03:0;}
 function battleFormula(e,mul,skill,element=''){const st=coreStats(),x=core.equipment.weapon,phys=skill==='sword';const trait=x?.enchant&&enchantData[x.enchant]?.slot==='weapon'?battleEnLevel(x)*.03:0;const resist=['C08','C09'].includes(e.cid)?(element==='fire'?.85:element==='ice'?1.15:1):['C11','C12','C21'].includes(e.cid)?(element==='fire'?1.15:element==='ice'?.85:1):1;return Math.max(1,Math.round((phys?st.atk+(x?0:3):st.magic)*mul*(1+core.skills[skill].level/400)*(1+Math.min(.12,trait))*100/(100+e.type.def)*resist));}
 function battleDevice(id){const b=battleState(),d=core.equipment.device;if(d?.id!==id||(d.charge??0)<8||b.deviceUntil>battleAbs())return false;d.charge-=8;b.deviceUntil=battleAbs()+5;return true;}
 function battleIncoming(amount,e){const x=core.equipment.body;let mul=1-Math.max(...['head','body','feet'].map(k=>battlePercent(core.equipment[k],'EN03')));const dx=(e?.x??player.x)-player.x,dz=(e?.z??player.z)-player.z,front=(!e||Math.sin(player.heading)*dx+Math.cos(player.heading)*dz>=Math.hypot(dx,dz)*.3);const cost=Math.max(1,10-Math.max(x?.enchant==='EN04'?battleEnLevel(x):0,workshopTrait(x,'견고')));if(battleGuard&&front&&core.st>=cost){core.st-=cost;coreStDelay=1.25;mul*=.3;battleFlash(player.x,player.z,1,'#ffecd2',.15,.45);if(battleClips?.Melee_Block_Hit){animateOnce(playerRig,battleClips.Melee_Block_Hit);ruinCombat.move={kind:'guardhit',elapsed:0,total:.24};}}else if(battleShield>0){battleShield=0;mul*=.75;battleFlash(player.x,player.z,1,'#e8c384',.25,.5);}else if(!battleGuard&&battleDevice('P98')){mul*=.7;battleFlash(player.x,player.z,1,'#c8dafa',.20,.5);}return Math.max(1,Math.round(amount*100/(100+coreStats().def)*mul));}
-function battleResetTransient(){arcEvents.length=0;recoil=null;battleGuard=false;battleHeld=false;clearTimeout(battleHoldTimer);battleShield=0;battleCooldown={};battleShots.forEach(q=>battleHide(q.fx));battleShots=[];battleEffects.forEach(q=>battleHide(q.fx));battleEffects=[];battleLastArea='';}
+function battleResetTransient(){spellMarks.clear();arcEvents.length=0;recoil=null;battleGuard=false;battleHeld=false;clearTimeout(battleHoldTimer);battleShield=0;battleCooldown={};battleShots.forEach(q=>battleHide(q.fx));battleShots=[];battleEffects.forEach(q=>battleHide(q.fx));battleEffects=[];battleLastArea='';}
 function battleDamage(e,amount,skill='sword'){if(e.hp<=0)return;e.contribution??={sword:0,magic:0};e.contribution[skill]=(e.contribution[skill]??0)+Math.min(e.hp,amount);hitRuinEnemy(e,amount);}
 function battleDropList(cid,seed){const d=BATTLE_DATA[cid];if(!d)return [];const out=[];for(const [part,segment] of d.drops.split(/\s*[+;]\s*/).entries()){const a=/(A\d\d)×(\d+)/.exec(segment);if(!a)continue;const g=/M(\d+)/.exec(segment),chance=/(\d+)%/.exec(segment);if(chance&&lifeHash(seed+':'+part)>=+chance[1]/100)continue;out.push({id:a[1],n:+a[2],q:itemQuality(a[1],seed+':'+part,'sword')});}return out;}
 function battleFloorRecord(f){const b=battleState();return b.floors[f.id]??(b.floors[f.id]={});}
-function battleDeath(e){const f=ruinActive();if(!f)return;const cid=e.cid??battleOld[e.kind],d=BATTLE_DATA[cid];if(!d)return;const r=battleFloorRecord(f),key=e.key??String(f.enemies.indexOf(e));if(r[key]?.deadDay===core.day)return;r[key]={hp:0,deadDay:core.day};life().kills++;spellDiscovery();r13Clear(f,e,d);const skill=(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword';coreGain((8+5*d.t)*(d.rank==='boss'?10:d.rank==='elite'?3:1),skill,(6+2*d.t)*(d.rank==='boss'?4:d.rank==='elite'?2:1));const b=battleState(),loot=b.loot[f.id]??(b.loot[f.id]=[]),items=battleDropList(cid,`${core.day}:${f.id}:${key}`).concat(r13ExtraDrops(e,cid,`${core.day}:${f.id}:${key}`));for(const x of items)loot.push({...x,x:e.x,z:e.z,key:'loot'+(++b.serial)});battleSyncLoot(f);}
+function battleDeath(e){const f=ruinActive();if(!f)return;const cid=e.cid??battleOld[e.kind],d=BATTLE_DATA[cid];if(!d)return;const r=battleFloorRecord(f),key=e.key??String(f.enemies.indexOf(e));if(r[key]?.deadDay===core.day)return;r[key]={hp:0,deadDay:core.day};life().kills++;r13Clear(f,e,d);spellDiscovery(cid);const skill=(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword';coreGain((8+5*d.t)*(d.rank==='boss'?10:d.rank==='elite'?3:1),skill,(6+2*d.t)*(d.rank==='boss'?4:d.rank==='elite'?2:1));const b=battleState(),loot=b.loot[f.id]??(b.loot[f.id]=[]),items=battleDropList(cid,`${core.day}:${f.id}:${key}`).concat(r13ExtraDrops(e,cid,`${core.day}:${f.id}:${key}`));for(const x of items)loot.push({...x,x:e.x,z:e.z,key:'loot'+(++b.serial)});battleSyncLoot(f);}
 function battleSave(){for(const f of fields.values()){if(!f.enemies?.length)continue;const r=battleFloorRecord(f);for(const [k,e] of f.enemies.entries()){const key=e.key??String(k);if(!e.hp)r[key]={hp:0,deadDay:r[key]?.deadDay??core.day};else r[key]={hp:e.hp,deadDay:0};}}}
 function battleRestoreField(f){if(!f.enemies?.length)return;const b=battleState(),r=b.floors[f.id]??{};for(const [k,e] of f.enemies.entries()){const v=r[e.key??String(k)],d=BATTLE_DATA[e.cid??battleOld[e.kind]];if(!v){if(f.id!=='dungeon')battleResetEnemy(e,e.type.hp);continue;}const wait=d?.rank==='boss'?3:1;if(v.hp===0&&core.day-v.deadDay>=wait){delete r[e.key??String(k)];battleResetEnemy(e,e.type.hp);}else battleResetEnemy(e,Math.min(e.type.hp,v.hp));}battleSyncLoot(f);}
 function battleResetEnemy(e,hp){e.hp=hp;e.mode=hp>0?'free':'dead';e.clock=0;e.nextHit=.45;e.warning.visible=false;e.group.visible=hp>0;e.steps=[];e.x=e.home.x;e.z=e.home.z;e.heading=0;e.contribution={};e.frostUntil=0;animateActor(e,false,0);display(e);}
@@ -4635,7 +4635,7 @@ function arcChain(d,mul){
   else arcBolt(xyz(e,2.7),e,i*.045);
   arcSweep(e,'bolt',.94,Math.PI,1,false,true);
   arcBurst(e,'bolt',.63);origin=xyz(e,.85);prev=e;
-  battleDamage(e,battleFormula(e,mul*.86**i,'magic'),'magic');
+  markSpell(e,'bolt');battleDamage(e,battleFormula(e,mul*.86**i,'magic'),'magic');
  }
 }
 // One reusable gradient strip batch for blades, wind and expanding shock fronts.
@@ -4696,6 +4696,15 @@ function arcTick(dt){
   arcBatch.instanceMatrix.setUsage(T.DynamicDrawUsage);arcBatch.frustumCulled=false;scene.add(arcBatch);
  }
  arcBatch.count=0;
+ for(const [e,m] of spellMarks){
+  if(e.hp<=0||m.until<=battleClock){spellMarks.delete(e);continue}
+  const t=battleClock*5,fade=Math.min(1,(m.until-battleClock)*3);
+  for(let i=0;i<3;i++){
+   const a=t+i*2.094,p=xyz(e,.53+.18*Math.sin(a));
+   p.x+=.45*Math.cos(a);p.z+=.45*Math.sin(a);
+   arcBit(p,hues[m.el][1],.07*fade,.17*fade,.07*fade);
+  }
+ }
  if(arcWand?.visible){
   const a=ruinCombat.move,d=battleMagic.find(d=>d.id===a?.id);
   if(d){
@@ -4731,6 +4740,28 @@ function battleCast(id){const d=battleMagic.find(x=>x.id===id),f=ruinActive();if
 function battleRelease(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive();if(!d||!f||(!arcPreview()&&core.mp<d.mp))return;const e=a.aim;if(d.range&&(!e?.hp||distanceFromHero(e)>d.range||!direct(player,e,.08,f)))return;if(!arcPreview())core.mp-=d.mp;battleCooldown[d.id]=battleClock+d.cd;const mul=d.mul*(d.id!=='MG04'&&battleDevice('P118')?1.2:1);battleFlash(player.x,player.z,.9,d.color,.18,.38);if(d.id==='MG04'){battleShield=6;battleFlash(player.x,player.z,.85,d.color,.25,.65);return;}if(d.id==='MG03'){for(const x of battleTargets(d).filter(e=>Math.cos(Math.atan2(e.x-player.x,e.z-player.z)-player.heading)>=.707).slice(0,2)){battleDamage(x,battleFormula(x,mul,'magic'),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}battleLaunch(e,d.color,mul,d.id==='MG01'?'fire':'ice',d.id==='MG02');}
 function battleLaunch(e,color,mul,element,frost,spell=false){const fx=battleGetFX(color,.23),dx=e.x-player.x,dz=e.z-player.z,dist=Math.max(.01,Math.hypot(dx,dz));if(fx)fx.position.set(player.x,.75,player.z);battleShots.push({fx,x:player.x,z:player.z,dx:dx/dist,dz:dz/dist,t:.6,e,mul,element,frost,color,spell});}
 function battleShotTick(dt){const f=ruinActive();for(let i=battleShots.length-1;i>=0;i--){const p=battleShots[i],old={x:p.x,z:p.z};p.t-=dt;p.x+=p.dx*dt*12;p.z+=p.dz*dt*12;if(p.fx)p.fx.position.set(p.x,.75,p.z);if(!f||p.t<=0||!direct(old,p,.06,f)){if(!hit&&f)arcBurst(p,p.element);battleHide(p.fx);battleShots.splice(i,1);continue;}const e=f.enemies.find(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<.58&&direct(old,e,.06,f));if(e){battleDamage(e,battleFormula(e,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[e.cid]?.rank==='normal'&&(e.frostUntil??0)<=battleClock&&e.hp){e.mode='stagger';e.clock=1;e.frostUntil=battleClock+5;}battleFlash(e.x,e.z,.8,p.color,.22,.42);battleHide(p.fx);battleShots.splice(i,1);}}}
+// One finisher consumes one live elemental effect. Splash never primes another hit.
+const spellMarks=new Map();
+function markSpell(e,el){
+ if(hues[el])spellMarks.set(e,{el,until:battleClock+2.4});
+}
+function triggerSpellCut(hits,f){
+ const e=hits.find(x=>spellMarks.get(x)?.until>battleClock);
+ if(!e)return;
+ const {el}=spellMarks.get(e);spellMarks.delete(e);
+ if(el==='ice'||el==='earth'){
+  arcEruption(e,el,1.1);
+  return e;
+ }
+ const radius=el==='fire'?2.6:2;
+ arcSweep(e,el,radius,Math.PI,1,true,true);
+ if(el==='wind'||el==='bolt')core.st=Math.min(coreStats().st,core.st+6);
+ for(const x of f.enemies){
+  if(x===e||x.hp<=0||Math.hypot(x.x-e.x,x.z-e.z)>radius||!direct(e,x,.06,f))continue;
+  arcBurst(x,el,.55);
+  battleDamage(x,battleFormula(x,el==='fire'?.64:.38,'magic',el),'magic');
+ }
+}
 function swordImpact(a,f){
    const finish=a.chain===2,r=a.heavy?(a.cleave?5:3.45):(finish?2.45:1.85);
    const cosine=a.heavy?(a.cleave?.52:-1):(finish?-.16:.46);
@@ -4741,7 +4772,8 @@ function swordImpact(a,f){
     return e.hp>0&&d<=r&&(dot>=cosine||d<.26)&&direct(player,e,.06,f);
    }).sort((e,b)=>distanceFromHero(e)-distanceFromHero(b)).slice(0,a.heavy?16:finish?7:3);
    if(a.heavy)arcWave("blade",r,!!a.cleave);
-   let power=a.damage;if(hits.length&&a.heavy&&battleDevice('P62')){power=2;life().quest.deviceHit=true;}for(const e of hits){battleDamage(e,ruinDamage(e,power),'sword');battleFlash(e.x,e.z,1,'#ffe1a4',.15,.35);}
+   const shattered=(finish||a.heavy)&&triggerSpellCut(hits,f);
+   let power=a.damage;if(hits.length&&a.heavy&&battleDevice('P62')){power=2;life().quest.deviceHit=true;}for(const e of hits){if(e.hp<=0)continue;battleDamage(e,ruinDamage(e,power+(e===shattered?.9:0)),'sword');battleFlash(e.x,e.z,1,'#ffe1a4',.15,.35);}
 }
 function skillLocked(){
  const a=ruinCombat.move;
@@ -5110,11 +5142,11 @@ battleShotTick=function(dt){const f=ruinActive();for(let i=battleShots.length-1;
   if(p.spell)arcEruption(hit,p.element,radius);
   for(const other of f.enemies){
   if(other!==hit&&other.hp>0&&Math.hypot(hit.x-other.x,hit.z-other.z)<=radius&&direct(hit,other,.06,f)){
-   battleDamage(other,battleFormula(other,p.mul*(p.spell&&fire?.58:.48),'magic',p.element),'magic');arcBurst(other,p.element,.52);
+   if(p.spell)markSpell(other,p.element);battleDamage(other,battleFormula(other,p.mul*(p.spell&&fire?.58:.48),'magic',p.element),'magic');arcBurst(other,p.element,.52);
   }
  }
  }
- battleDamage(hit,battleFormula(hit,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[hit.cid]?.rank==='normal'&&(hit.frostUntil??0)<=battleClock&&hit.hp){hit.mode='stagger';hit.clock=1;hit.frostUntil=battleClock+5;hit.warning.visible=false;}battleFlash(hit.x,hit.z,.8,p.color,.22,.42);}if(p.fx)p.fx.position.set(p.x,.75,p.z);if(hit||!f||p.t<=0||!direct(old,p,.06,f)){battleHide(p.fx);battleShots.splice(i,1);}}};
+ if(p.spell)markSpell(hit,p.element);battleDamage(hit,battleFormula(hit,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[hit.cid]?.rank==='normal'&&(hit.frostUntil??0)<=battleClock&&hit.hp){hit.mode='stagger';hit.clock=1;hit.frostUntil=battleClock+5;hit.warning.visible=false;}battleFlash(hit.x,hit.z,.8,p.color,.22,.42);}if(p.fx)p.fx.position.set(p.x,.75,p.z);if(hit||!f||p.t<=0||!direct(old,p,.06,f)){battleHide(p.fx);battleShots.splice(i,1);}}};
 const r06Reset=battleResetTransient;battleResetTransient=function(){const cds=battleCooldown;r06Reset();battleCooldown=cds;for(const q of r06EnemyBolts)battleHide(q.fx);r06EnemyBolts.length=0;for(const q of r06DamageLabels){q.t=0;q.el.style.display='none';}if(r06Trail)r06Trail.visible=false;r06TrailSamples=[];for(const f of fields.values())for(const e of f.enemies??[]){if(e.hp>0&&['strike','recover','stagger'].includes(e.mode)){e.mode='free';e.nextHit=.6;}e.warning.visible=false;e.r06Attack=null;e.r06Dash=null;}};
 const r06Tick=battleTick;battleTick=function(dt){r06Tick(dt);if(coreModal||coreBusy||transitionTimer||document.hidden)return;r06EnemyProjectiles(dt);r06SwordTrail(dt);r06Numbers(dt);};
 // Preserve encounter progression and reward contracts across save and field changes.
@@ -5593,27 +5625,34 @@ battleRelease=function(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive(
   if(!cone&&['fire','ice','earth'].includes(d.el))arcEruption(player,d.el,r);
  }
  if(d.kind==='shield'){arcWave('earth',1.25);battleShield=6;battleFlash(player.x,player.z,.85,d.color,.25,.65);return;}
- if(d.kind==='cone'){for(const x of battleTargets(d).filter(t=>Math.cos(Math.atan2(t.x-player.x,t.z-player.z)-player.heading)>=.6).slice(0,10)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}
- if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,14)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
+ if(d.kind==='cone'){for(const x of battleTargets(d).filter(t=>Math.cos(Math.atan2(t.x-player.x,t.z-player.z)-player.heading)>=.6).slice(0,10)){markSpell(x,d.el);battleDamage(x,battleFormula(x,mul,'magic',el),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}
+ if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,14)){markSpell(x,d.el);battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
  const aim=e?.hp>0?e:{x:player.x+5*Math.sin(player.heading),z:player.z+5*Math.cos(player.heading)};
  battleLaunch(aim,d.color,mul,d.el,!!d.frost,true);};
 // Studying a page permanently reduces its weapon requirement. Normal unlocks still work.
 const spellBooks=[
- {title:'잿불의 서',kills:3,ids:['MG05','MG06'],items:['A58','A60']},
- {title:'서리의 서',kills:6,ids:['MG07','MG08'],items:['A57','A59']},
- {title:'산들바람의 서',kills:9,ids:['MG09','MG10'],items:['A59','A58']},
- {title:'바위의 서',kills:12,ids:['MG11','MG12'],items:['A57','A60']}
+ {title:'잿불의 서',boss:'C22',ids:['MG05','MG06'],items:['A58','A60']},
+ {title:'서리의 서',boss:'C21',ids:['MG07','MG08'],items:['A57','A59']},
+ {title:'산들바람의 서',boss:'C20',ids:['MG09','MG10'],items:['A59','A58']},
+ {title:'바위의 서',boss:'C19',ids:['MG11','MG12'],items:['A57','A60']}
 ];
 function spellStudied(id){return life().flags.spellStudies?.[id]===true}
 function spellEnchantNeed(d){return Math.max(1,d.lv-(spellStudied(d.id)?1:0))}
-function spellDiscovery(){
- const book=spellBooks.find(b=>b.kills===life().kills);
- if(book)coreToast(book.title+' 발견 · 공방 실험 노트에서 연구하세요');
+function spellFound(book){
+ const floor=Object.keys(battleFloors).find(k=>battleFloors[k].includes(book.boss));
+ return !!life().flags.grimoires?.[book.boss]||!!battleState().cleared?.[floor]||book.ids.some(spellStudied);
+}
+function spellDiscovery(cid){
+ const book=spellBooks.find(b=>b.boss===cid);
+ if(!book||life().flags.grimoires?.[cid])return;
+ (life().flags.grimoires??={})[cid]=true;
+ coreToast(book.title+' 발견');
 }
 function spellStudyPlan(book,page){
  const id=book.ids[page],cost=[[book.items[0],page?5:3],[book.items[1],page?3:2]];
  if(spellStudied(id))return {status:'연구 완료'};
- if(life().kills<book.kills)return {status:'몬스터 처치 '+life().kills+' / '+book.kills};
+ if(!spellFound(book))return {status:BATTLE_DATA[book.boss].name};
+ if((core.skills.magic?.level??0)<(page?35:15))return {status:'숙련 부족'};
  if(page&&!spellStudied(book.ids[0]))return {status:'첫 장 연구 필요'};
  const pool=cloneBag(core.inventory);
  const label=cost.map(([key,n])=>ITEM_DATA[key].name+' ×'+n).join(' · ');
@@ -7914,11 +7953,13 @@ let r12BookOpen=false,r12BookTab='hints';
 const r12ResearchTabsBase=r10Tabs;
 r10Tabs=function(on){const s=r12ResearchTabsBase(on==='research'?'experiment':on);return ['experiment','research'].includes(on)?s.replace('</nav>',k14Tab('r12Notebook','실험 노트',on==='research','craft')+'</nav>'):s;};
 function spellBookRows(){
- return '<p>연구하면 해당 속성 무기의 필요 인챈트가 1단계 낮아집니다. 가방 재료만 소모합니다.</p>'+spellBooks.map(book=>book.ids.map((id,page)=>{
+ return [...spellBooks].reverse().map(book=>{
+  if(!spellFound(book))return '<div class="r12-note-row"><div><b>봉인된 마법서</b><small>'+BATTLE_DATA[book.boss].name+'</small></div></div>';
+  return book.ids.map((id,page)=>{
   const d=battleMagic.find(x=>x.id===id),plan=spellStudyPlan(book,page);
   const title=book.title+' '+(page+1)+'장 · '+d.name;
   return '<div class="r12-note-row">'+kit(book.items[0])+'<div><b>'+title+'</b><small>연구 후 '+r05UiElName[d.el]+' '+(d.lv-1)+'단계 · 마법 '+(page?35:15)+'</small><small>'+plan.status+'</small></div>'+(plan.bag?lifeBtn('연구','spellStudy:'+id):'')+'</div>';
- }).join('')).join('');
+ }).join('')}).join('');
 }
 function r12BookRender(){
  const book=r12ResearchState(),defs=Object.entries(r12ResearchDefs),discovered=defs.filter(([id])=>r12ResearchKnown(ITEM_DATA[id])).length;

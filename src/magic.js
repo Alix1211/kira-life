@@ -85,7 +85,7 @@ function arcChain(d,mul){
   else arcBolt(xyz(e,2.7),e,i*.045);
   arcSweep(e,'bolt',.94,Math.PI,1,false,true);
   arcBurst(e,'bolt',.63);origin=xyz(e,.85);prev=e;
-  battleDamage(e,battleFormula(e,mul*.86**i,'magic'),'magic');
+  markSpell(e,'bolt');battleDamage(e,battleFormula(e,mul*.86**i,'magic'),'magic');
  }
 }
 // One reusable gradient strip batch for blades, wind and expanding shock fronts.
@@ -146,6 +146,15 @@ function arcTick(dt){
   arcBatch.instanceMatrix.setUsage(T.DynamicDrawUsage);arcBatch.frustumCulled=false;scene.add(arcBatch);
  }
  arcBatch.count=0;
+ for(const [e,m] of spellMarks){
+  if(e.hp<=0||m.until<=battleClock){spellMarks.delete(e);continue}
+  const t=battleClock*5,fade=Math.min(1,(m.until-battleClock)*3);
+  for(let i=0;i<3;i++){
+   const a=t+i*2.094,p=xyz(e,.53+.18*Math.sin(a));
+   p.x+=.45*Math.cos(a);p.z+=.45*Math.sin(a);
+   arcBit(p,hues[m.el][1],.07*fade,.17*fade,.07*fade);
+  }
+ }
  if(arcWand?.visible){
   const a=ruinCombat.move,d=battleMagic.find(d=>d.id===a?.id);
   if(d){

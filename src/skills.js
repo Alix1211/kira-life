@@ -2,6 +2,28 @@ function battleCast(id){const d=battleMagic.find(x=>x.id===id),f=ruinActive();if
 function battleRelease(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive();if(!d||!f||(!arcPreview()&&core.mp<d.mp))return;const e=a.aim;if(d.range&&(!e?.hp||distanceFromHero(e)>d.range||!direct(player,e,.08,f)))return;if(!arcPreview())core.mp-=d.mp;battleCooldown[d.id]=battleClock+d.cd;const mul=d.mul*(d.id!=='MG04'&&battleDevice('P118')?1.2:1);battleFlash(player.x,player.z,.9,d.color,.18,.38);if(d.id==='MG04'){battleShield=6;battleFlash(player.x,player.z,.85,d.color,.25,.65);return;}if(d.id==='MG03'){for(const x of battleTargets(d).filter(e=>Math.cos(Math.atan2(e.x-player.x,e.z-player.z)-player.heading)>=.707).slice(0,2)){battleDamage(x,battleFormula(x,mul,'magic'),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}battleLaunch(e,d.color,mul,d.id==='MG01'?'fire':'ice',d.id==='MG02');}
 function battleLaunch(e,color,mul,element,frost,spell=false){const fx=battleGetFX(color,.23),dx=e.x-player.x,dz=e.z-player.z,dist=Math.max(.01,Math.hypot(dx,dz));if(fx)fx.position.set(player.x,.75,player.z);battleShots.push({fx,x:player.x,z:player.z,dx:dx/dist,dz:dz/dist,t:.6,e,mul,element,frost,color,spell});}
 function battleShotTick(dt){const f=ruinActive();for(let i=battleShots.length-1;i>=0;i--){const p=battleShots[i],old={x:p.x,z:p.z};p.t-=dt;p.x+=p.dx*dt*12;p.z+=p.dz*dt*12;if(p.fx)p.fx.position.set(p.x,.75,p.z);if(!f||p.t<=0||!direct(old,p,.06,f)){if(!hit&&f)arcBurst(p,p.element);battleHide(p.fx);battleShots.splice(i,1);continue;}const e=f.enemies.find(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<.58&&direct(old,e,.06,f));if(e){battleDamage(e,battleFormula(e,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[e.cid]?.rank==='normal'&&(e.frostUntil??0)<=battleClock&&e.hp){e.mode='stagger';e.clock=1;e.frostUntil=battleClock+5;}battleFlash(e.x,e.z,.8,p.color,.22,.42);battleHide(p.fx);battleShots.splice(i,1);}}}
+// One finisher consumes one live elemental effect. Splash never primes another hit.
+const spellMarks=new Map();
+function markSpell(e,el){
+ if(hues[el])spellMarks.set(e,{el,until:battleClock+2.4});
+}
+function triggerSpellCut(hits,f){
+ const e=hits.find(x=>spellMarks.get(x)?.until>battleClock);
+ if(!e)return;
+ const {el}=spellMarks.get(e);spellMarks.delete(e);
+ if(el==='ice'||el==='earth'){
+  arcEruption(e,el,1.1);
+  return e;
+ }
+ const radius=el==='fire'?2.6:2;
+ arcSweep(e,el,radius,Math.PI,1,true,true);
+ if(el==='wind'||el==='bolt')core.st=Math.min(coreStats().st,core.st+6);
+ for(const x of f.enemies){
+  if(x===e||x.hp<=0||Math.hypot(x.x-e.x,x.z-e.z)>radius||!direct(e,x,.06,f))continue;
+  arcBurst(x,el,.55);
+  battleDamage(x,battleFormula(x,el==='fire'?.64:.38,'magic',el),'magic');
+ }
+}
 function swordImpact(a,f){
    const finish=a.chain===2,r=a.heavy?(a.cleave?5:3.45):(finish?2.45:1.85);
    const cosine=a.heavy?(a.cleave?.52:-1):(finish?-.16:.46);
@@ -12,7 +34,8 @@ function swordImpact(a,f){
     return e.hp>0&&d<=r&&(dot>=cosine||d<.26)&&direct(player,e,.06,f);
    }).sort((e,b)=>distanceFromHero(e)-distanceFromHero(b)).slice(0,a.heavy?16:finish?7:3);
    if(a.heavy)arcWave("blade",r,!!a.cleave);
-   let power=a.damage;if(hits.length&&a.heavy&&battleDevice('P62')){power=2;life().quest.deviceHit=true;}for(const e of hits){battleDamage(e,ruinDamage(e,power),'sword');battleFlash(e.x,e.z,1,'#ffe1a4',.15,.35);}
+   const shattered=(finish||a.heavy)&&triggerSpellCut(hits,f);
+   let power=a.damage;if(hits.length&&a.heavy&&battleDevice('P62')){power=2;life().quest.deviceHit=true;}for(const e of hits){if(e.hp<=0)continue;battleDamage(e,ruinDamage(e,power+(e===shattered?.9:0)),'sword');battleFlash(e.x,e.z,1,'#ffe1a4',.15,.35);}
 }
 function skillLocked(){
  const a=ruinCombat.move;

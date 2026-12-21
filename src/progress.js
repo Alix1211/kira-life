@@ -53,11 +53,11 @@ battleShotTick=function(dt){const f=ruinActive();for(let i=battleShots.length-1;
   if(p.spell)arcEruption(hit,p.element,radius);
   for(const other of f.enemies){
   if(other!==hit&&other.hp>0&&Math.hypot(hit.x-other.x,hit.z-other.z)<=radius&&direct(hit,other,.06,f)){
-   battleDamage(other,battleFormula(other,p.mul*(p.spell&&fire?.58:.48),'magic',p.element),'magic');arcBurst(other,p.element,.52);
+   if(p.spell)markSpell(other,p.element);battleDamage(other,battleFormula(other,p.mul*(p.spell&&fire?.58:.48),'magic',p.element),'magic');arcBurst(other,p.element,.52);
   }
  }
  }
- battleDamage(hit,battleFormula(hit,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[hit.cid]?.rank==='normal'&&(hit.frostUntil??0)<=battleClock&&hit.hp){hit.mode='stagger';hit.clock=1;hit.frostUntil=battleClock+5;hit.warning.visible=false;}battleFlash(hit.x,hit.z,.8,p.color,.22,.42);}if(p.fx)p.fx.position.set(p.x,.75,p.z);if(hit||!f||p.t<=0||!direct(old,p,.06,f)){battleHide(p.fx);battleShots.splice(i,1);}}};
+ if(p.spell)markSpell(hit,p.element);battleDamage(hit,battleFormula(hit,p.mul,'magic',p.element),'magic');if(p.frost&&BATTLE_DATA[hit.cid]?.rank==='normal'&&(hit.frostUntil??0)<=battleClock&&hit.hp){hit.mode='stagger';hit.clock=1;hit.frostUntil=battleClock+5;hit.warning.visible=false;}battleFlash(hit.x,hit.z,.8,p.color,.22,.42);}if(p.fx)p.fx.position.set(p.x,.75,p.z);if(hit||!f||p.t<=0||!direct(old,p,.06,f)){battleHide(p.fx);battleShots.splice(i,1);}}};
 const r06Reset=battleResetTransient;battleResetTransient=function(){const cds=battleCooldown;r06Reset();battleCooldown=cds;for(const q of r06EnemyBolts)battleHide(q.fx);r06EnemyBolts.length=0;for(const q of r06DamageLabels){q.t=0;q.el.style.display='none';}if(r06Trail)r06Trail.visible=false;r06TrailSamples=[];for(const f of fields.values())for(const e of f.enemies??[]){if(e.hp>0&&['strike','recover','stagger'].includes(e.mode)){e.mode='free';e.nextHit=.6;}e.warning.visible=false;e.r06Attack=null;e.r06Dash=null;}};
 const r06Tick=battleTick;battleTick=function(dt){r06Tick(dt);if(coreModal||coreBusy||transitionTimer||document.hidden)return;r06EnemyProjectiles(dt);r06SwordTrail(dt);r06Numbers(dt);};
 // Preserve encounter progression and reward contracts across save and field changes.
@@ -536,27 +536,34 @@ battleRelease=function(a){const d=battleMagic.find(x=>x.id===a.id),f=ruinActive(
   if(!cone&&['fire','ice','earth'].includes(d.el))arcEruption(player,d.el,r);
  }
  if(d.kind==='shield'){arcWave('earth',1.25);battleShield=6;battleFlash(player.x,player.z,.85,d.color,.25,.65);return;}
- if(d.kind==='cone'){for(const x of battleTargets(d).filter(t=>Math.cos(Math.atan2(t.x-player.x,t.z-player.z)-player.heading)>=.6).slice(0,10)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}
- if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,14)){battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
+ if(d.kind==='cone'){for(const x of battleTargets(d).filter(t=>Math.cos(Math.atan2(t.x-player.x,t.z-player.z)-player.heading)>=.6).slice(0,10)){markSpell(x,d.el);battleDamage(x,battleFormula(x,mul,'magic',el),'magic');battleFlash(x.x,x.z,.8,d.color,.22,.65);}return;}
+ if(d.kind==='nova'){battleFlash(player.x,player.z,.3,d.color,.35,d.rad*.9);for(const x of battleTargets({range:d.rad}).slice(0,14)){markSpell(x,d.el);battleDamage(x,battleFormula(x,mul,'magic',el),'magic');if((d.frost||d.stagger)&&BATTLE_DATA[x.cid]?.rank==='normal'&&x.hp&&(x.frostUntil??0)<=battleClock){x.mode='stagger';x.clock=1;x.frostUntil=battleClock+5;}battleFlash(x.x,x.z,.8,d.color,.22,.5);}return;}
  const aim=e?.hp>0?e:{x:player.x+5*Math.sin(player.heading),z:player.z+5*Math.cos(player.heading)};
  battleLaunch(aim,d.color,mul,d.el,!!d.frost,true);};
 // Studying a page permanently reduces its weapon requirement. Normal unlocks still work.
 const spellBooks=[
- {title:'잿불의 서',kills:3,ids:['MG05','MG06'],items:['A58','A60']},
- {title:'서리의 서',kills:6,ids:['MG07','MG08'],items:['A57','A59']},
- {title:'산들바람의 서',kills:9,ids:['MG09','MG10'],items:['A59','A58']},
- {title:'바위의 서',kills:12,ids:['MG11','MG12'],items:['A57','A60']}
+ {title:'잿불의 서',boss:'C22',ids:['MG05','MG06'],items:['A58','A60']},
+ {title:'서리의 서',boss:'C21',ids:['MG07','MG08'],items:['A57','A59']},
+ {title:'산들바람의 서',boss:'C20',ids:['MG09','MG10'],items:['A59','A58']},
+ {title:'바위의 서',boss:'C19',ids:['MG11','MG12'],items:['A57','A60']}
 ];
 function spellStudied(id){return life().flags.spellStudies?.[id]===true}
 function spellEnchantNeed(d){return Math.max(1,d.lv-(spellStudied(d.id)?1:0))}
-function spellDiscovery(){
- const book=spellBooks.find(b=>b.kills===life().kills);
- if(book)coreToast(book.title+' 발견 · 공방 실험 노트에서 연구하세요');
+function spellFound(book){
+ const floor=Object.keys(battleFloors).find(k=>battleFloors[k].includes(book.boss));
+ return !!life().flags.grimoires?.[book.boss]||!!battleState().cleared?.[floor]||book.ids.some(spellStudied);
+}
+function spellDiscovery(cid){
+ const book=spellBooks.find(b=>b.boss===cid);
+ if(!book||life().flags.grimoires?.[cid])return;
+ (life().flags.grimoires??={})[cid]=true;
+ coreToast(book.title+' 발견');
 }
 function spellStudyPlan(book,page){
  const id=book.ids[page],cost=[[book.items[0],page?5:3],[book.items[1],page?3:2]];
  if(spellStudied(id))return {status:'연구 완료'};
- if(life().kills<book.kills)return {status:'몬스터 처치 '+life().kills+' / '+book.kills};
+ if(!spellFound(book))return {status:BATTLE_DATA[book.boss].name};
+ if((core.skills.magic?.level??0)<(page?35:15))return {status:'숙련 부족'};
  if(page&&!spellStudied(book.ids[0]))return {status:'첫 장 연구 필요'};
  const pool=cloneBag(core.inventory);
  const label=cost.map(([key,n])=>ITEM_DATA[key].name+' ×'+n).join(' · ');

@@ -65,11 +65,13 @@ let r12BookOpen=false,r12BookTab='hints';
 const r12ResearchTabsBase=r10Tabs;
 r10Tabs=function(on){const s=r12ResearchTabsBase(on==='research'?'experiment':on);return ['experiment','research'].includes(on)?s.replace('</nav>',k14Tab('r12Notebook','실험 노트',on==='research','craft')+'</nav>'):s;};
 function spellBookRows(){
- return '<p>연구하면 해당 속성 무기의 필요 인챈트가 1단계 낮아집니다. 가방 재료만 소모합니다.</p>'+spellBooks.map(book=>book.ids.map((id,page)=>{
+ return [...spellBooks].reverse().map(book=>{
+  if(!spellFound(book))return '<div class="r12-note-row"><div><b>봉인된 마법서</b><small>'+BATTLE_DATA[book.boss].name+'</small></div></div>';
+  return book.ids.map((id,page)=>{
   const d=battleMagic.find(x=>x.id===id),plan=spellStudyPlan(book,page);
   const title=book.title+' '+(page+1)+'장 · '+d.name;
   return '<div class="r12-note-row">'+kit(book.items[0])+'<div><b>'+title+'</b><small>연구 후 '+r05UiElName[d.el]+' '+(d.lv-1)+'단계 · 마법 '+(page?35:15)+'</small><small>'+plan.status+'</small></div>'+(plan.bag?lifeBtn('연구','spellStudy:'+id):'')+'</div>';
- }).join('')).join('');
+ }).join('')}).join('');
 }
 function r12BookRender(){
  const book=r12ResearchState(),defs=Object.entries(r12ResearchDefs),discovered=defs.filter(([id])=>r12ResearchKnown(ITEM_DATA[id])).length;
