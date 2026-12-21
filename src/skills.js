@@ -8,9 +8,10 @@ function markSpell(e,el){
  if(hues[el])spellMarks.set(e,{el,until:battleClock+2.4});
 }
 function triggerSpellCut(hits,f){
- const e=hits.find(x=>spellMarks.get(x)?.until>battleClock);
+ const primed=hits.filter(x=>spellMarks.get(x)?.until>battleClock);
+ const e=primed.find(x=>BATTLE_DATA[x.cid]?.rank==='boss')??primed[0];
  if(!e)return;
- const {el}=spellMarks.get(e);spellMarks.delete(e);
+ const {el}=spellMarks.get(e);spellMarks.delete(e);spellTrialCut(e);
  if(el==='ice'||el==='earth'){
   arcEruption(e,el,1.1);
   return e;

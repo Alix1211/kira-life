@@ -4212,7 +4212,8 @@ const core=initialCore();
 const clampCore=(n,a,b)=>Math.max(a,Math.min(b,n));
 const xpNext=l=>60+12*l+Math.floor(l*l/12);
 function coreStats(s=core){const n=s.level-1,master=SKILLS.slice(0,8).reduce((v,k)=>v+Math.floor(s.skills[k].level/25),0),g=gearStats(s);return {hp:100+6*n+master*3+g.hp,mp:42+2*n+master+g.mp,st:90+Math.floor(.65*n)+Math.floor(master/2),atk:16+Math.floor(1.4*n)+g.a,magic:18+Math.floor(1.3*n)+Math.floor(g.a*.5),def:8+Math.floor(.9*n)+g.d};}
-function coreGain(xp,skill=null,sxp=0){const prev=coreStats();if(core.level<90){core.xp+=xp;while(core.level<90&&core.xp>=xpNext(core.level)){core.xp-=xpNext(core.level);core.level++;}if(core.level===90)core.xp=0;}if(skill&&SKILLS.includes(skill)){const k=core.skills[skill];if(k.level<100){k.xp+=sxp;while(k.level<100&&k.xp>=18+2*k.level){k.xp-=18+2*k.level;k.level++;}if(k.level===100)k.xp=0;}}const m=coreStats();for(const k of ['hp','mp','st'])core[k]=Math.min(m[k],core[k]+m[k]-prev[k]);}
+function coreGain(xp,skill=null,sxp=0){const prev=coreStats(),beforeMagic=core.skills.magic.level;if(core.level<90){core.xp+=xp;while(core.level<90&&core.xp>=xpNext(core.level)){core.xp-=xpNext(core.level);core.level++;}if(core.level===90)core.xp=0;}if(skill&&SKILLS.includes(skill)){const k=core.skills[skill];if(k.level<100){k.xp+=sxp;while(k.level<100&&k.xp>=18+2*k.level){k.xp-=18+2*k.level;k.level++;}if(k.level===100)k.xp=0;}}if(skill==='magic'){const q=activeSpellTrial();if(q&&beforeMagic<q.level)coreToast('의뢰 시작 · '+q.title);}
+const m=coreStats();for(const k of ['hp','mp','st'])core[k]=Math.min(m[k],core[k]+m[k]-prev[k]);}
 function coreDate(s=core){const y=Math.floor((s.day-1)/112)+1,season=Math.floor(((s.day-1)%112)/28),d=(s.day-1)%28+1,weekday=['월','화','수','목','금','토','일'][(s.day-1)%7];return {y,season,d,weekday,text:`${y}년 ${['봄','여름','가을','겨울'][season]} ${d}일 (${weekday})`,time:`${String(Math.floor(s.minute%1440/60)).padStart(2,'0')}:${String(Math.floor(s.minute%60)).padStart(2,'0')}`};}
 let coreModal=false,coreBusy=false,coreClock=0,coreAuto=0,coreHudTime=0,coreStDelay=0,coreDB,coreWrite=Promise.resolve(),coreToastTimer=0;
 let coreDbError=false,coreAutoNotice=false,coreExhaust=false;
@@ -4527,11 +4528,11 @@ function battlePercent(x,id){return x?.enchant===id?battleEnLevel(x)*.03:0;}
 function battleFormula(e,mul,skill,element=''){const st=coreStats(),x=core.equipment.weapon,phys=skill==='sword';const trait=x?.enchant&&enchantData[x.enchant]?.slot==='weapon'?battleEnLevel(x)*.03:0;const resist=['C08','C09'].includes(e.cid)?(element==='fire'?.85:element==='ice'?1.15:1):['C11','C12','C21'].includes(e.cid)?(element==='fire'?1.15:element==='ice'?.85:1):1;return Math.max(1,Math.round((phys?st.atk+(x?0:3):st.magic)*mul*(1+core.skills[skill].level/400)*(1+Math.min(.12,trait))*100/(100+e.type.def)*resist));}
 function battleDevice(id){const b=battleState(),d=core.equipment.device;if(d?.id!==id||(d.charge??0)<8||b.deviceUntil>battleAbs())return false;d.charge-=8;b.deviceUntil=battleAbs()+5;return true;}
 function battleIncoming(amount,e){const x=core.equipment.body;let mul=1-Math.max(...['head','body','feet'].map(k=>battlePercent(core.equipment[k],'EN03')));const dx=(e?.x??player.x)-player.x,dz=(e?.z??player.z)-player.z,front=(!e||Math.sin(player.heading)*dx+Math.cos(player.heading)*dz>=Math.hypot(dx,dz)*.3);const cost=Math.max(1,10-Math.max(x?.enchant==='EN04'?battleEnLevel(x):0,workshopTrait(x,'견고')));if(battleGuard&&front&&core.st>=cost){core.st-=cost;coreStDelay=1.25;mul*=.3;battleFlash(player.x,player.z,1,'#ffecd2',.15,.45);if(battleClips?.Melee_Block_Hit){animateOnce(playerRig,battleClips.Melee_Block_Hit);ruinCombat.move={kind:'guardhit',elapsed:0,total:.24};}}else if(battleShield>0){battleShield=0;mul*=.75;battleFlash(player.x,player.z,1,'#e8c384',.25,.5);}else if(!battleGuard&&battleDevice('P98')){mul*=.7;battleFlash(player.x,player.z,1,'#c8dafa',.20,.5);}return Math.max(1,Math.round(amount*100/(100+coreStats().def)*mul));}
-function battleResetTransient(){spellMarks.clear();arcEvents.length=0;recoil=null;battleGuard=false;battleHeld=false;clearTimeout(battleHoldTimer);battleShield=0;battleCooldown={};battleShots.forEach(q=>battleHide(q.fx));battleShots=[];battleEffects.forEach(q=>battleHide(q.fx));battleEffects=[];battleLastArea='';}
+function battleResetTransient(){spellMarks.clear();trialBoss=null;arcEvents.length=0;recoil=null;battleGuard=false;battleHeld=false;clearTimeout(battleHoldTimer);battleShield=0;battleCooldown={};battleShots.forEach(q=>battleHide(q.fx));battleShots=[];battleEffects.forEach(q=>battleHide(q.fx));battleEffects=[];battleLastArea='';}
 function battleDamage(e,amount,skill='sword'){if(e.hp<=0)return;e.contribution??={sword:0,magic:0};e.contribution[skill]=(e.contribution[skill]??0)+Math.min(e.hp,amount);hitRuinEnemy(e,amount);}
 function battleDropList(cid,seed){const d=BATTLE_DATA[cid];if(!d)return [];const out=[];for(const [part,segment] of d.drops.split(/\s*[+;]\s*/).entries()){const a=/(A\d\d)×(\d+)/.exec(segment);if(!a)continue;const g=/M(\d+)/.exec(segment),chance=/(\d+)%/.exec(segment);if(chance&&lifeHash(seed+':'+part)>=+chance[1]/100)continue;out.push({id:a[1],n:+a[2],q:itemQuality(a[1],seed+':'+part,'sword')});}return out;}
 function battleFloorRecord(f){const b=battleState();return b.floors[f.id]??(b.floors[f.id]={});}
-function battleDeath(e){const f=ruinActive();if(!f)return;const cid=e.cid??battleOld[e.kind],d=BATTLE_DATA[cid];if(!d)return;const r=battleFloorRecord(f),key=e.key??String(f.enemies.indexOf(e));if(r[key]?.deadDay===core.day)return;r[key]={hp:0,deadDay:core.day};life().kills++;r13Clear(f,e,d);spellDiscovery(cid);const skill=(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword';coreGain((8+5*d.t)*(d.rank==='boss'?10:d.rank==='elite'?3:1),skill,(6+2*d.t)*(d.rank==='boss'?4:d.rank==='elite'?2:1));const b=battleState(),loot=b.loot[f.id]??(b.loot[f.id]=[]),items=battleDropList(cid,`${core.day}:${f.id}:${key}`).concat(r13ExtraDrops(e,cid,`${core.day}:${f.id}:${key}`));for(const x of items)loot.push({...x,x:e.x,z:e.z,key:'loot'+(++b.serial)});battleSyncLoot(f);}
+function battleDeath(e){const f=ruinActive();if(!f)return;const cid=e.cid??battleOld[e.kind],d=BATTLE_DATA[cid];if(!d)return;const r=battleFloorRecord(f),key=e.key??String(f.enemies.indexOf(e));if(r[key]?.deadDay===core.day)return;r[key]={hp:0,deadDay:core.day};life().kills++;r13Clear(f,e,d);spellDiscovery(cid);spellTrialVictory(e);const skill=(e.contribution?.magic??0)>(e.contribution?.sword??0)?'magic':'sword';coreGain((8+5*d.t)*(d.rank==='boss'?10:d.rank==='elite'?3:1),skill,(6+2*d.t)*(d.rank==='boss'?4:d.rank==='elite'?2:1));const b=battleState(),loot=b.loot[f.id]??(b.loot[f.id]=[]),items=battleDropList(cid,`${core.day}:${f.id}:${key}`).concat(r13ExtraDrops(e,cid,`${core.day}:${f.id}:${key}`));for(const x of items)loot.push({...x,x:e.x,z:e.z,key:'loot'+(++b.serial)});battleSyncLoot(f);}
 function battleSave(){for(const f of fields.values()){if(!f.enemies?.length)continue;const r=battleFloorRecord(f);for(const [k,e] of f.enemies.entries()){const key=e.key??String(k);if(!e.hp)r[key]={hp:0,deadDay:r[key]?.deadDay??core.day};else r[key]={hp:e.hp,deadDay:0};}}}
 function battleRestoreField(f){if(!f.enemies?.length)return;const b=battleState(),r=b.floors[f.id]??{};for(const [k,e] of f.enemies.entries()){const v=r[e.key??String(k)],d=BATTLE_DATA[e.cid??battleOld[e.kind]];if(!v){if(f.id!=='dungeon')battleResetEnemy(e,e.type.hp);continue;}const wait=d?.rank==='boss'?3:1;if(v.hp===0&&core.day-v.deadDay>=wait){delete r[e.key??String(k)];battleResetEnemy(e,e.type.hp);}else battleResetEnemy(e,Math.min(e.type.hp,v.hp));}battleSyncLoot(f);}
 function battleResetEnemy(e,hp){e.hp=hp;e.mode=hp>0?'free':'dead';e.clock=0;e.nextHit=.45;e.warning.visible=false;e.group.visible=hp>0;e.steps=[];e.x=e.home.x;e.z=e.home.z;e.heading=0;e.contribution={};e.frostUntil=0;animateActor(e,false,0);display(e);}
@@ -4746,9 +4747,10 @@ function markSpell(e,el){
  if(hues[el])spellMarks.set(e,{el,until:battleClock+2.4});
 }
 function triggerSpellCut(hits,f){
- const e=hits.find(x=>spellMarks.get(x)?.until>battleClock);
+ const primed=hits.filter(x=>spellMarks.get(x)?.until>battleClock);
+ const e=primed.find(x=>BATTLE_DATA[x.cid]?.rank==='boss')??primed[0];
  if(!e)return;
- const {el}=spellMarks.get(e);spellMarks.delete(e);
+ const {el}=spellMarks.get(e);spellMarks.delete(e);spellTrialCut(e);
  if(el==='ice'||el==='earth'){
   arcEruption(e,el,1.1);
   return e;
@@ -5637,7 +5639,7 @@ const spellBooks=[
  {title:'바위의 서',boss:'C19',ids:['MG11','MG12'],items:['A57','A60']}
 ];
 function spellStudied(id){return life().flags.spellStudies?.[id]===true}
-function spellEnchantNeed(d){return Math.max(1,d.lv-(spellStudied(d.id)?1:0))}
+function spellEnchantNeed(d){return Math.max(1,d.lv-(spellDecoded(d.id)?1:0))}
 function spellFound(book){
  const floor=Object.keys(battleFloors).find(k=>battleFloors[k].includes(book.boss));
  return !!life().flags.grimoires?.[book.boss]||!!battleState().cleared?.[floor]||book.ids.some(spellStudied);
@@ -5648,18 +5650,37 @@ function spellDiscovery(cid){
  (life().flags.grimoires??={})[cid]=true;
  coreToast(book.title+' 발견');
 }
-function spellStudyPlan(book,page){
- const id=book.ids[page],cost=[[book.items[0],page?5:3],[book.items[1],page?3:2]];
- if(spellStudied(id))return {status:'연구 완료'};
- if(!spellFound(book))return {status:BATTLE_DATA[book.boss].name};
- if((core.skills.magic?.level??0)<(page?35:15))return {status:'숙련 부족'};
- if(page&&!spellStudied(book.ids[0]))return {status:'첫 장 연구 필요'};
- const pool=cloneBag(core.inventory);
- const label=cost.map(([key,n])=>ITEM_DATA[key].name+' ×'+n).join(' · ');
- for(const [key,n] of cost){
-  if(!workshopTake(pool,key,n,false,false,workshopReservation(core,key)))return {status:label+' · 가방 재료 부족'};
- }
- return {status:label,bag:pool.filter(x=>x.n>0)};
+let trialBoss=null;
+const spellTrials=[
+ {level:15,title:'불꽃과 강철',goal:'마법 적중 후 2.4초 안에 검술 또는 기본 3타로 연계',reward:'마법서 첫 장 해독'},
+ {level:35,title:'왕관을 가르는 검',goal:'보스에게 마법과 검을 연계하고 그 전투에서 승리',reward:'마법서 둘째 장 해독'}
+];
+function activeSpellTrial(){
+ const q=spellTrials[life().flags.spellTrial??0];
+ return q&&core.skills.magic.level>=q.level?q:null;
+}
+function spellQuestRow(){
+ const q=activeSpellTrial();
+ return q?'<div class="k-row">'+kimg('k_magic')+'<div><b>'+q.title+' · 마법 '+q.level+'</b><small>'+q.goal+'</small><small>'+q.reward+'</small></div></div>':'';
+}
+function spellDecoded(id){
+ const b=spellBooks.find(x=>x.ids.includes(id));
+ return spellStudied(id)||!!b&&(life().flags.spellTrial??0)>b.ids.indexOf(id)&&spellFound(b);
+}
+function finishSpellTrial(q){
+ life().flags.spellTrial=spellTrials.indexOf(q)+1;
+ r13SyncSpells();coreToast(q.title+' 완료 · '+q.reward);
+}
+function spellTrialCut(e){
+ const q=activeSpellTrial();
+ if(!q||arcPreview())return;
+ if(q===spellTrials[0])finishSpellTrial(q);
+ else if(BATTLE_DATA[e.cid]?.rank==='boss')trialBoss=e;
+}
+function spellTrialVictory(e){
+ if(e!==trialBoss)return;
+ trialBoss=null;
+ if(!arcPreview()&&activeSpellTrial()===spellTrials[1])finishSpellTrial(spellTrials[1]);
 }
 function r13SyncSpells(){
  const b=battleState();
@@ -5740,7 +5761,7 @@ renderJournal=function(){
  const d=story(),l=life(),goal=d?(earlyTask()||(l.started?d.goal:(mainNPC[l.main]?npcName(mainNPC[l.main])+' 만나기':'현장 탐사'))):'';
  const cur=`<section class="k-quest"><i>${kimg('quest')}</i><div><h2>${htmlSafe(d?d.title:'공방 생활')}</h2>${goal?`<p>${htmlSafe(goal)}</p>`:''}</div></section>`;
  const ord=l.orders.map(o=>`<div class="k-row">${kit(o.item)}<div><b>${htmlSafe(ITEM_DATA[o.item].name)} ×${o.n}</b><small>${htmlSafe(o.npc)} · Q${o.q}${htmlSafe(r13Txt(o))}</small></div><span class="k-due">${r13Have(o)}/${o.n}</span><span class="k-due">${o.due-core.day+1}일</span></div>`).join('');
- k14Wrap(cur+(ord?`<div class="k-rows">${ord}</div>`:''));
+ k14Wrap(cur+spellQuestRow()+(ord?`<div class="k-rows">${ord}</div>`:''));
 };
 
 // --- 거래 ---
@@ -7956,9 +7977,9 @@ function spellBookRows(){
  return [...spellBooks].reverse().map(book=>{
   if(!spellFound(book))return '<div class="r12-note-row"><div><b>봉인된 마법서</b><small>'+BATTLE_DATA[book.boss].name+'</small></div></div>';
   return book.ids.map((id,page)=>{
-  const d=battleMagic.find(x=>x.id===id),plan=spellStudyPlan(book,page);
-  const title=book.title+' '+(page+1)+'장 · '+d.name;
-  return '<div class="r12-note-row">'+kit(book.items[0])+'<div><b>'+title+'</b><small>연구 후 '+r05UiElName[d.el]+' '+(d.lv-1)+'단계 · 마법 '+(page?35:15)+'</small><small>'+plan.status+'</small></div>'+(plan.bag?lifeBtn('연구','spellStudy:'+id):'')+'</div>';
+  const d=battleMagic.find(x=>x.id===id),done=spellDecoded(id),q=spellTrials[page];
+  const text=done?r05UiElName[d.el]+' 인챈트 '+(d.lv-1)+'단계 · 마법 '+q.level:'마법 '+q.level+' · '+q.title;
+  return '<div class="r12-note-row">'+kimg('k_magic')+'<div><b>'+book.title+' '+(page+1)+'장 · '+d.name+'</b><small>'+text+'</small></div></div>';
  }).join('')}).join('');
 }
 function r12BookRender(){
@@ -7983,21 +8004,12 @@ cauRender=function(open){
 const r12ResearchActBase=lifeAction;
 lifeAction=function(a,k){
  if(lifeView==='cauldron'&&cauPhase==='idle'){
-  if(a==='spellStudy'){
-   if(!wsAtBench()||!r12BookOpen||r12BookTab!=='spells'||cauSlots.some(Boolean))return coreToast('가마솥 재료를 먼저 꺼내 주세요');
-   const book=spellBooks.find(b=>b.ids.includes(k));if(!book)return;
-   const plan=spellStudyPlan(book,book.ids.indexOf(k));if(!plan.bag)return;
-   core.inventory=plan.bag;
-   (life().flags.spellStudies??={})[k]=true;
-   r13SyncSpells();r12BookRender();coreRender(true);coreAutoSave();
-   coreToast(battleMagic.find(d=>d.id===k).name+' 연구 완료');return;
-  }
   if(a==='r12Notebook'){r12BookOpen=true;r12BookRender();return;}
   if(a==='r12NoteClose'){r12BookOpen=false;cauRender();return;}
   if(a==='r12NoteTab'){r12BookTab=['attempts','spells'].includes(k)?k:'hints';r12BookRender();return;}
   if(a==='r12NoteRecipe'&&ITEM_DATA[k]&&recipeAllowed(ITEM_DATA[k])){r12BookOpen=false;r10Choose(k);return;}
  }
- if(!['spellStudy','r12Notebook','r12NoteClose','r12NoteTab','r12NoteRecipe'].includes(a)){if(a==='r10Recipe'||a==='r10Experiment'||a==='wsFacility'||a==='wsRefinePanel')r12BookOpen=false;return r12ResearchActBase(a,k);}
+ if(!['r12Notebook','r12NoteClose','r12NoteTab','r12NoteRecipe'].includes(a)){if(a==='r10Recipe'||a==='r10Experiment'||a==='wsFacility'||a==='wsRefinePanel')r12BookOpen=false;return r12ResearchActBase(a,k);}
 };
 const r12NoteCSS=document.createElement('style');r12NoteCSS.textContent=`
 .r12-notebook{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 18px;border:1px solid #b698665e;background:#261c2be8;color:#f2dfbe;border-radius:6px}

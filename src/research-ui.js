@@ -68,9 +68,9 @@ function spellBookRows(){
  return [...spellBooks].reverse().map(book=>{
   if(!spellFound(book))return '<div class="r12-note-row"><div><b>봉인된 마법서</b><small>'+BATTLE_DATA[book.boss].name+'</small></div></div>';
   return book.ids.map((id,page)=>{
-  const d=battleMagic.find(x=>x.id===id),plan=spellStudyPlan(book,page);
-  const title=book.title+' '+(page+1)+'장 · '+d.name;
-  return '<div class="r12-note-row">'+kit(book.items[0])+'<div><b>'+title+'</b><small>연구 후 '+r05UiElName[d.el]+' '+(d.lv-1)+'단계 · 마법 '+(page?35:15)+'</small><small>'+plan.status+'</small></div>'+(plan.bag?lifeBtn('연구','spellStudy:'+id):'')+'</div>';
+  const d=battleMagic.find(x=>x.id===id),done=spellDecoded(id),q=spellTrials[page];
+  const text=done?r05UiElName[d.el]+' 인챈트 '+(d.lv-1)+'단계 · 마법 '+q.level:'마법 '+q.level+' · '+q.title;
+  return '<div class="r12-note-row">'+kimg('k_magic')+'<div><b>'+book.title+' '+(page+1)+'장 · '+d.name+'</b><small>'+text+'</small></div></div>';
  }).join('')}).join('');
 }
 function r12BookRender(){
@@ -95,21 +95,12 @@ cauRender=function(open){
 const r12ResearchActBase=lifeAction;
 lifeAction=function(a,k){
  if(lifeView==='cauldron'&&cauPhase==='idle'){
-  if(a==='spellStudy'){
-   if(!wsAtBench()||!r12BookOpen||r12BookTab!=='spells'||cauSlots.some(Boolean))return coreToast('가마솥 재료를 먼저 꺼내 주세요');
-   const book=spellBooks.find(b=>b.ids.includes(k));if(!book)return;
-   const plan=spellStudyPlan(book,book.ids.indexOf(k));if(!plan.bag)return;
-   core.inventory=plan.bag;
-   (life().flags.spellStudies??={})[k]=true;
-   r13SyncSpells();r12BookRender();coreRender(true);coreAutoSave();
-   coreToast(battleMagic.find(d=>d.id===k).name+' 연구 완료');return;
-  }
   if(a==='r12Notebook'){r12BookOpen=true;r12BookRender();return;}
   if(a==='r12NoteClose'){r12BookOpen=false;cauRender();return;}
   if(a==='r12NoteTab'){r12BookTab=['attempts','spells'].includes(k)?k:'hints';r12BookRender();return;}
   if(a==='r12NoteRecipe'&&ITEM_DATA[k]&&recipeAllowed(ITEM_DATA[k])){r12BookOpen=false;r10Choose(k);return;}
  }
- if(!['spellStudy','r12Notebook','r12NoteClose','r12NoteTab','r12NoteRecipe'].includes(a)){if(a==='r10Recipe'||a==='r10Experiment'||a==='wsFacility'||a==='wsRefinePanel')r12BookOpen=false;return r12ResearchActBase(a,k);}
+ if(!['r12Notebook','r12NoteClose','r12NoteTab','r12NoteRecipe'].includes(a)){if(a==='r10Recipe'||a==='r10Experiment'||a==='wsFacility'||a==='wsRefinePanel')r12BookOpen=false;return r12ResearchActBase(a,k);}
 };
 const r12NoteCSS=document.createElement('style');r12NoteCSS.textContent=`
 .r12-notebook{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 18px;border:1px solid #b698665e;background:#261c2be8;color:#f2dfbe;border-radius:6px}

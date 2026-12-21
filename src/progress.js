@@ -548,7 +548,7 @@ const spellBooks=[
  {title:'바위의 서',boss:'C19',ids:['MG11','MG12'],items:['A57','A60']}
 ];
 function spellStudied(id){return life().flags.spellStudies?.[id]===true}
-function spellEnchantNeed(d){return Math.max(1,d.lv-(spellStudied(d.id)?1:0))}
+function spellEnchantNeed(d){return Math.max(1,d.lv-(spellDecoded(d.id)?1:0))}
 function spellFound(book){
  const floor=Object.keys(battleFloors).find(k=>battleFloors[k].includes(book.boss));
  return !!life().flags.grimoires?.[book.boss]||!!battleState().cleared?.[floor]||book.ids.some(spellStudied);
@@ -559,18 +559,37 @@ function spellDiscovery(cid){
  (life().flags.grimoires??={})[cid]=true;
  coreToast(book.title+' 발견');
 }
-function spellStudyPlan(book,page){
- const id=book.ids[page],cost=[[book.items[0],page?5:3],[book.items[1],page?3:2]];
- if(spellStudied(id))return {status:'연구 완료'};
- if(!spellFound(book))return {status:BATTLE_DATA[book.boss].name};
- if((core.skills.magic?.level??0)<(page?35:15))return {status:'숙련 부족'};
- if(page&&!spellStudied(book.ids[0]))return {status:'첫 장 연구 필요'};
- const pool=cloneBag(core.inventory);
- const label=cost.map(([key,n])=>ITEM_DATA[key].name+' ×'+n).join(' · ');
- for(const [key,n] of cost){
-  if(!workshopTake(pool,key,n,false,false,workshopReservation(core,key)))return {status:label+' · 가방 재료 부족'};
- }
- return {status:label,bag:pool.filter(x=>x.n>0)};
+let trialBoss=null;
+const spellTrials=[
+ {level:15,title:'불꽃과 강철',goal:'마법 적중 후 2.4초 안에 검술 또는 기본 3타로 연계',reward:'마법서 첫 장 해독'},
+ {level:35,title:'왕관을 가르는 검',goal:'보스에게 마법과 검을 연계하고 그 전투에서 승리',reward:'마법서 둘째 장 해독'}
+];
+function activeSpellTrial(){
+ const q=spellTrials[life().flags.spellTrial??0];
+ return q&&core.skills.magic.level>=q.level?q:null;
+}
+function spellQuestRow(){
+ const q=activeSpellTrial();
+ return q?'<div class="k-row">'+kimg('k_magic')+'<div><b>'+q.title+' · 마법 '+q.level+'</b><small>'+q.goal+'</small><small>'+q.reward+'</small></div></div>':'';
+}
+function spellDecoded(id){
+ const b=spellBooks.find(x=>x.ids.includes(id));
+ return spellStudied(id)||!!b&&(life().flags.spellTrial??0)>b.ids.indexOf(id)&&spellFound(b);
+}
+function finishSpellTrial(q){
+ life().flags.spellTrial=spellTrials.indexOf(q)+1;
+ r13SyncSpells();coreToast(q.title+' 완료 · '+q.reward);
+}
+function spellTrialCut(e){
+ const q=activeSpellTrial();
+ if(!q||arcPreview())return;
+ if(q===spellTrials[0])finishSpellTrial(q);
+ else if(BATTLE_DATA[e.cid]?.rank==='boss')trialBoss=e;
+}
+function spellTrialVictory(e){
+ if(e!==trialBoss)return;
+ trialBoss=null;
+ if(!arcPreview()&&activeSpellTrial()===spellTrials[1])finishSpellTrial(spellTrials[1]);
 }
 function r13SyncSpells(){
  const b=battleState();

@@ -39,7 +39,7 @@ renderJournal=function(){
  const d=story(),l=life(),goal=d?(earlyTask()||(l.started?d.goal:(mainNPC[l.main]?npcName(mainNPC[l.main])+' 만나기':'현장 탐사'))):'';
  const cur=`<section class="k-quest"><i>${kimg('quest')}</i><div><h2>${htmlSafe(d?d.title:'공방 생활')}</h2>${goal?`<p>${htmlSafe(goal)}</p>`:''}</div></section>`;
  const ord=l.orders.map(o=>`<div class="k-row">${kit(o.item)}<div><b>${htmlSafe(ITEM_DATA[o.item].name)} ×${o.n}</b><small>${htmlSafe(o.npc)} · Q${o.q}${htmlSafe(r13Txt(o))}</small></div><span class="k-due">${r13Have(o)}/${o.n}</span><span class="k-due">${o.due-core.day+1}일</span></div>`).join('');
- k14Wrap(cur+(ord?`<div class="k-rows">${ord}</div>`:''));
+ k14Wrap(cur+spellQuestRow()+(ord?`<div class="k-rows">${ord}</div>`:''));
 };
 
 // --- 거래 ---
