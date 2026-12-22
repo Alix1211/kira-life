@@ -112,9 +112,15 @@ function r14MachinePanel(){
   return '<section class="ws-facility"><div class="life-row"><strong>'+d.name+' Lv.'+m.level+'</strong><span>예약 '+r14Pending(m)+' / '+r14Cap[m.level-1]+'</span>'+(price?lifeBtn('개선 '+price+' G','r14Improve:'+key,core.gold<price):'')+'</div>'+
   '<div class="life-row"><select id="r14raw-'+key+'">'+d.raw.map((raw,i)=>'<option value="'+raw+'">'+htmlSafe(ITEM_DATA[raw].name)+' · '+d.min[i]*r14Speed[m.level-1]+'분/개</option>').join('')+'</select><input id="r14qty-'+key+'" type="number" min="2" max="'+Math.max(2,left)+'" step="2" value="'+Math.max(2,Math.min(20,left-left%2))+'" style="width:70px">'+lifeBtn('가공 예약','r14Queue:'+key,left<2)+'</div>'+
   m.jobs.map(j=>'<div class="life-row"><span>'+htmlSafe(ITEM_DATA[j.out].name)+' '+(r14Completed(j,now)-j.taken)+'/'+(j.n-j.taken)+'</span><b data-r14-time="'+(j.start+j.n*j.unit)+'">'+r14Time(j.start+j.n*j.unit-now)+'</b></div>').join('')+
-  '<div class="life-row"><span>완성 '+finished+'개</span>'+lifeBtn('수령','r14Claim:'+key,finished===0)+'</div></section>';
- }).join('')+'<p>게임을 종료해도 예약된 가공은 계속 진행됩니다.</p>');
+  '<div class="life-row"><span data-r14-finished="'+key+'">완성 '+finished+'개</span>'+lifeBtn('수령','r14Claim:'+key,finished===0)+'</div></section>';
+ }).join('')+'<p>게임을 종료해도 예약된 가공은 계속 진행됩니다.</p>'+wsProductionPanel());
 }
+// Refresh countdowns and enable claim while the existing panel is open.
+setInterval(()=>{if(lifeView!=='craft'||lifeWindow.hidden||!lifeContent.querySelector('[data-r14-finished]'))return;
+ const now=Date.now();
+ for(const b of lifeContent.querySelectorAll('[data-r14-time]'))b.textContent=r14Time(Number(b.dataset.r14Time)-now);
+ for(const b of lifeContent.querySelectorAll('[data-r14-finished]')){const key=b.dataset.r14Finished,m=r14State().machines[key];const n=m.jobs.reduce((a,j)=>a+r14Completed(j,now)-j.taken,0);b.textContent='완성 '+n+'개';const btn=lifeContent.querySelector('[data-act="r14Claim:'+key+'"]');if(btn)btn.disabled=n===0;}
+},1000);
 const r14PlanBase=workshopPlan;
 workshopPlan=function(id,batch,s,opts){
  const p=r14PlanBase(id,batch,s,opts);
@@ -149,33 +155,30 @@ for(const [name,c] of Object.entries(r14Customer))c.rows.forEach(([item,n],i)=>{
  const x=ITEM_DATA[item];if(!x)return;
  ORDER_DATA.push({id:'R14-'+Object.keys(r14Customer).indexOf(name)+'-'+i,npc:name,item,n,gate:c.start,q:0,price:Math.round((r14Prices[item]??lifePrice(x,45,false))*n*1.2),r14:true});
 });
-const r14OrderBase=openOrders;
+function r14LegacyOrders(name){const l=life();return ORDER_DATA.filter(o=>!o.r14&&o.npc===name&&recipeAllowed(ITEM_DATA[o.item])&&!l.orders.some(a=>a.id===o.id)&&!l.orderHistory.some(a=>a.id===o.id&&a.day===core.day)).sort((a,b)=>lifeHash(core.day+a.id)-lifeHash(core.day+b.id)).slice(0,Math.min(3,l.workshop+1)).map(r13Cond);}
 openOrders=function(name){
  const l=life(),c=r14Customer[name],p=r14Progress();
- if(!c||l.main<c.start)return r14OrderBase(name).filter(o=>!o.r14);
+ if(!c||l.main<c.start)return r14LegacyOrders(name);
  const all=ORDER_DATA.filter(o=>o.r14&&o.npc===name&&!l.orders.some(a=>a.id===o.id)&&!l.orderHistory.some(a=>a.id===o.id&&a.day===core.day)&&recipeAllowed(ITEM_DATA[o.item]));
  const same=all.filter(o=>ITEM_DATA[o.item].t===p.t),lower=all.filter(o=>ITEM_DATA[o.item].t<p.t),upper=all.filter(o=>ITEM_DATA[o.item].t===p.t+1);
  const sort=a=>a.sort((x,y)=>lifeHash(core.day+':'+x.id)-lifeHash(core.day+':'+y.id));
  const chosen=[...sort(same).slice(0,p.late?1:2),...(p.late?sort(upper).slice(0,1):[]),...sort(lower).slice(0,1)];
  // Keep existing magic and other non-core commissions; preserve prior accepted orders.
- const extra=r14OrderBase(name).filter(o=>!o.r14&&(ITEM_DATA[o.item].cat==='마도구'||!r14Core.has(o.item)&&!chosen.length));
+ const extra=r14LegacyOrders(name).filter(o=>ITEM_DATA[o.item].cat==='마도구'||!r14Core.has(o.item)&&!chosen.length);
  return [...chosen,...extra].slice(0,3);
 };
 const r14RewardBase=orderReward;
 orderReward=function(o,used){if(o.r14||String(o.id??'').startsWith('R14-'))return Math.round(lifePrice(ITEM_DATA[o.item],45,false)*o.n*1.2);return r14RewardBase(o,used);};
-const r14NPCBase=npcInteract;
-npcInteract=function(n){
- const l=life(),name=npcName(n),c=r14Customer[name];
- // Story scenes and personal scenes take precedence. Use the normal daily
- // conversation path after the first introduction and on later visits.
- if(c&&l.main>=c.start&&mainNPC[l.main]!==n&&!l.talked[core.day+':'+n]&&openOrders(name).some(o=>o.r14)){
-  const p=personalState();if(!Object.values(p.active??{}).some(x=>x.npc===n)){
-   l.talked[core.day+':'+n]=true;l.relations[name]=Math.min(100,(l.relations[name]??0)+1);lifeNPC=n;
-   const o=openOrders(name).find(x=>x.r14);
-   return lifeReadDialogue(name,[name+': '+c.need,'키라: '+ITEM_DATA[o.item].name+' '+o.n+'개면 되겠어요? 주문서를 보고 준비할게요.'],()=>npcAfter(n));
-  }
+// Enrich the normal daily conversation only. Main and personal scenes retain priority.
+const r14DialogBase=lifeReadDialogue;
+lifeReadDialogue=function(title,lines,after){
+ const n=lifeNPC,name=npcName(n),c=r14Customer[name],l=life();
+ const daily=(DAILY_DATA[n]?.[0]??(name+': 좋은 하루 보내세요.')).split(' / ');
+ if(c&&l.main>=c.start&&title===name&&Array.isArray(lines)&&lines.length===daily.length&&lines.every((x,i)=>x===daily[i])){
+  const o=openOrders(name).find(x=>x.r14);
+  if(o)return r14DialogBase(title,[...lines,name+': '+c.need,'키라: '+ITEM_DATA[o.item].name+' '+o.n+'개 준비할 수 있는지 주문서를 볼게요.'],after);
  }
- return r14NPCBase(n);
+ return r14DialogBase(title,lines,after);
 };
 const r14ActionBase=lifeAction;
 lifeAction=function(a,k){
