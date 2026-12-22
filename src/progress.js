@@ -1,7 +1,7 @@
 // R05: opening quest navigation and actual craft completion, no quest bypass.
 function earlyRecipe(){const m=life().main;if(m===3){try{craftPlan('P03',1,core,true);return 'P03';}catch{}try{craftPlan('P05',1,core,true);return 'P05';}catch{}return 'P03';}return ({2:'P01',4:'P09',5:'P09',6:'P09'})[m];}
 function earlyCraftFinish(){const l=life();if(activeRoom?.id==='workshop'&&l.started&&[2,5].includes(l.main)&&mainCheck(l.main)){lifeClose();return mainFinish();}return false;}
-function earlyMissing(){const l=life(),id=earlyRecipe();if(!l.started||!id||mainCheck(l.main))return null;let choices=l.main===3?['P03','P05']:[id];for(const key of choices){try{craftPlan(key,1,core,true);return null;}catch{}}
+function earlyMissing(){const l=life(),id=earlyRecipe();if(!l.started||!id||mainCheck(l.main))return null;let choices=[id];for(const key of choices){try{craftPlan(key,1,core,true);return null;}catch{}}
 // Identify raw inputs of the selected recipe, including automatic intermediates.
 const stock={};for(const x of [...core.inventory,...(l.workshop>=2?core.storage:[])])if(!x.protected&&!x.charge)stock[x.id]=(stock[x.id]??0)+x.n;
 function needed(key,n){const have=Math.min(stock[key]??0,n);stock[key]=(stock[key]??0)-have;n-=have;if(!n)return null;const i=ITEM_DATA[key];if(!i.inp)return {id:key,n};if(!recipeAllowed(i))return null;for(const [mat,num] of Object.entries(i.inp)){const r=needed(mat,num*Math.ceil(n/i.out));if(r)return r;}return null;}
